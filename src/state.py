@@ -2,20 +2,14 @@
 import time
 from dataclasses import dataclass, field
 
+from src.llm_client import LLMUsage
+from src.nodes.router.output import RouterOutput
+
 
 # ---------------------------------------------------------------
 # Node outputs: one per node, frozen so a recorded output never changes
+# Moved into src/nodes/<node>/output.py one node at a time.
 # ---------------------------------------------------------------
-
-@dataclass(frozen=True)
-class RouterOutput:
-    """
-    Input: created by the router node.
-    Output: the path chosen for the question.
-    Tells loop.py which route to follow.
-    """
-    route: str
-
 
 @dataclass(frozen=True)
 class ToolOutput:
@@ -89,12 +83,13 @@ class FallbackOutput:
 class HistoryEntry:
     """
     Input: created by loop.py right after a node finishes.
-    Output: which node ran, on which pass, what it returned, and when.
+    Output: which node ran, on which pass, what it returned, its LLM usage, and when.
     One entry in the request's flat, ordered history.
     """
     node: str                 # "router", "tool", "grader", "retry", "producer", "verifier", "fallback"
     attempt: int              # value of loop.retry_count when the node ran
     output: object            # the node's output dataclass
+    usage: LLMUsage | None    # tokens, cost, time of the node's LLM call; None if the node made no LLM call
     elapsed_seconds: float    # seconds since the request started
 
 

@@ -1,0 +1,36 @@
+"""
+Shared constant values used across the project.
+Use these instead of typing the same strings in several files, so a typo becomes an import error instead of a silent bug.
+"""
+
+# ---------------------------------------------------------------
+# Node names: used in history entries, LoopStatus.current_node and config lookups
+# ---------------------------------------------------------------
+
+ROUTER_NODE = "router"
+TOOL_NODE = "tool"
+GRADER_NODE = "grader"
+RETRY_NODE = "retry"
+PRODUCER_NODE = "producer"
+VERIFIER_NODE = "verifier"
+FALLBACK_NODE = "fallback"
+
+# All nodes, in the order the loop runs them
+ALL_NODES = [
+    ROUTER_NODE,
+    TOOL_NODE,
+    GRADER_NODE,
+    RETRY_NODE,
+    PRODUCER_NODE,
+    VERIFIER_NODE,
+    FALLBACK_NODE,
+]
+
+# Nodes that have a model entry under config models
+NODES_WITH_MODEL_CONFIG = [
+    ROUTER_NODE,
+    TOOL_NODE,
+    GRADER_NODE,
+    PRODUCER_NODE,
+    VERIFIER_NODE,
+]

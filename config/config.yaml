@@ -7,28 +7,46 @@ loop:
   max_verification_attempts: 1      # regenerations allowed after a failed verification
   request_time_limit_seconds: 120   # stop a single request after this long
 
-# Ollama server used for local models
-ollama:
-  host: http://localhost:11434
-  request_timeout_seconds: 60
+# Settings shared by every LLM call, any provider
+llm:
+  timeout_seconds: 60
+  num_retries: 2                    # retries on connection errors/timeouts (not the loop's retry node)
 
-# Model used by each node (provider + model name)
+# Per-provider settings. Only providers that need extra settings are listed.
+# API keys for paid providers go in .env (e.g. GEMINI_API_KEY, ANTHROPIC_API_KEY).
+providers:
+  ollama_chat:
+    api_base: http://localhost:11434
+
+# Model per node, written as LiteLLM expects: "<litellm provider prefix>/<actual model name>"
+#   ollama_chat/llama3.1:8b  -> prefix "ollama_chat" (LiteLLM: use Ollama's chat endpoint), model "llama3.1:8b" (as in `ollama list`)
+#   gemini/gemini-2.0-flash-lite -> prefix "gemini", model "gemini-2.0-flash-lite"
+# The prefix must match a key under providers if that provider needs extra settings (e.g. api_base).
+# temperature: 0 = same answer every time (routing/judging), higher = more varied (writing answers)
 models:
   router:
-    provider: ollama
-    model: llama3.1:8b
+    model: ollama_chat/llama3.1:8b
+    temperature: 0
   tool:
-    provider: ollama
-    model: llama3.1:8b
+    model: ollama_chat/llama3.1:8b
+    temperature: 0.7
   grader:
-    provider: ollama
-    model: llama3.1:8b
+    model: ollama_chat/llama3.1:8b
+    temperature: 0
   producer:
-    provider: ollama
-    model: llama3.1:8b
+    model: ollama_chat/llama3.1:8b
+    temperature: 0.7
   verifier:
-    provider: ollama
-    model: llama3.1:8b              # should become a different model so no model checks its own work
+    model: ollama_chat/llama3.1:8b  # later a different model (e.g. gemini/gemini-2.0-flash-lite) so no model checks its own work
+    temperature: 0
+
+# Router: the paths the router can choose
+router:
+  routes:
+    direct_response:
+      description: "General knowledge, coding or conversation that needs no internal documents."
+    vector_search:
+      description: "Questions about internal documents, policies or project-specific data."
 
 # Grading
 grader:
