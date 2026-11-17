@@ -1,0 +1,44 @@
+# Input parameters for the agent harness loop (Phase 1: LLM adapter).
+# Settings only. Secrets (API keys) go in .env.
+
+# Loop limits
+loop:
+  max_retries: 2                    # how many times retry can send work back to the tool
+  max_verification_attempts: 1      # regenerations allowed after a failed verification
+  request_time_limit_seconds: 120   # stop a single request after this long
+
+# Ollama server used for local models
+ollama:
+  host: http://localhost:11434
+  request_timeout_seconds: 60
+
+# Model used by each node (provider + model name)
+models:
+  router:
+    provider: ollama
+    model: llama3.1:8b
+  tool:
+    provider: ollama
+    model: llama3.1:8b
+  grader:
+    provider: ollama
+    model: llama3.1:8b
+  producer:
+    provider: ollama
+    model: llama3.1:8b
+  verifier:
+    provider: ollama
+    model: llama3.1:8b              # should become a different model so no model checks its own work
+
+# Grading
+grader:
+  pass_threshold: 0.7               # score from 0 to 1; below this the draft is retried
+
+# Fallback output when verification fails
+fallback:
+  message: "I could not produce a verified answer to this question."
+
+# Logging
+logging:
+  level: INFO
+  directory: logs
