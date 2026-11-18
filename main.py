@@ -2,7 +2,15 @@ import argparse
 import os
 from dataclasses import fields
 
-from src.common.constants import ALL_NODES
+from src.common.constants import (
+    FALLBACK_NODE,
+    GRADER_NODE,
+    PRODUCER_NODE,
+    RETRY_NODE,
+    ROUTER_NODE,
+    TOOL_NODE,
+    VERIFIER_NODE,
+)
 from src.config import load_config
 from src.loop import run_loop
 
@@ -25,8 +33,21 @@ def main():
 
     print("Question: " + state.question)
 
-    for node_name in ALL_NODES:
-        node_output = getattr(state, node_name)
+    # Each node's name paired with its output field in state, in loop order.
+    # Shorter alternative (relies on node names matching AgentState field names):
+    #     for node_name in ALL_NODES:
+    #         node_output = getattr(state, node_name)
+    node_outputs = [
+        (ROUTER_NODE, state.router),
+        (TOOL_NODE, state.tool),
+        (GRADER_NODE, state.grader),
+        (RETRY_NODE, state.retry),
+        (PRODUCER_NODE, state.producer),
+        (VERIFIER_NODE, state.verifier),
+        (FALLBACK_NODE, state.fallback),
+    ]
+
+    for node_name, node_output in node_outputs:
         if node_output is None:
             continue
         print("")
