@@ -2,6 +2,7 @@ import time
 
 from src.common.constants import (
     DIRECT_RESPONSE_ROUTE,
+    FALLBACK_NODE,
     GRADER_NODE,
     PRODUCER_NODE,
     RETRY_NODE,
@@ -12,6 +13,7 @@ from src.common.constants import (
     TOOL_NODE,
     VERIFIER_NODE,
 )
+from src.nodes.fallback.fallback import run_fallback
 from src.nodes.grader.grader import run_grader
 from src.nodes.producer.producer import run_producer
 from src.nodes.retry.retry import run_retry
@@ -27,7 +29,8 @@ def run_loop(question, app_config):
     Output: the AgentState for this question, with every node output and history filled in.
     Runs the nodes in order and is the only place that writes to state.
     For now: router, then for direct_response tool -> grader, retrying up to loop.max_retries times,
-    then producer and verifier if the latest draft passed.
+    then producer and verifier if the latest draft passed,
+    and fallback if the retries ran out or verification failed.
     """
     state = AgentState(question=question)
 
@@ -80,7 +83,7 @@ def run_loop(question, app_config):
             if state.grader.is_passed:
                 break
 
-            # Draft failed and no retries left: stop (fallback comes later)
+            # Draft failed and no retries left: stop (fallback runs below)
             if state.loop.retry_count >= app_config.loop.max_retries:
                 state.loop.finished = True
                 state.loop.stop_reason = STOP_REASON_MAX_RETRIES
@@ -136,9 +139,31 @@ def run_loop(question, app_config):
                 state.output = state.producer.final_answer
                 state.loop.finished = True
                 state.loop.stop_reason = STOP_REASON_VERIFIED
-            # Not verified: stop (fallback message comes in Step 10)
+            # Not verified: stop (fallback runs below)
             else:
                 state.loop.finished = True
                 state.loop.stop_reason = STOP_REASON_FALLBACK
+
+    # --- Fallback (retries ran out or verification failed) ---
+    is_fallback_needed = False
+    if state.loop.stop_reason == STOP_REASON_MAX_RETRIES:
+        is_fallback_needed = True
+    if state.loop.stop_reason == STOP_REASON_FALLBACK:
+        is_fallback_needed = True
+
+    if is_fallback_needed:
+        state.loop.current_node = FALLBACK_NODE
+        fallback_output, fallback_usage = run_fallback(state, app_config.fallback)
+        state.fallback = fallback_output
+        state.history.append(
+            HistoryEntry(
+                node=FALLBACK_NODE,
+                attempt=0,                  # fallback runs at most once per request
+                output=fallback_output,
+                usage=fallback_usage,
+                elapsed_seconds=time.time() - state.loop.start_time,
+            )
+        )
+        state.output = state.fallback.message
 
     return state

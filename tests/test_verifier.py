@@ -242,14 +242,14 @@ def test_loop_returns_final_answer_when_verified():
 def test_loop_stops_with_fallback_when_not_verified():
     """
     Input: the grader passes the draft but the verifier fails the final answer.
-    Output: passes if state.output stays empty and the loop stops with stop_reason fallback.
+    Output: passes if the final answer is not returned and the loop stops with stop_reason fallback.
     """
     state, verifier_call_count = run_loop_with_fake_results([PASSING_GRADE], FAILING_VERIFICATION)
 
     assert verifier_call_count == 1
     assert state.verifier == FAILING_VERIFICATION
     assert state.loop.verification_attempts == 1
-    assert state.output == ""
+    assert state.output != FINAL_ANSWER
     assert state.loop.finished is True
     assert state.loop.stop_reason == STOP_REASON_FALLBACK
 

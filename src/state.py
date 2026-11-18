@@ -9,21 +9,7 @@ from src.nodes.grader.output import GraderOutput
 from src.nodes.retry.output import RetryOutput
 from src.nodes.producer.output import ProducerOutput
 from src.nodes.verifier.output import VerifierOutput
-
-
-# ---------------------------------------------------------------
-# Node outputs: one per node, frozen so a recorded output never changes
-# Moved into src/nodes/<node>/output.py one node at a time.
-# ---------------------------------------------------------------
-
-@dataclass(frozen=True)
-class FallbackOutput:
-    """
-    Input: created by the fallback node.
-    Output: the safe message returned instead of an unverified answer.
-    Used when verification fails and no attempts are left.
-    """
-    message: str
+from src.nodes.fallback.output import FallbackOutput
 
 
 # ---------------------------------------------------------------

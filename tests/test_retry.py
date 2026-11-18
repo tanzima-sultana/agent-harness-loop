@@ -5,6 +5,7 @@ import pytest
 
 from src.common.constants import (
     DIRECT_RESPONSE_ROUTE,
+    FALLBACK_NODE,
     GRADER_NODE,
     PRODUCER_NODE,
     RETRY_NODE,
@@ -243,7 +244,8 @@ def test_loop_retries_once_then_passes():
 def test_loop_stops_after_max_retries():
     """
     Input: the grader fails every draft (config max_retries is 2).
-    Output: passes if the tool runs 3 times, retry runs twice, and the loop stops with stop_reason max_retries.
+    Output: passes if the tool runs 3 times, retry runs twice, the loop stops with stop_reason max_retries,
+            and the fallback runs last.
     """
     state, tool_call_count = run_loop_with_fake_grades([FAILING_GRADE, FAILING_GRADE, FAILING_GRADE])
 
@@ -261,6 +263,7 @@ def test_loop_stops_after_max_retries():
         (RETRY_NODE, 1),
         (TOOL_NODE, 2),
         (GRADER_NODE, 2),
+        (FALLBACK_NODE, 0),
     ]
 
 
