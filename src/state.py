@@ -5,24 +5,13 @@ from dataclasses import dataclass, field
 from src.llm_client import LLMUsage
 from src.nodes.router.output import RouterOutput
 from src.nodes.tool.output import ToolOutput
+from src.nodes.grader.output import GraderOutput
 
 
 # ---------------------------------------------------------------
 # Node outputs: one per node, frozen so a recorded output never changes
 # Moved into src/nodes/<node>/output.py one node at a time.
 # ---------------------------------------------------------------
-
-@dataclass(frozen=True)
-class GraderOutput:
-    """
-    Input: created by the grader node.
-    Output: a score from 0 to 1, whether the draft passed, and what was wrong.
-    Decides whether the draft goes to the producer or to retry.
-    """
-    score: float
-    is_passed: bool
-    reason: str
-
 
 @dataclass(frozen=True)
 class RetryOutput:

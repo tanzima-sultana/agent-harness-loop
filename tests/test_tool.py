@@ -8,6 +8,7 @@ from src.common.constants import DIRECT_RESPONSE_ROUTE, ROUTER_NODE, TOOL_NODE, 
 from src.config import LLMSettings, ModelConfig, ToolConfig, load_config
 from src.llm_client import LLMCallResult, LLMUsage
 from src.loop import run_loop
+from src.nodes.grader.output import GraderOutput
 from src.nodes.router.output import RouterOutput
 from src.nodes.tool.llm_prompt import build_tool_messages
 from src.nodes.tool.llm_response import build_tool_response_schema
@@ -138,19 +139,20 @@ def test_run_tool_does_not_change_state():
 
 def test_loop_runs_tool_for_direct_response():
     """
-    Input: router forced to return direct_response; tool replaced by a fake.
-    Output: passes if the loop runs the tool, stores state.tool, and history is router then tool.
+    Input: router forced to return direct_response; tool and grader replaced by fakes.
+    Output: passes if the loop runs the tool, stores state.tool, and the tool's history entry follows the router's.
     """
     fake_router_output = RouterOutput(route=DIRECT_RESPONSE_ROUTE, reason="general question")
     fake_tool_output = ToolOutput(current_prompt="What is the capital of France?", draft_answer="Paris")
+    fake_grader_output = GraderOutput(score=1.0, is_passed=True, reason="correct")
 
     with patch("src.loop.run_router", return_value=(fake_router_output, FAKE_USAGE)):
         with patch("src.loop.run_tool", return_value=(fake_tool_output, FAKE_USAGE)) as fake_run_tool:
-            state = run_loop("What is the capital of France?", load_config(CONFIG_FILE_PATH))
+            with patch("src.loop.run_grader", return_value=(fake_grader_output, FAKE_USAGE)):
+                state = run_loop("What is the capital of France?", load_config(CONFIG_FILE_PATH))
 
     assert fake_run_tool.call_count == 1
     assert state.tool == fake_tool_output
-    assert len(state.history) == 2
     assert state.history[0].node == ROUTER_NODE
     assert state.history[1].node == TOOL_NODE
     assert state.history[1].usage == FAKE_USAGE
