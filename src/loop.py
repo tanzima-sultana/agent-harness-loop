@@ -3,12 +3,14 @@ import time
 from src.common.constants import (
     DIRECT_RESPONSE_ROUTE,
     GRADER_NODE,
+    PRODUCER_NODE,
     RETRY_NODE,
     ROUTER_NODE,
     STOP_REASON_MAX_RETRIES,
     TOOL_NODE,
 )
 from src.nodes.grader.grader import run_grader
+from src.nodes.producer.producer import run_producer
 from src.nodes.retry.retry import run_retry
 from src.nodes.router.router import run_router
 from src.nodes.tool.tool import run_tool
@@ -20,7 +22,8 @@ def run_loop(question, app_config):
     Input: the user's question and the AppConfig loaded from config/config.yaml.
     Output: the AgentState for this question, with every node output and history filled in.
     Runs the nodes in order and is the only place that writes to state.
-    For now: router, then for direct_response tool -> grader, retrying up to loop.max_retries times.
+    For now: router, then for direct_response tool -> grader, retrying up to loop.max_retries times,
+    then producer if the latest draft passed.
     """
     state = AgentState(question=question)
 
@@ -93,5 +96,20 @@ def run_loop(question, app_config):
                 )
             )
             state.loop.retry_count = state.loop.retry_count + 1
+
+        # --- Producer (only when the latest draft passed; verifier comes later) ---
+        if state.grader.is_passed:
+            state.loop.current_node = PRODUCER_NODE
+            producer_output, producer_usage = run_producer(state, app_config.producer, app_config.llm)
+            state.producer = producer_output
+            state.history.append(
+                HistoryEntry(
+                    node=PRODUCER_NODE,
+                    attempt=state.loop.retry_count,
+                    output=producer_output,
+                    usage=producer_usage,
+                    elapsed_seconds=time.time() - state.loop.start_time,
+                )
+            )
 
     return state

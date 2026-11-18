@@ -6,6 +6,7 @@ import pytest
 from src.common.constants import (
     DIRECT_RESPONSE_ROUTE,
     GRADER_NODE,
+    PRODUCER_NODE,
     RETRY_NODE,
     ROUTER_NODE,
     STOP_REASON_MAX_RETRIES,
@@ -15,6 +16,7 @@ from src.config import LLMSettings, ModelConfig, ToolConfig, load_config
 from src.llm_client import LLMCallResult, LLMUsage
 from src.loop import run_loop
 from src.nodes.grader.output import GraderOutput
+from src.nodes.producer.output import ProducerOutput
 from src.nodes.retry.llm_prompt import build_retry_prompt
 from src.nodes.retry.output import RetryOutput
 from src.nodes.retry.retry import run_retry
@@ -32,6 +34,7 @@ FAKE_USAGE = LLMUsage(model="ollama_chat/llama3.1:8b", input_tokens=100, output_
 
 PASSING_GRADE = GraderOutput(score=1.0, is_passed=True, reason="complete and correct")
 FAILING_GRADE = GraderOutput(score=0.0, is_passed=False, reason="too vague")
+FAKE_PRODUCER_OUTPUT = ProducerOutput(final_answer="final answer")
 
 
 def make_state_after_failed_grade():
@@ -59,7 +62,7 @@ def run_loop_with_fake_grades(grader_results):
     """
     Input: the grades the fake grader returns, in order (one per tool attempt).
     Output: (final AgentState, number of times the tool ran).
-    Runs the real loop and the real retry node, with router, tool and grader faked.
+    Runs the real loop and the real retry node, with router, tool, grader and producer faked.
     """
     fake_router_output = RouterOutput(route=DIRECT_RESPONSE_ROUTE, reason="general question")
 
@@ -76,7 +79,8 @@ def run_loop_with_fake_grades(grader_results):
     with patch("src.loop.run_router", return_value=(fake_router_output, FAKE_USAGE)):
         with patch("src.loop.run_tool", side_effect=fake_tool_results) as fake_run_tool:
             with patch("src.loop.run_grader", side_effect=fake_grader_results):
-                state = run_loop(QUESTION, load_config(CONFIG_FILE_PATH))
+                with patch("src.loop.run_producer", return_value=(FAKE_PRODUCER_OUTPUT, FAKE_USAGE)):
+                    state = run_loop(QUESTION, load_config(CONFIG_FILE_PATH))
 
     return state, fake_run_tool.call_count
 
@@ -202,6 +206,7 @@ def test_loop_passes_first_time_without_retry():
         (ROUTER_NODE, 0),
         (TOOL_NODE, 0),
         (GRADER_NODE, 0),
+        (PRODUCER_NODE, 0),
     ]
 
 
@@ -224,6 +229,7 @@ def test_loop_retries_once_then_passes():
         (RETRY_NODE, 0),
         (TOOL_NODE, 1),
         (GRADER_NODE, 1),
+        (PRODUCER_NODE, 1),
     ]
 
 

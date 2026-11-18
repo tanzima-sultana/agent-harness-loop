@@ -7,22 +7,13 @@ from src.nodes.router.output import RouterOutput
 from src.nodes.tool.output import ToolOutput
 from src.nodes.grader.output import GraderOutput
 from src.nodes.retry.output import RetryOutput
+from src.nodes.producer.output import ProducerOutput
 
 
 # ---------------------------------------------------------------
 # Node outputs: one per node, frozen so a recorded output never changes
 # Moved into src/nodes/<node>/output.py one node at a time.
 # ---------------------------------------------------------------
-
-@dataclass(frozen=True)
-class ProducerOutput:
-    """
-    Input: created by the producer node.
-    Output: the final answer built from the graded draft.
-    This is what the verifier checks.
-    """
-    final_answer: str
-
 
 @dataclass(frozen=True)
 class VerifierOutput:
