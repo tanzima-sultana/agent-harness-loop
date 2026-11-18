@@ -4,23 +4,13 @@ from dataclasses import dataclass, field
 
 from src.llm_client import LLMUsage
 from src.nodes.router.output import RouterOutput
+from src.nodes.tool.output import ToolOutput
 
 
 # ---------------------------------------------------------------
 # Node outputs: one per node, frozen so a recorded output never changes
 # Moved into src/nodes/<node>/output.py one node at a time.
 # ---------------------------------------------------------------
-
-@dataclass(frozen=True)
-class ToolOutput:
-    """
-    Input: created by the tool node.
-    Output: the prompt that was sent and the draft answer that came back.
-    Records one tool attempt.
-    """
-    current_prompt: str
-    draft_answer: str
-
 
 @dataclass(frozen=True)
 class GraderOutput:

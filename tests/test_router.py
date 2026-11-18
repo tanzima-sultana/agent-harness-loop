@@ -184,7 +184,7 @@ def test_live_router_picks_vector_search_for_internal_question():
 def test_live_loop_records_router_in_state_and_history():
     """
     Input: a question run through run_loop with the real config.
-    Output: passes if state.router is set and history has one router entry with usage.
+    Output: passes if state.router is set and the first history entry is the router's, with usage.
     Checks that loop.py writes the router's result into state.
     """
     from src.loop import run_loop
@@ -192,7 +192,7 @@ def test_live_loop_records_router_in_state_and_history():
     state = run_loop("What is the capital of France?", load_config(CONFIG_FILE_PATH))
 
     assert state.router is not None
-    assert len(state.history) == 1
+    assert len(state.history) >= 1
     assert state.history[0].node == ROUTER_NODE
     assert state.history[0].attempt == 0
     assert state.history[0].usage is not None

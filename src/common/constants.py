@@ -34,3 +34,10 @@ NODES_WITH_MODEL_CONFIG = [
     PRODUCER_NODE,
     VERIFIER_NODE,
 ]
+
+# ---------------------------------------------------------------
+# Route names: must match the keys under config router.routes; loop.py branches on these
+# ---------------------------------------------------------------
+
+DIRECT_RESPONSE_ROUTE = "direct_response"
+VECTOR_SEARCH_ROUTE = "vector_search"
