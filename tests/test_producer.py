@@ -15,6 +15,7 @@ from src.nodes.producer.output import ProducerOutput
 from src.nodes.producer.producer import run_producer
 from src.nodes.router.output import RouterOutput
 from src.nodes.tool.output import ToolOutput
+from src.nodes.verifier.output import VerifierOutput
 from src.state import AgentState
 
 
@@ -193,7 +194,7 @@ def run_loop_with_fake_grades(grader_results):
     """
     Input: the grades the fake grader returns, in order (one per tool attempt).
     Output: (final AgentState, number of times the producer ran).
-    Runs the real loop and the real retry node, with router, tool, grader and producer faked.
+    Runs the real loop and the real retry node, with router, tool, grader, producer and verifier faked.
     """
     fake_router_output = RouterOutput(route=DIRECT_RESPONSE_ROUTE, reason="general question")
 
@@ -209,7 +210,8 @@ def run_loop_with_fake_grades(grader_results):
         with patch("src.loop.run_tool", side_effect=fake_tool_results):
             with patch("src.loop.run_grader", side_effect=fake_grader_results):
                 with patch("src.loop.run_producer", return_value=(ProducerOutput(final_answer="final"), FAKE_USAGE)) as fake_run_producer:
-                    state = run_loop(QUESTION, load_config(CONFIG_FILE_PATH))
+                    with patch("src.loop.run_verifier", return_value=(VerifierOutput(is_passed=True, reason="correct"), FAKE_USAGE)):
+                        state = run_loop(QUESTION, load_config(CONFIG_FILE_PATH))
 
     return state, fake_run_producer.call_count
 
@@ -218,14 +220,15 @@ def test_loop_runs_producer_after_passing_grade():
     """
     Input: the grader passes the first draft.
     Output: passes if the producer runs once, right after the grader, and state.producer is stored.
+    (The verifier runs after the producer, so the producer is the second-to-last history entry.)
     """
     state, producer_call_count = run_loop_with_fake_grades([PASSING_GRADE])
 
     assert producer_call_count == 1
     assert state.producer == ProducerOutput(final_answer="final")
-    assert state.history[-2].node == GRADER_NODE
-    assert state.history[-1].node == PRODUCER_NODE
-    assert state.history[-1].attempt == 0
+    assert state.history[-3].node == GRADER_NODE
+    assert state.history[-2].node == PRODUCER_NODE
+    assert state.history[-2].attempt == 0
 
 
 def test_loop_producer_uses_attempt_of_passed_draft():
@@ -236,8 +239,8 @@ def test_loop_producer_uses_attempt_of_passed_draft():
     state, producer_call_count = run_loop_with_fake_grades([FAILING_GRADE, PASSING_GRADE])
 
     assert producer_call_count == 1
-    assert state.history[-1].node == PRODUCER_NODE
-    assert state.history[-1].attempt == 1
+    assert state.history[-2].node == PRODUCER_NODE
+    assert state.history[-2].attempt == 1
 
 
 def test_loop_skips_producer_after_max_retries():

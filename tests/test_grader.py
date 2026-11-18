@@ -15,6 +15,7 @@ from src.nodes.grader.output import GraderOutput
 from src.nodes.producer.output import ProducerOutput
 from src.nodes.router.output import RouterOutput
 from src.nodes.tool.output import ToolOutput
+from src.nodes.verifier.output import VerifierOutput
 from src.state import AgentState
 
 
@@ -201,19 +202,21 @@ def test_run_grader_does_not_change_state():
 
 def test_loop_runs_grader_after_tool():
     """
-    Input: router forced to direct_response; tool, grader and producer replaced by fakes.
+    Input: router forced to direct_response; tool, grader, producer and verifier replaced by fakes.
     Output: passes if history starts router, tool, grader in that order and state.grader is stored.
     """
     fake_router_output = RouterOutput(route=DIRECT_RESPONSE_ROUTE, reason="general question")
     fake_tool_output = ToolOutput(current_prompt="What is the capital of France?", draft_answer="Paris")
     fake_grader_output = GraderOutput(score=1.0, is_passed=True, reason="correct")
     fake_producer_output = ProducerOutput(final_answer="Paris")
+    fake_verifier_output = VerifierOutput(is_passed=True, reason="correct")
 
     with patch("src.loop.run_router", return_value=(fake_router_output, FAKE_USAGE)):
         with patch("src.loop.run_tool", return_value=(fake_tool_output, FAKE_USAGE)):
             with patch("src.loop.run_grader", return_value=(fake_grader_output, FAKE_USAGE)):
                 with patch("src.loop.run_producer", return_value=(fake_producer_output, FAKE_USAGE)):
-                    state = run_loop("What is the capital of France?", load_config(CONFIG_FILE_PATH))
+                    with patch("src.loop.run_verifier", return_value=(fake_verifier_output, FAKE_USAGE)):
+                        state = run_loop("What is the capital of France?", load_config(CONFIG_FILE_PATH))
 
     assert state.grader == fake_grader_output
     assert state.history[0].node == ROUTER_NODE

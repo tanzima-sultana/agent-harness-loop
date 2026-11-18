@@ -10,7 +10,9 @@ from src.common.constants import (
     RETRY_NODE,
     ROUTER_NODE,
     STOP_REASON_MAX_RETRIES,
+    STOP_REASON_VERIFIED,
     TOOL_NODE,
+    VERIFIER_NODE,
 )
 from src.config import LLMSettings, ModelConfig, ToolConfig, load_config
 from src.llm_client import LLMCallResult, LLMUsage
@@ -23,6 +25,7 @@ from src.nodes.retry.retry import run_retry
 from src.nodes.router.output import RouterOutput
 from src.nodes.tool.output import ToolOutput
 from src.nodes.tool.tool import run_tool
+from src.nodes.verifier.output import VerifierOutput
 from src.state import AgentState
 
 
@@ -35,6 +38,7 @@ FAKE_USAGE = LLMUsage(model="ollama_chat/llama3.1:8b", input_tokens=100, output_
 PASSING_GRADE = GraderOutput(score=1.0, is_passed=True, reason="complete and correct")
 FAILING_GRADE = GraderOutput(score=0.0, is_passed=False, reason="too vague")
 FAKE_PRODUCER_OUTPUT = ProducerOutput(final_answer="final answer")
+FAKE_VERIFIER_OUTPUT = VerifierOutput(is_passed=True, reason="correct")
 
 
 def make_state_after_failed_grade():
@@ -62,7 +66,7 @@ def run_loop_with_fake_grades(grader_results):
     """
     Input: the grades the fake grader returns, in order (one per tool attempt).
     Output: (final AgentState, number of times the tool ran).
-    Runs the real loop and the real retry node, with router, tool, grader and producer faked.
+    Runs the real loop and the real retry node, with router, tool, grader, producer and verifier faked.
     """
     fake_router_output = RouterOutput(route=DIRECT_RESPONSE_ROUTE, reason="general question")
 
@@ -80,7 +84,8 @@ def run_loop_with_fake_grades(grader_results):
         with patch("src.loop.run_tool", side_effect=fake_tool_results) as fake_run_tool:
             with patch("src.loop.run_grader", side_effect=fake_grader_results):
                 with patch("src.loop.run_producer", return_value=(FAKE_PRODUCER_OUTPUT, FAKE_USAGE)):
-                    state = run_loop(QUESTION, load_config(CONFIG_FILE_PATH))
+                    with patch("src.loop.run_verifier", return_value=(FAKE_VERIFIER_OUTPUT, FAKE_USAGE)):
+                        state = run_loop(QUESTION, load_config(CONFIG_FILE_PATH))
 
     return state, fake_run_tool.call_count
 
@@ -194,32 +199,33 @@ def test_tool_uses_retry_prompt_after_retry():
 def test_loop_passes_first_time_without_retry():
     """
     Input: the grader passes the first draft.
-    Output: passes if the tool runs once, no retry happens and the loop is not marked finished by max_retries.
+    Output: passes if the tool runs once, no retry happens and the loop ends verified, not by max_retries.
     """
     state, tool_call_count = run_loop_with_fake_grades([PASSING_GRADE])
 
     assert tool_call_count == 1
     assert state.retry is None
     assert state.loop.retry_count == 0
-    assert state.loop.stop_reason == ""
+    assert state.loop.stop_reason == STOP_REASON_VERIFIED
     assert get_history_nodes(state) == [
         (ROUTER_NODE, 0),
         (TOOL_NODE, 0),
         (GRADER_NODE, 0),
         (PRODUCER_NODE, 0),
+        (VERIFIER_NODE, 0),
     ]
 
 
 def test_loop_retries_once_then_passes():
     """
     Input: the grader fails the first draft and passes the second.
-    Output: passes if retry runs once, the second tool/grader run is attempt 1, and the loop ends without max_retries.
+    Output: passes if retry runs once, the second tool/grader run is attempt 1, and the loop ends verified, not by max_retries.
     """
     state, tool_call_count = run_loop_with_fake_grades([FAILING_GRADE, PASSING_GRADE])
 
     assert tool_call_count == 2
     assert state.loop.retry_count == 1
-    assert state.loop.stop_reason == ""
+    assert state.loop.stop_reason == STOP_REASON_VERIFIED
     assert state.grader == PASSING_GRADE
     assert state.tool.draft_answer == "draft 1"
     assert get_history_nodes(state) == [
@@ -230,6 +236,7 @@ def test_loop_retries_once_then_passes():
         (TOOL_NODE, 1),
         (GRADER_NODE, 1),
         (PRODUCER_NODE, 1),
+        (VERIFIER_NODE, 0),
     ]
 
 

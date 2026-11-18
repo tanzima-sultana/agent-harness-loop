@@ -6,14 +6,18 @@ from src.common.constants import (
     PRODUCER_NODE,
     RETRY_NODE,
     ROUTER_NODE,
+    STOP_REASON_FALLBACK,
     STOP_REASON_MAX_RETRIES,
+    STOP_REASON_VERIFIED,
     TOOL_NODE,
+    VERIFIER_NODE,
 )
 from src.nodes.grader.grader import run_grader
 from src.nodes.producer.producer import run_producer
 from src.nodes.retry.retry import run_retry
 from src.nodes.router.router import run_router
 from src.nodes.tool.tool import run_tool
+from src.nodes.verifier.verifier import run_verifier
 from src.state import AgentState, HistoryEntry
 
 
@@ -23,7 +27,7 @@ def run_loop(question, app_config):
     Output: the AgentState for this question, with every node output and history filled in.
     Runs the nodes in order and is the only place that writes to state.
     For now: router, then for direct_response tool -> grader, retrying up to loop.max_retries times,
-    then producer if the latest draft passed.
+    then producer and verifier if the latest draft passed.
     """
     state = AgentState(question=question)
 
@@ -97,7 +101,7 @@ def run_loop(question, app_config):
             )
             state.loop.retry_count = state.loop.retry_count + 1
 
-        # --- Producer (only when the latest draft passed; verifier comes later) ---
+        # --- Producer -> Verifier (only when the latest draft passed) ---
         if state.grader.is_passed:
             state.loop.current_node = PRODUCER_NODE
             producer_output, producer_usage = run_producer(state, app_config.producer, app_config.llm)
@@ -111,5 +115,30 @@ def run_loop(question, app_config):
                     elapsed_seconds=time.time() - state.loop.start_time,
                 )
             )
+
+            # --- Verifier ---
+            state.loop.current_node = VERIFIER_NODE
+            verifier_output, verifier_usage = run_verifier(state, app_config.verifier, app_config.llm)
+            state.verifier = verifier_output
+            state.history.append(
+                HistoryEntry(
+                    node=VERIFIER_NODE,
+                    attempt=state.loop.verification_attempts,
+                    output=verifier_output,
+                    usage=verifier_usage,
+                    elapsed_seconds=time.time() - state.loop.start_time,
+                )
+            )
+            state.loop.verification_attempts = state.loop.verification_attempts + 1
+
+            # Verified: the final answer is what the user gets
+            if state.verifier.is_passed:
+                state.output = state.producer.final_answer
+                state.loop.finished = True
+                state.loop.stop_reason = STOP_REASON_VERIFIED
+            # Not verified: stop (fallback message comes in Step 10)
+            else:
+                state.loop.finished = True
+                state.loop.stop_reason = STOP_REASON_FALLBACK
 
     return state

@@ -8,23 +8,13 @@ from src.nodes.tool.output import ToolOutput
 from src.nodes.grader.output import GraderOutput
 from src.nodes.retry.output import RetryOutput
 from src.nodes.producer.output import ProducerOutput
+from src.nodes.verifier.output import VerifierOutput
 
 
 # ---------------------------------------------------------------
 # Node outputs: one per node, frozen so a recorded output never changes
 # Moved into src/nodes/<node>/output.py one node at a time.
 # ---------------------------------------------------------------
-
-@dataclass(frozen=True)
-class VerifierOutput:
-    """
-    Input: created by the verifier node.
-    Output: whether the final answer passed verification, and the reason.
-    Decides between returning the final answer and using the fallback.
-    """
-    is_passed: bool
-    reason: str
-
 
 @dataclass(frozen=True)
 class FallbackOutput:
