@@ -1,7 +1,15 @@
 import time
 
-from src.common.constants import DIRECT_RESPONSE_ROUTE, GRADER_NODE, ROUTER_NODE, TOOL_NODE
+from src.common.constants import (
+    DIRECT_RESPONSE_ROUTE,
+    GRADER_NODE,
+    RETRY_NODE,
+    ROUTER_NODE,
+    STOP_REASON_MAX_RETRIES,
+    TOOL_NODE,
+)
 from src.nodes.grader.grader import run_grader
+from src.nodes.retry.retry import run_retry
 from src.nodes.router.router import run_router
 from src.nodes.tool.tool import run_tool
 from src.state import AgentState, HistoryEntry
@@ -11,7 +19,8 @@ def run_loop(question, app_config):
     """
     Input: the user's question and the AppConfig loaded from config/config.yaml.
     Output: the AgentState for this question, with every node output and history filled in.
-    Runs the nodes in order and is the only place that writes to state. For now: router, then tool and grader for direct_response.
+    Runs the nodes in order and is the only place that writes to state.
+    For now: router, then for direct_response tool -> grader, retrying up to loop.max_retries times.
     """
     state = AgentState(question=question)
 
@@ -29,33 +38,60 @@ def run_loop(question, app_config):
         )
     )
 
-    # --- Tool (only for direct_response; vector_search is not built in Phase 1) ---
+    # --- Tool -> Grader -> Retry loop (only for direct_response; vector_search is not built in Phase 1) ---
     if state.router.route == DIRECT_RESPONSE_ROUTE:
-        state.loop.current_node = TOOL_NODE
-        tool_output, tool_usage = run_tool(state, app_config.tool, app_config.llm)
-        state.tool = tool_output
-        state.history.append(
-            HistoryEntry(
-                node=TOOL_NODE,
-                attempt=state.loop.retry_count,
-                output=tool_output,
-                usage=tool_usage,
-                elapsed_seconds=time.time() - state.loop.start_time,
+        while True:
+            # --- Tool ---
+            state.loop.current_node = TOOL_NODE
+            tool_output, tool_usage = run_tool(state, app_config.tool, app_config.llm)
+            state.tool = tool_output
+            state.history.append(
+                HistoryEntry(
+                    node=TOOL_NODE,
+                    attempt=state.loop.retry_count,
+                    output=tool_output,
+                    usage=tool_usage,
+                    elapsed_seconds=time.time() - state.loop.start_time,
+                )
             )
-        )
 
-        # --- Grader (scores the tool's draft; retry on a failed grade comes later) ---
-        state.loop.current_node = GRADER_NODE
-        grader_output, grader_usage = run_grader(state, app_config.grader, app_config.llm)
-        state.grader = grader_output
-        state.history.append(
-            HistoryEntry(
-                node=GRADER_NODE,
-                attempt=state.loop.retry_count,
-                output=grader_output,
-                usage=grader_usage,
-                elapsed_seconds=time.time() - state.loop.start_time,
+            # --- Grader ---
+            state.loop.current_node = GRADER_NODE
+            grader_output, grader_usage = run_grader(state, app_config.grader, app_config.llm)
+            state.grader = grader_output
+            state.history.append(
+                HistoryEntry(
+                    node=GRADER_NODE,
+                    attempt=state.loop.retry_count,
+                    output=grader_output,
+                    usage=grader_usage,
+                    elapsed_seconds=time.time() - state.loop.start_time,
+                )
             )
-        )
+
+            # Draft is good enough: leave the loop (producer comes later)
+            if state.grader.is_passed:
+                break
+
+            # Draft failed and no retries left: stop (fallback comes later)
+            if state.loop.retry_count >= app_config.loop.max_retries:
+                state.loop.finished = True
+                state.loop.stop_reason = STOP_REASON_MAX_RETRIES
+                break
+
+            # --- Retry ---
+            state.loop.current_node = RETRY_NODE
+            retry_output, retry_usage = run_retry(state)
+            state.retry = retry_output
+            state.history.append(
+                HistoryEntry(
+                    node=RETRY_NODE,
+                    attempt=state.loop.retry_count,
+                    output=retry_output,
+                    usage=retry_usage,
+                    elapsed_seconds=time.time() - state.loop.start_time,
+                )
+            )
+            state.loop.retry_count = state.loop.retry_count + 1
 
     return state

@@ -41,3 +41,13 @@ NODES_WITH_MODEL_CONFIG = [
 
 DIRECT_RESPONSE_ROUTE = "direct_response"
 VECTOR_SEARCH_ROUTE = "vector_search"
+
+# ---------------------------------------------------------------
+# Stop reasons: why a request ended (LoopStatus.stop_reason)
+# ---------------------------------------------------------------
+
+STOP_REASON_VERIFIED = "verified"
+STOP_REASON_FALLBACK = "fallback"
+STOP_REASON_MAX_RETRIES = "max_retries"
+STOP_REASON_TIME_LIMIT = "time_limit"
+STOP_REASON_ERROR = "error"

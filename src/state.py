@@ -6,22 +6,13 @@ from src.llm_client import LLMUsage
 from src.nodes.router.output import RouterOutput
 from src.nodes.tool.output import ToolOutput
 from src.nodes.grader.output import GraderOutput
+from src.nodes.retry.output import RetryOutput
 
 
 # ---------------------------------------------------------------
 # Node outputs: one per node, frozen so a recorded output never changes
 # Moved into src/nodes/<node>/output.py one node at a time.
 # ---------------------------------------------------------------
-
-@dataclass(frozen=True)
-class RetryOutput:
-    """
-    Input: created by the retry node.
-    Output: the new prompt for the next tool attempt.
-    Records what was changed before looping back to the tool.
-    """
-    new_prompt: str
-
 
 @dataclass(frozen=True)
 class ProducerOutput:

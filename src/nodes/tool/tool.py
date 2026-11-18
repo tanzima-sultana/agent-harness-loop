@@ -6,11 +6,14 @@ from src.nodes.tool.output import ToolOutput
 
 def run_tool(state, tool_config, llm_settings):
     """
-    Input: the current AgentState (reads state.question), the ToolConfig and the shared LLMSettings.
+    Input: the current AgentState (reads state.question, or state.retry.new_prompt after a retry), the ToolConfig and the shared LLMSettings.
     Output: ToolOutput (prompt sent + draft answer) for state, and LLMUsage (tokens, cost, time) for history.
-    Asks the LLM to draft an answer to the question.
+    Asks the LLM to draft an answer: the question on the first attempt, the retry prompt on later attempts.
     """
-    current_prompt = state.question
+    if state.retry is None:
+        current_prompt = state.question
+    else:
+        current_prompt = state.retry.new_prompt
 
     messages = build_tool_messages(current_prompt)
     response_schema = build_tool_response_schema()
