@@ -22,11 +22,10 @@ from src.common.constants import (
 class ModelConfig:
     """
     Input: one entry under config models (e.g. models.router).
-    Output: the LiteLLM model string and temperature for one node.
-    Passed to call_llm so every node calls its model the same way.
+    Output: the LiteLLM model string and temperature (None when left out of config) for one node.
     """
     model: str                # "<litellm provider prefix>/<actual model name>", e.g. "ollama_chat/llama3.1:8b"
-    temperature: float
+    temperature: float | None # None = not sent; some models do not accept a temperature
 
 
 @dataclass(frozen=True)
@@ -62,6 +61,15 @@ class EvalQuestionsConfig:
     questions_file_path: str      # relative to the repo root
     number_of_questions: int
     random_seed: int
+
+
+@dataclass(frozen=True)
+class ResultsConfig:
+    """
+    Input: config section results.
+    Output: the folder where main.py writes one results file per run.
+    """
+    directory: str
 
 
 @dataclass(frozen=True)
@@ -153,8 +161,7 @@ class VerifierConfig:
 class FallbackConfig:
     """
     Input: config fallback.message.
-    Output: the safe message returned when verification fails.
-    Everything the fallback node needs (it makes no LLM call).
+    Output: the fixed message returned when a retry loop runs out.
     """
     message: str
 
@@ -181,6 +188,7 @@ class AppConfig:
     verify_failure_retry: VerifyFailureRetryConfig
     fallback: FallbackConfig
     eval_questions: EvalQuestionsConfig
+    results: ResultsConfig
     logging: LoggingConfig
 
 
@@ -226,14 +234,19 @@ def load_config(config_file_path):
     verifier_section = get_required_value(raw_config, "verifier", "config")
     fallback_section = get_required_value(raw_config, "fallback", "config")
     eval_questions_section = get_required_value(raw_config, "eval_questions", "config")
+    results_section = get_required_value(raw_config, "results", "config")
     logging_section = get_required_value(raw_config, "logging", "config")
 
     model_configs = {}
     for node_name in NODES_WITH_MODEL_CONFIG:
         node_model_section = get_required_value(models_section, node_name, "models")
+        # temperature is optional: left out of config means it is not sent to the model
+        temperature = None
+        if "temperature" in node_model_section:
+            temperature = node_model_section["temperature"]
         model_configs[node_name] = ModelConfig(
             model=get_required_value(node_model_section, "model", "models." + node_name),
-            temperature=get_required_value(node_model_section, "temperature", "models." + node_name),
+            temperature=temperature,
         )
 
     loop_config = LoopConfig(
@@ -298,6 +311,7 @@ def load_config(config_file_path):
         verify_failure_retry=VerifyFailureRetryConfig(model=model_configs[VERIFY_FAILURE_RETRY_NODE]),
         fallback=fallback_config,
         eval_questions=eval_questions_config,
+        results=ResultsConfig(directory=get_required_value(results_section, "directory", "results")),
         logging=logging_config,
     )
     return app_config

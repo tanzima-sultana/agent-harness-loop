@@ -6,105 +6,165 @@
     "question": "Was American Express able to retain card members during 2022?",
     "ground_truth_answer": "Yes",
     "generated_answer": "Yes, Card Member retention remained high during 2022 [1][3].",
-    "answer_eval": {"correctness": 1.0, "faithfulness": 1.0, "relevance": 1.0}
+    "answer_eval": {"correctness": 1.0, "faithfulness": 1.0, "relevance": 1.0},
+    "latency": {"total_seconds": 2.208338882002863, "query_seconds": 0.000235294002777664, "retrieval_seconds": 0.93515558999934, "context_seconds": 7.309899956453592e-05, "prompt_seconds": 9.653998858993873e-06, "answer_seconds": 1.2727481910005736},
+    "query_model": {"llm_model": "ollama_chat/llama3.1:8b", "input_tokens": 0, "output_tokens": 0, "cost_usd": 0.0, "cache_hit": true},
+    "answer_model": {"llm_model": "gemini/gemini-3.5-flash-lite", "input_tokens": 8008, "output_tokens": 18, "cost_usd": 0.0024473999999999997, "cache_hit": false},
+    "cost_usd": 0.0024473999999999997
   },
   {
     "question_id": "financebench_id_02987",
     "question": "What is the FY2019 fixed asset turnover ratio for Activision Blizzard? Fixed asset turnover ratio is defined as: FY2019 revenue / (average PP&E between FY2018 and FY2019). Round your answer to two decimal places. Base your judgments on the information provided primarily in the statement of income and the statement of financial position.",
     "ground_truth_answer": "24.26",
     "generated_answer": "I do not know",
-    "answer_eval": {"correctness": 0.0, "faithfulness": 0.0, "relevance": 0.0}
+    "answer_eval": {"correctness": 0.0, "faithfulness": 0.0, "relevance": 0.0},
+    "latency": {"total_seconds": 1.7134578479999618, "query_seconds": 0.0004215500011923723, "retrieval_seconds": 0.8217518950004887, "context_seconds": 8.891000106814317e-05, "prompt_seconds": 7.833998097339645e-06, "answer_seconds": 0.8911554740006977},
+    "query_model": {"llm_model": "ollama_chat/llama3.1:8b", "input_tokens": 0, "output_tokens": 0, "cost_usd": 0.0, "cache_hit": true},
+    "answer_model": {"llm_model": "gemini/gemini-3.5-flash-lite", "input_tokens": 7784, "output_tokens": 4, "cost_usd": 0.0023451999999999995, "cache_hit": false},
+    "cost_usd": 0.0023451999999999995
   },
   {
     "question_id": "financebench_id_00720",
     "question": "What drove gross margin change as of the FY2022 for American Express? If gross margin is not a useful metric for a company like this, then please state that and explain why.",
     "ground_truth_answer": "Performance is not measured through gross margin",
     "generated_answer": "I do not know",
-    "answer_eval": {"correctness": 0.0, "faithfulness": 0.0, "relevance": 0.0}
+    "answer_eval": {"correctness": 0.0, "faithfulness": 0.0, "relevance": 0.0},
+    "latency": {"total_seconds": 2.150147846001346, "query_seconds": 0.0006976370023039635, "retrieval_seconds": 1.3696959330009122, "context_seconds": 7.79250003688503e-05, "prompt_seconds": 8.520000847056508e-06, "answer_seconds": 0.7796268509991933},
+    "query_model": {"llm_model": "ollama_chat/llama3.1:8b", "input_tokens": 0, "output_tokens": 0, "cost_usd": 0.0, "cache_hit": true},
+    "answer_model": {"llm_model": "gemini/gemini-3.5-flash-lite", "input_tokens": 7088, "output_tokens": 4, "cost_usd": 0.0021364, "cache_hit": false},
+    "cost_usd": 0.0021364
   },
   {
     "question_id": "financebench_id_01091",
     "question": "Has Boeing reported any materially important ongoing legal battles from FY2022?",
     "ground_truth_answer": "Yes. Multiple lawsuits have been filed against Boeing resulting from a 2018 Lion Air crash and a 2019 Ethiopian Airlines crash.",
     "generated_answer": "Based on the provided context, Boeing reported ongoing legal actions and investigations resulting from the October 29, 2018 accident of Lion Air Flight 610 and the March 10, 2019 accident of Ethiopian Airlines Flight 302 [1][2][3]. Additionally, it noted an ongoing investigation by the Securities and Exchange Commission (SEC) relating to the accidents and the 737 MAX, the outcome of which *may* be material [1][2]. The context does not explicitly categorize any specific ongoing legal battle from FY2022 as definitively \"materially important\" in its outcome, but notes that the SEC investigation's outcome may be material [1][2] and mentions that in September 2022 it settled a previously disclosed SEC investigation related to the 737 MAX accidents [3].",
-    "answer_eval": {"correctness": 1.0, "faithfulness": 1.0, "relevance": 1.0}
+    "answer_eval": {"correctness": 1.0, "faithfulness": 1.0, "relevance": 1.0},
+    "latency": {"total_seconds": 2.0488887460014666, "query_seconds": 0.0005377079978643451, "retrieval_seconds": 0.9448641659982968, "context_seconds": 7.807200017850846e-05, "prompt_seconds": 9.465999028179795e-06, "answer_seconds": 1.1033496180025395},
+    "query_model": {"llm_model": "ollama_chat/llama3.1:8b", "input_tokens": 0, "output_tokens": 0, "cost_usd": 0.0, "cache_hit": true},
+    "answer_model": {"llm_model": "gemini/gemini-3.5-flash-lite", "input_tokens": 6560, "output_tokens": 179, "cost_usd": 0.0024154999999999992, "cache_hit": false},
+    "cost_usd": 0.0024154999999999992
   },
   {
     "question_id": "financebench_id_00685",
     "question": "Are Best Buy's gross margins historically consistent (not fluctuating more than roughly 2% each year)? If gross margins are not a relevant metric for a company like this, then please state that and explain why.",
     "ground_truth_answer": "Yes, the margins have been consistent, there has been a minor decline of 1.1% in gross margins between FY2022 and FY2023.",
     "generated_answer": "I do not know",
-    "answer_eval": {"correctness": 0.0, "faithfulness": 0.0, "relevance": 0.0}
+    "answer_eval": {"correctness": 0.0, "faithfulness": 0.0, "relevance": 0.0},
+    "latency": {"total_seconds": 2.0494145970005775, "query_seconds": 0.0005209750015637837, "retrieval_seconds": 1.1945283070017467, "context_seconds": 7.885599916335195e-05, "prompt_seconds": 8.610997610958293e-06, "answer_seconds": 0.8542411599992192},
+    "query_model": {"llm_model": "ollama_chat/llama3.1:8b", "input_tokens": 0, "output_tokens": 0, "cost_usd": 0.0, "cache_hit": true},
+    "answer_model": {"llm_model": "gemini/gemini-3.5-flash-lite", "input_tokens": 7053, "output_tokens": 4, "cost_usd": 0.0021259, "cache_hit": false},
+    "cost_usd": 0.0021259
   },
   {
     "question_id": "financebench_id_07966",
     "question": "What is the FY2017 - FY2019 3 year average of capex as a % of revenue for Activision Blizzard? Answer in units of percents and round to one decimal place. Calculate (or extract) the answer from the statement of income and the cash flow statement.",
     "ground_truth_answer": "1.9%",
     "generated_answer": "I do not know",
-    "answer_eval": {"correctness": 0.0, "faithfulness": 0.0, "relevance": 0.0}
+    "answer_eval": {"correctness": 0.0, "faithfulness": 0.0, "relevance": 0.0},
+    "latency": {"total_seconds": 1.521465835001436, "query_seconds": 0.0006378260004566982, "retrieval_seconds": 0.8029806169979565, "context_seconds": 7.429900142597035e-05, "prompt_seconds": 7.894002919783816e-06, "answer_seconds": 0.7177308729987999},
+    "query_model": {"llm_model": "ollama_chat/llama3.1:8b", "input_tokens": 0, "output_tokens": 0, "cost_usd": 0.0, "cache_hit": true},
+    "answer_model": {"llm_model": "gemini/gemini-3.5-flash-lite", "input_tokens": 7076, "output_tokens": 4, "cost_usd": 0.002132799999999999, "cache_hit": false},
+    "cost_usd": 0.002132799999999999
   },
   {
     "question_id": "financebench_id_00585",
     "question": "How does Boeing's effective tax rate in FY2022 compare to FY2021?",
     "ground_truth_answer": "Effective tax rate in FY2022 was 0.62%, compared to  -14.76% in FY2021.",
     "generated_answer": "I do not know",
-    "answer_eval": {"correctness": 0.0, "faithfulness": 0.0, "relevance": 0.0}
+    "answer_eval": {"correctness": 0.0, "faithfulness": 0.0, "relevance": 0.0},
+    "latency": {"total_seconds": 1.6613265599989973, "query_seconds": 0.00041933099782909267, "retrieval_seconds": 0.9009944970021024, "context_seconds": 7.515099787269719e-05, "prompt_seconds": 8.351998985745013e-06, "answer_seconds": 0.7598075179994339},
+    "query_model": {"llm_model": "ollama_chat/llama3.1:8b", "input_tokens": 0, "output_tokens": 0, "cost_usd": 0.0, "cache_hit": true},
+    "answer_model": {"llm_model": "gemini/gemini-3.5-flash-lite", "input_tokens": 7200, "output_tokens": 4, "cost_usd": 0.00217, "cache_hit": false},
+    "cost_usd": 0.00217
   },
   {
     "question_id": "financebench_id_07507",
     "question": "What is Adobe's year-over-year change in unadjusted operating income from FY2015 to FY2016 (in units of percents and round to one decimal place)? Give a solution to the question by using the income statement.",
     "ground_truth_answer": "65.4%",
     "generated_answer": "I do not know",
-    "answer_eval": {"correctness": 0.0, "faithfulness": 0.0, "relevance": 0.0}
+    "answer_eval": {"correctness": 0.0, "faithfulness": 0.0, "relevance": 0.0},
+    "latency": {"total_seconds": 1.3284288569993805, "query_seconds": 0.0004152629990130663, "retrieval_seconds": 0.5562423869996564, "context_seconds": 7.266399916261435e-05, "prompt_seconds": 7.313999958569184e-06, "answer_seconds": 0.7716646919980121},
+    "query_model": {"llm_model": "ollama_chat/llama3.1:8b", "input_tokens": 0, "output_tokens": 0, "cost_usd": 0.0, "cache_hit": true},
+    "answer_model": {"llm_model": "gemini/gemini-3.5-flash-lite", "input_tokens": 8003, "output_tokens": 4, "cost_usd": 0.0024109000000000005, "cache_hit": false},
+    "cost_usd": 0.0024109000000000005
   },
   {
     "question_id": "financebench_id_10420",
     "question": "Based on the information provided primarily in the statement of financial position and the statement of income, what is AES's FY2022 return on assets (ROA)? ROA is defined as: FY2022 net income / (average total assets between FY2021 and FY2022). Round your answer to two decimal places.",
     "ground_truth_answer": "-0.02",
     "generated_answer": "I do not know",
-    "answer_eval": {"correctness": 0.0, "faithfulness": 0.0, "relevance": 0.0}
+    "answer_eval": {"correctness": 0.0, "faithfulness": 0.0, "relevance": 0.0},
+    "latency": {"total_seconds": 1.8426791650017549, "query_seconds": 0.00044731500020134263, "retrieval_seconds": 1.179667098000209, "context_seconds": 0.00010246100282529369, "prompt_seconds": 1.0772000678116456e-05, "answer_seconds": 0.6624142039981962},
+    "query_model": {"llm_model": "ollama_chat/llama3.1:8b", "input_tokens": 0, "output_tokens": 0, "cost_usd": 0.0, "cache_hit": true},
+    "answer_model": {"llm_model": "gemini/gemini-3.5-flash-lite", "input_tokens": 7130, "output_tokens": 4, "cost_usd": 0.002148999999999998, "cache_hit": false},
+    "cost_usd": 0.002148999999999998
   },
   {
     "question_id": "financebench_id_06655",
     "question": "What is Amazon's FY2017 days payable outstanding (DPO)? DPO is defined as: 365 * (average accounts payable between FY2016 and FY2017) / (FY2017 COGS + change in inventory between FY2016 and FY2017). Round your answer to two decimal places. Address the question by using the line items and information shown within the balance sheet and the P&L statement.",
     "ground_truth_answer": "93.86",
     "generated_answer": "I do not know",
-    "answer_eval": {"correctness": 0.0, "faithfulness": 0.0, "relevance": 0.0}
+    "answer_eval": {"correctness": 0.0, "faithfulness": 0.0, "relevance": 0.0},
+    "latency": {"total_seconds": 1.3418900169999688, "query_seconds": 0.0005710340010409709, "retrieval_seconds": 0.6586552560002019, "context_seconds": 7.701499998802319e-05, "prompt_seconds": 8.169998181983829e-06, "answer_seconds": 0.6825457949998963},
+    "query_model": {"llm_model": "ollama_chat/llama3.1:8b", "input_tokens": 0, "output_tokens": 0, "cost_usd": 0.0, "cache_hit": true},
+    "answer_model": {"llm_model": "gemini/gemini-3.5-flash-lite", "input_tokens": 7220, "output_tokens": 4, "cost_usd": 0.002176000000000001, "cache_hit": false},
+    "cost_usd": 0.002176000000000001
   },
   {
     "question_id": "financebench_id_08286",
     "question": "By drawing conclusions from the information stated only in the income statement, what is Amazon's FY2019 net income attributable to shareholders (in USD millions)?",
     "ground_truth_answer": "$11588.00",
     "generated_answer": "I do not know",
-    "answer_eval": {"correctness": 0.0, "faithfulness": 0.0, "relevance": 0.0}
+    "answer_eval": {"correctness": 0.0, "faithfulness": 0.0, "relevance": 0.0},
+    "latency": {"total_seconds": 1.211455961001775, "query_seconds": 0.0003391440004634205, "retrieval_seconds": 0.5373658589996921, "context_seconds": 7.8779998148093e-05, "prompt_seconds": 1.1273001291556284e-05, "answer_seconds": 0.6736283409991302},
+    "query_model": {"llm_model": "ollama_chat/llama3.1:8b", "input_tokens": 0, "output_tokens": 0, "cost_usd": 0.0, "cache_hit": true},
+    "answer_model": {"llm_model": "gemini/gemini-3.5-flash-lite", "input_tokens": 7062, "output_tokens": 4, "cost_usd": 0.002128599999999998, "cache_hit": false},
+    "cost_usd": 0.002128599999999998
   },
   {
     "question_id": "financebench_id_03838",
     "question": "What is the FY2019 - FY2020 total revenue growth rate for Block (formerly known as Square)? Answer in units of percents and round to one decimal place. Approach the question asked by assuming the standpoint of an investment banking analyst who only has access to the statement of income.",
     "ground_truth_answer": "101.5%",
     "generated_answer": "I do not know",
-    "answer_eval": {"correctness": 0.0, "faithfulness": 0.0, "relevance": 0.0}
+    "answer_eval": {"correctness": 0.0, "faithfulness": 0.0, "relevance": 0.0},
+    "latency": {"total_seconds": 1.3946973929996602, "query_seconds": 0.0006711380010528956, "retrieval_seconds": 0.7223577400000067, "context_seconds": 8.350099960807711e-05, "prompt_seconds": 7.493003067793325e-06, "answer_seconds": 0.6715367709985003},
+    "query_model": {"llm_model": "ollama_chat/llama3.1:8b", "input_tokens": 0, "output_tokens": 0, "cost_usd": 0.0, "cache_hit": true},
+    "answer_model": {"llm_model": "gemini/gemini-3.5-flash-lite", "input_tokens": 7997, "output_tokens": 4, "cost_usd": 0.002409100000000001, "cache_hit": false},
+    "cost_usd": 0.002409100000000001
   },
   {
     "question_id": "financebench_id_04672",
     "question": "Assume that you are a public equities analyst. Answer the following question by primarily using information that is shown in the balance sheet: what is the year end FY2018 net PPNE for 3M? Answer in USD billions.",
     "ground_truth_answer": "$8.70",
     "generated_answer": "I do not know",
-    "answer_eval": {"correctness": 0.0, "faithfulness": 0.0, "relevance": 0.0}
+    "answer_eval": {"correctness": 0.0, "faithfulness": 0.0, "relevance": 0.0},
+    "latency": {"total_seconds": 1.278146022999863, "query_seconds": 0.0009038589996634983, "retrieval_seconds": 0.5288848580021295, "context_seconds": 7.450799967045896e-05, "prompt_seconds": 8.743998478166759e-06, "answer_seconds": 0.7482369989993458},
+    "query_model": {"llm_model": "ollama_chat/llama3.1:8b", "input_tokens": 0, "output_tokens": 0, "cost_usd": 0.0, "cache_hit": true},
+    "answer_model": {"llm_model": "gemini/gemini-3.5-flash-lite", "input_tokens": 7032, "output_tokens": 4, "cost_usd": 0.0021195999999999993, "cache_hit": false},
+    "cost_usd": 0.0021195999999999993
   },
   {
     "question_id": "financebench_id_04735",
     "question": "You are an investment banker and your only resource(s) to answer the following question is (are): the statement of financial position and the cash flow statement. Here's the question: what is the FY2015 operating cash flow ratio for Adobe? Operating cash flow ratio is defined as: cash from operations / total current liabilities. Round your answer to two decimal places.",
     "ground_truth_answer": "0.66",
     "generated_answer": "I do not know",
-    "answer_eval": {"correctness": 0.0, "faithfulness": 0.0, "relevance": 0.0}
+    "answer_eval": {"correctness": 0.0, "faithfulness": 0.0, "relevance": 0.0},
+    "latency": {"total_seconds": 1.6433811349997995, "query_seconds": 0.000548570002138149, "retrieval_seconds": 0.782277577000059, "context_seconds": 7.478499901480973e-05, "prompt_seconds": 8.363000233657658e-06, "answer_seconds": 0.8604441860006773},
+    "query_model": {"llm_model": "ollama_chat/llama3.1:8b", "input_tokens": 0, "output_tokens": 0, "cost_usd": 0.0, "cache_hit": true},
+    "answer_model": {"llm_model": "gemini/gemini-3.5-flash-lite", "input_tokens": 7382, "output_tokens": 4, "cost_usd": 0.0022246, "cache_hit": false},
+    "cost_usd": 0.0022246
   },
   {
     "question_id": "financebench_id_00070",
     "question": "Does American Water Works have positive working capital based on FY2022 data? If working capital is not a useful or relevant metric for this company, then please state that and explain why.",
     "ground_truth_answer": "No, American Water Works had negative working capital of -$1561M in FY 2022.",
     "generated_answer": "I do not know",
-    "answer_eval": {"correctness": 0.0, "faithfulness": 0.0, "relevance": 0.0}
+    "answer_eval": {"correctness": 0.0, "faithfulness": 0.0, "relevance": 0.0},
+    "latency": {"total_seconds": 1.6257846020016586, "query_seconds": 0.0003890920015692245, "retrieval_seconds": 0.9053044590000354, "context_seconds": 8.091400013654493e-05, "prompt_seconds": 8.633000106783584e-06, "answer_seconds": 0.7199666820015409},
+    "query_model": {"llm_model": "ollama_chat/llama3.1:8b", "input_tokens": 0, "output_tokens": 0, "cost_usd": 0.0, "cache_hit": true},
+    "answer_model": {"llm_model": "gemini/gemini-3.5-flash-lite", "input_tokens": 8383, "output_tokens": 4, "cost_usd": 0.0025249000000000035, "cache_hit": false},
+    "cost_usd": 0.0025249000000000035
   }
 ]
 }

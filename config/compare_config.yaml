@@ -1,0 +1,3 @@
+# Paths for compare.py; relative to the repo root
+results_file_path: results/agent_run_20261211_142447.json                               # the agent run to compare
+answer_evals_file_path: test_files/patronus_financebench_test_answer_evals.json        # the RAG's answers and evals

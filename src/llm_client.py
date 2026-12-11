@@ -36,7 +36,7 @@ def call_llm(model_config, messages, json_schema, llm_settings):
     Input: the node's ModelConfig (model string + temperature), chat messages,
            an optional JSON schema (None for plain text), and the shared LLMSettings.
     Output: LLMCallResult with the model's text, the parsed JSON if a schema was given, and the usage.
-    Provider extras (api_base, num_ctx) are sent only if config providers lists them for this provider.
+    Temperature is sent only if set; provider extras (api_base, num_ctx) only if config providers lists them.
     """
     model_name = model_config.model
 
@@ -45,8 +45,9 @@ def call_llm(model_config, messages, json_schema, llm_settings):
         "messages": messages,
         "timeout": llm_settings.timeout_seconds,
         "num_retries": llm_settings.num_retries,
-        "temperature": model_config.temperature,
     }
+    if model_config.temperature is not None:
+        request_arguments["temperature"] = model_config.temperature
 
     provider_name = model_name.split("/")[0]
     if provider_name in llm_settings.providers:

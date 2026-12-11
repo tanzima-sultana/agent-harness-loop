@@ -23,7 +23,7 @@ providers:
 #   ollama_chat/llama3.1:8b  -> prefix "ollama_chat" (LiteLLM: use Ollama's chat endpoint), model "llama3.1:8b" (as in `ollama list`)
 #   gemini/gemini-2.0-flash-lite -> prefix "gemini", model "gemini-2.0-flash-lite"
 # The prefix must match a key under providers if that provider needs extra settings (e.g. api_base).
-# temperature: 0 = same answer every time (routing/judging), higher = more varied (writing answers)
+# temperature: 0 = same answer every time (routing/judging), higher = more varied (writing answers); leave it out if the model does not accept it
 models:
   router:
     model: ollama_chat/llama3.1:8b
@@ -35,8 +35,7 @@ models:
     model: ollama_chat/llama3.1:8b
     temperature: 0
   producer:
-    model: ollama_chat/llama3.1:8b
-    temperature: 0.7
+    model: gemini/gemini-3.5-flash-lite   # same answer model the RAG used; key GEMINI_API_KEY in .env; no temperature (model does not accept it)
   verifier:
     model: ollama_chat/llama3.1:8b  # later a different model (e.g. gemini/gemini-2.0-flash-lite) so no model checks its own work
     temperature: 0
@@ -68,7 +67,7 @@ verifier:
   groundedness_threshold: 0.7       # the answer's claims must be found in the passages
   relevance_threshold: 0.7          # the answer must address the question
 
-# Fallback output when verification fails
+# Fallback output when a retry loop runs out (grader or verifier)
 fallback:
   message: "I could not produce a verified answer to this question."
 
@@ -77,6 +76,10 @@ eval_questions:
   questions_file_path: test_files/patronus_financebench_test_questions.json   # relative to the repo root
   number_of_questions: 3        # how many to pick at random (less than 5)
   random_seed: 42               # same seed -> same questions every run
+
+# Results: main.py writes one JSON file per run here
+results:
+  directory: results
 
 # Logging
 logging:

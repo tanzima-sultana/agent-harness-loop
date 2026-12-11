@@ -251,7 +251,7 @@ def test_loop_retries_until_verifier_passes():
 def test_loop_stops_at_max_verify_failure_retries():
     """
     Input: verifier always fails.
-    Output: passes if the loop retries max_verify_failure_retries times, then stops with no output.
+    Output: passes if the loop retries max_verify_failure_retries times, then stops with the fallback message.
     """
     app_config = load_config(CONFIG_FILE_PATH)
     max_verify_failure_retries = app_config.loop.max_verify_failure_retries
@@ -269,7 +269,7 @@ def test_loop_stops_at_max_verify_failure_retries():
     assert state.loop.verify_failure_retry_count == max_verify_failure_retries
     assert state.loop.finished is True
     assert state.loop.stop_reason == STOP_REASON_MAX_VERIFY_FAILURE_RETRIES
-    assert state.output == ""
+    assert state.output == app_config.fallback.message
 
 
 # ---------------------------------------------------------------

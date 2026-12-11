@@ -258,7 +258,8 @@ def run_loop_with_verification(verifier_output):
             with patch("src.loop.run_grader", return_value=(fake_grader_output, FAKE_USAGE)):
                 with patch("src.loop.run_producer", return_value=(make_producer_output(GROUNDED_ANSWER), FAKE_USAGE)):
                     with patch("src.loop.run_verifier", return_value=(verifier_output, FAKE_USAGE)):
-                        state = run_loop(QUESTION_ID, QUESTION, app_config)
+                        with patch("src.loop.run_verify_failure_retry", return_value=(None, FAKE_USAGE)):
+                            state = run_loop(QUESTION_ID, QUESTION, app_config)
 
     return state
 
@@ -282,10 +283,10 @@ def test_loop_verified_answer_becomes_output():
     assert state.loop.stop_reason == STOP_REASON_VERIFIED
 
 
-def test_loop_failed_verification_sets_no_output():
+def test_loop_failed_verification_does_not_return_answer():
     """
-    Input: run_loop where the verifier fails.
-    Output: passes if no output is set and the stop reason is not verified.
+    Input: run_loop where the verifier always fails.
+    Output: passes if the answer is not the output and the stop reason is not verified.
     """
     failing_verification = VerifierOutput(
         answer_eval=AnswerEvalBlock(groundedness_score=0.2, relevance_score=1.0), is_passed=False, reason="not grounded",
@@ -293,7 +294,7 @@ def test_loop_failed_verification_sets_no_output():
 
     state = run_loop_with_verification(failing_verification)
 
-    assert state.output == ""
+    assert state.output != GROUNDED_ANSWER
     assert state.loop.stop_reason != STOP_REASON_VERIFIED
 
 

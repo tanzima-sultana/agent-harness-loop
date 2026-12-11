@@ -1,0 +1,143 @@
+{
+  "metadata": {
+    "questions_file": "test_files/patronus_financebench_test_questions.json",
+    "build_hash": "db995c41da15",
+    "setup_hash": "a05606365d70",
+    "run_time": "2026-12-11T14:24:47",
+    "random_seed": 42,
+    "number_of_questions": 3,
+    "models": {
+      "router": "ollama_chat/llama3.1:8b",
+      "grader": "ollama_chat/llama3.1:8b",
+      "grade_failure_retry": "ollama_chat/llama3.1:8b",
+      "producer": "gemini/gemini-3.5-flash-lite",
+      "verifier": "ollama_chat/llama3.1:8b",
+      "verify_failure_retry": "ollama_chat/llama3.1:8b"
+    }
+  },
+  "questions": [
+    {
+      "question_id": "financebench_id_08286",
+      "question": "By drawing conclusions from the information stated only in the income statement, what is Amazon's FY2019 net income attributable to shareholders (in USD millions)?",
+      "output": "The provided passages do not contain Amazon's FY2019 income statement or its net income attributable to shareholders.",
+      "stop_reason": "verified",
+      "route": "vector_search",
+      "grade_failure_retry_count": 0,
+      "verify_failure_retry_count": 0,
+      "search_queries": [
+        "By drawing conclusions from the information stated only in the income statement, what is Amazon's FY2019 net income attributable to shareholders (in USD millions)?"
+      ],
+      "grader_runs": [
+        {
+          "attempt": 0,
+          "search_query": "By drawing conclusions from the information stated only in the income statement, what is Amazon's FY2019 net income attributable to shareholders (in USD millions)?",
+          "relevance_score": 0.7,
+          "is_passed": true,
+          "reason": "Passage [5] contains the net income for FY2019, but passage [5] does not contain the information needed to determine if this is attributable to shareholders. Passage [1] contains the information needed to determine if the net income is attributable to shareholders, but it does not contain the net income for FY2019."
+        }
+      ],
+      "answers": [
+        {
+          "attempt": 0,
+          "answer": "The provided passages do not contain Amazon's FY2019 income statement or its net income attributable to shareholders."
+        }
+      ],
+      "verifier_runs": [
+        {
+          "attempt": 0,
+          "groundedness_score": 1.0,
+          "relevance_score": 1.0,
+          "is_passed": true,
+          "reason": "The answer is correct because it states that the passages do not contain the answer, which is true."
+        }
+      ],
+      "total_seconds": 23.930753469467163,
+      "total_input_tokens": 22590,
+      "total_output_tokens": 192,
+      "total_cost_usd": 0.0025974
+    },
+    {
+      "question_id": "financebench_id_02987",
+      "question": "What is the FY2019 fixed asset turnover ratio for Activision Blizzard? Fixed asset turnover ratio is defined as: FY2019 revenue / (average PP&E between FY2018 and FY2019). Round your answer to two decimal places. Base your judgments on the information provided primarily in the statement of income and the statement of financial position.",
+      "output": "I could not produce a verified answer to this question.",
+      "stop_reason": "max_grade_failure_retries",
+      "route": "vector_search",
+      "grade_failure_retry_count": 2,
+      "verify_failure_retry_count": 0,
+      "search_queries": [
+        "What is the FY2019 fixed asset turnover ratio for Activision Blizzard? Fixed asset turnover ratio is defined as: FY2019 revenue / (average PP&E between FY2018 and FY2019). Round your answer to two decimal places. Base your judgments on the information provided primarily in the statement of income and the statement of financial position.",
+        "Activision Blizzard FY2019 revenue and PP&E for FY2018 and FY2019",
+        "Activision Blizzard FY2019 financial statements and PP&E for FY2018 and FY2019"
+      ],
+      "grader_runs": [
+        {
+          "attempt": 0,
+          "search_query": "What is the FY2019 fixed asset turnover ratio for Activision Blizzard? Fixed asset turnover ratio is defined as: FY2019 revenue / (average PP&E between FY2018 and FY2019). Round your answer to two decimal places. Base your judgments on the information provided primarily in the statement of income and the statement of financial position.",
+          "relevance_score": 0.0,
+          "is_passed": false,
+          "reason": "The passages do not mention Activision Blizzard's FY2019 revenue or its property, plant, and equipment (PP&E) for FY2018 and FY2019."
+        },
+        {
+          "attempt": 1,
+          "search_query": "Activision Blizzard FY2019 revenue and PP&E for FY2018 and FY2019",
+          "relevance_score": 0.0,
+          "is_passed": false,
+          "reason": "The passages do not mention anything about fixed assets (PP&E) or the FY2019 financial statements, which are necessary to calculate the fixed asset turnover ratio."
+        },
+        {
+          "attempt": 2,
+          "search_query": "Activision Blizzard FY2019 financial statements and PP&E for FY2018 and FY2019",
+          "relevance_score": 0.0,
+          "is_passed": false,
+          "reason": "The passages do not contain any information about the fixed asset turnover ratio for Activision Blizzard in FY2019, nor do they provide any data on the company's revenue or property, plant, and equipment (PP&E) for that year."
+        }
+      ],
+      "answers": [],
+      "verifier_runs": [],
+      "total_seconds": 54.35314583778381,
+      "total_input_tokens": 21039,
+      "total_output_tokens": 333,
+      "total_cost_usd": 0.0
+    },
+    {
+      "question_id": "financebench_id_01981",
+      "question": "Was American Express able to retain card members during 2022?",
+      "output": "Yes, American Express was able to retain card members during 2022, as Card Member retention remained high (AMERICANEXPRESS_2022_10K.pdf, page 45).",
+      "stop_reason": "verified",
+      "route": "vector_search",
+      "grade_failure_retry_count": 0,
+      "verify_failure_retry_count": 0,
+      "search_queries": [
+        "Was American Express able to retain card members during 2022?"
+      ],
+      "grader_runs": [
+        {
+          "attempt": 0,
+          "search_query": "Was American Express able to retain card members during 2022?",
+          "relevance_score": 0.7,
+          "is_passed": true,
+          "reason": "Passages [1], [7], and [18] provide information on the number of proprietary cards-in-force worldwide as of December 31, 2022, which is 76.7 million. However, they do not provide information on the number of card members who retained their cards during 2022, which is the specific information needed to answer the question."
+        }
+      ],
+      "answers": [
+        {
+          "attempt": 0,
+          "answer": "Yes, American Express was able to retain card members during 2022, as Card Member retention remained high (AMERICANEXPRESS_2022_10K.pdf, page 45)."
+        }
+      ],
+      "verifier_runs": [
+        {
+          "attempt": 0,
+          "groundedness_score": 1.0,
+          "relevance_score": 1.0,
+          "is_passed": true,
+          "reason": "The answer directly addresses the question and the claim that Card Member retention remained high is found in the passage on page 45."
+        }
+      ],
+      "total_seconds": 24.006455898284912,
+      "total_input_tokens": 19071,
+      "total_output_tokens": 224,
+      "total_cost_usd": 0.0020555
+    }
+  ]
+}

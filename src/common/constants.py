@@ -50,7 +50,6 @@ VECTOR_SEARCH_ROUTE = "vector_search"
 # ---------------------------------------------------------------
 
 STOP_REASON_VERIFIED = "verified"
-STOP_REASON_FALLBACK = "fallback"
 STOP_REASON_MAX_GRADE_FAILURE_RETRIES = "max_grade_failure_retries"
 STOP_REASON_MAX_VERIFY_FAILURE_RETRIES = "max_verify_failure_retries"
 STOP_REASON_TIME_LIMIT = "time_limit"

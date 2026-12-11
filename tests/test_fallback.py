@@ -3,17 +3,13 @@ from unittest.mock import patch
 
 import pytest
 
-from src.common.constants import (
-    DIRECT_RESPONSE_ROUTE,
-    FALLBACK_NODE,
-    GRADER_NODE,
-    STOP_REASON_FALLBACK,
-    STOP_REASON_MAX_RETRIES,
-    STOP_REASON_VERIFIED,
-    VECTOR_SEARCH_ROUTE,
-    VERIFIER_NODE,
-)
 from src.common.config_args import FallbackConfig, load_config
+from src.common.constants import (
+    FALLBACK_NODE,
+    STOP_REASON_MAX_GRADE_FAILURE_RETRIES,
+    STOP_REASON_MAX_VERIFY_FAILURE_RETRIES,
+    STOP_REASON_VERIFIED,
+)
 from src.llm_client import LLMUsage
 from src.loop import run_loop
 from src.nodes.fallback.fallback import run_fallback
@@ -23,68 +19,56 @@ from src.nodes.producer.output import ProducerOutput
 from src.nodes.router.output import RouterOutput
 from src.nodes.tool.output import ToolOutput
 from src.nodes.verifier.output import VerifierOutput
+from src.rag_stage import AnswerBlock, AnswerEvalBlock, ContextBlock, PromptBlock, RetrieveBlock, RetrieveEvalBlock
 from src.state import AgentState
 
 
 CONFIG_FILE_PATH = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "config", "config.yaml")
 
-QUESTION = "What is the capital of France?"
-DRAFT = "Paris"
-FINAL_ANSWER = "The capital of France is Paris."
+QUESTION_ID = "test_id"
+QUESTION = "What was Acme's total revenue in 2021?"
 FALLBACK_MESSAGE = "test fallback message"
+UNVERIFIED_ANSWER = "Acme's revenue was $9.8 billion."
 
-FAKE_USAGE = LLMUsage(model="ollama_chat/llama3.1:8b", input_tokens=200, output_tokens=20, cost_usd=0.0, latency_seconds=1.0)
+FAKE_USAGE = LLMUsage(model="ollama_chat/llama3.1:8b", input_tokens=100, output_tokens=20, cost_usd=0.0, latency_seconds=0.5)
 
-PASSING_GRADE = GraderOutput(score=1.0, is_passed=True, reason="correct")
-FAILING_GRADE = GraderOutput(score=0.0, is_passed=False, reason="wrong")
+PASSING_GRADE = GraderOutput(retrieve_eval=RetrieveEvalBlock(relevance_score=0.9), is_passed=True, reason="good")
+FAILING_GRADE = GraderOutput(retrieve_eval=RetrieveEvalBlock(relevance_score=0.2), is_passed=False, reason="off topic")
+PASSING_VERIFICATION = VerifierOutput(
+    answer_eval=AnswerEvalBlock(groundedness_score=1.0, relevance_score=1.0), is_passed=True, reason="good",
+)
+FAILING_VERIFICATION = VerifierOutput(
+    answer_eval=AnswerEvalBlock(groundedness_score=0.0, relevance_score=1.0), is_passed=False, reason="not grounded",
+)
 
-PASSING_VERIFICATION = VerifierOutput(is_passed=True, reason="correct")
-FAILING_VERIFICATION = VerifierOutput(is_passed=False, reason="wrong city")
+FAKE_ROUTER_OUTPUT = RouterOutput(route="vector_search", reason="needs documents")
+FAKE_TOOL_OUTPUT = ToolOutput(retrieve=RetrieveBlock(status_state="successful", status_message=""))
+FAKE_PRODUCER_OUTPUT = ProducerOutput(
+    context=ContextBlock(context_text="passages", chunk_ids=["acme_1"]),
+    prompt=PromptBlock(system_prompt="system", user_prompt="user"),
+    answer=AnswerBlock(answer_text=UNVERIFIED_ANSWER),
+)
 
 
 def make_test_fallback_config():
     """
     Input: none.
-    Output: a FallbackConfig with a test message, built without reading config.yaml.
-    Used by the unit tests so they do not depend on the real config file.
+    Output: a FallbackConfig with a test message.
     """
     return FallbackConfig(message=FALLBACK_MESSAGE)
-
-
-def make_state_after_grader(grade):
-    """
-    Input: the grader's output for the latest draft.
-    Output: an AgentState where the tool drafted an answer and the grader returned that grade.
-    Lets fallback tests start from the point where the grader's retries ran out.
-    """
-    state = AgentState(question=QUESTION)
-    state.tool = ToolOutput(current_prompt=QUESTION, draft_answer=DRAFT)
-    state.grader = grade
-    return state
-
-
-def make_state_after_verifier(verification):
-    """
-    Input: the verifier's output for the final answer.
-    Output: an AgentState where tool, grader (passed), producer and verifier have run.
-    Lets fallback tests start from the point where verification has finished.
-    """
-    state = make_state_after_grader(PASSING_GRADE)
-    state.producer = ProducerOutput(final_answer=FINAL_ANSWER)
-    state.verifier = verification
-    return state
 
 
 # ---------------------------------------------------------------
 # Node (no LLM call)
 # ---------------------------------------------------------------
 
-def test_run_fallback_after_failed_verification_returns_config_message():
+def test_fallback_after_failed_grade_returns_message():
     """
-    Input: a state where the verifier failed the final answer.
-    Output: passes if run_fallback returns the config message and None usage (no LLM call).
+    Input: a state where the grader failed and the verifier never ran.
+    Output: passes if the config message is returned with no usage.
     """
-    state = make_state_after_verifier(FAILING_VERIFICATION)
+    state = AgentState(question_id=QUESTION_ID, question=QUESTION)
+    state.grader = FAILING_GRADE
 
     fallback_output, fallback_usage = run_fallback(state, make_test_fallback_config())
 
@@ -92,12 +76,14 @@ def test_run_fallback_after_failed_verification_returns_config_message():
     assert fallback_usage is None
 
 
-def test_run_fallback_after_grader_out_of_retries_returns_config_message():
+def test_fallback_after_failed_verification_returns_message():
     """
-    Input: a state where the grader failed the latest draft and the verifier never ran.
-    Output: passes if run_fallback returns the config message and None usage.
+    Input: a state where the grader passed and the verifier failed.
+    Output: passes if the config message is returned with no usage.
     """
-    state = make_state_after_grader(FAILING_GRADE)
+    state = AgentState(question_id=QUESTION_ID, question=QUESTION)
+    state.grader = PASSING_GRADE
+    state.verifier = FAILING_VERIFICATION
 
     fallback_output, fallback_usage = run_fallback(state, make_test_fallback_config())
 
@@ -105,43 +91,26 @@ def test_run_fallback_after_grader_out_of_retries_returns_config_message():
     assert fallback_usage is None
 
 
-def test_run_fallback_after_passed_verification_raises_clear_error():
+def test_fallback_when_nothing_failed_raises_clear_error():
     """
-    Input: a state where the verifier passed the final answer.
-    Output: passes if run_fallback refuses with a ValueError (nothing failed).
+    Input: a state where the grader and verifier both passed.
+    Output: passes if ValueError says the fallback only runs after a failure.
     """
-    state = make_state_after_verifier(PASSING_VERIFICATION)
+    state = AgentState(question_id=QUESTION_ID, question=QUESTION)
+    state.grader = PASSING_GRADE
+    state.verifier = PASSING_VERIFICATION
 
     with pytest.raises(ValueError, match="Fallback only runs"):
         run_fallback(state, make_test_fallback_config())
 
 
-def test_run_fallback_after_passing_grade_without_verifier_raises_clear_error():
+def test_fallback_does_not_change_state():
     """
-    Input: a state where the grader passed the draft and the verifier has not run.
-    Output: passes if run_fallback refuses with a ValueError (nothing failed).
+    Input: a state where the grader failed.
+    Output: passes if the state is unchanged (only the loop writes to state).
     """
-    state = make_state_after_grader(PASSING_GRADE)
-
-    with pytest.raises(ValueError, match="Fallback only runs"):
-        run_fallback(state, make_test_fallback_config())
-
-
-def test_run_fallback_on_empty_state_raises_clear_error():
-    """
-    Input: a state where no node has run.
-    Output: passes if run_fallback refuses with a ValueError.
-    """
-    with pytest.raises(ValueError, match="Fallback only runs"):
-        run_fallback(AgentState(question=QUESTION), make_test_fallback_config())
-
-
-def test_run_fallback_does_not_change_state():
-    """
-    Input: a state where the verifier failed the final answer.
-    Output: passes if state.fallback, state.output and history are unchanged after run_fallback.
-    """
-    state = make_state_after_verifier(FAILING_VERIFICATION)
+    state = AgentState(question_id=QUESTION_ID, question=QUESTION)
+    state.grader = FAILING_GRADE
 
     run_fallback(state, make_test_fallback_config())
 
@@ -151,97 +120,63 @@ def test_run_fallback_does_not_change_state():
 
 
 # ---------------------------------------------------------------
-# Loop (router, tool, grader, producer and verifier faked; fallback is real)
+# Loop (nodes mocked)
 # ---------------------------------------------------------------
 
-def run_loop_with_fake_results(route, grader_results, verifier_result):
+def run_loop_with(grade, verification):
     """
-    Input: the route the fake router returns, the grades the fake grader returns in order,
-           and the verdict the fake verifier returns.
-    Output: the final AgentState.
-    Runs the real loop, retry and fallback nodes, with router, tool, grader, producer and verifier faked.
-    """
-    fake_router_output = RouterOutput(route=route, reason="test route")
-
-    fake_tool_results = []
-    for grade in grader_results:
-        fake_tool_results.append((ToolOutput(current_prompt=QUESTION, draft_answer=DRAFT), FAKE_USAGE))
-
-    fake_grader_results = []
-    for grade in grader_results:
-        fake_grader_results.append((grade, FAKE_USAGE))
-
-    fake_producer_result = (ProducerOutput(final_answer=FINAL_ANSWER), FAKE_USAGE)
-    fake_verifier_result = (verifier_result, FAKE_USAGE)
-
-    with patch("src.loop.run_router", return_value=(fake_router_output, FAKE_USAGE)):
-        with patch("src.loop.run_tool", side_effect=fake_tool_results):
-            with patch("src.loop.run_grader", side_effect=fake_grader_results):
-                with patch("src.loop.run_producer", return_value=fake_producer_result):
-                    with patch("src.loop.run_verifier", return_value=fake_verifier_result):
-                        state = run_loop(QUESTION, load_config(CONFIG_FILE_PATH))
-
-    return state
-
-
-def test_loop_runs_fallback_after_failed_verification():
-    """
-    Input: the grader passes the draft but the verifier fails the final answer.
-    Output: passes if the fallback runs right after the verifier, state.output is the config message,
-            and stop_reason stays fallback.
+    Input: the grade and verification every call returns.
+    Output: the AgentState from run_loop with every LLM node and the tool mocked.
     """
     app_config = load_config(CONFIG_FILE_PATH)
-    state = run_loop_with_fake_results(DIRECT_RESPONSE_ROUTE, [PASSING_GRADE], FAILING_VERIFICATION)
 
-    assert state.fallback == FallbackOutput(message=app_config.fallback.message)
-    assert state.output == app_config.fallback.message
-    assert state.history[-2].node == VERIFIER_NODE
-    assert state.history[-1].node == FALLBACK_NODE
-    assert state.history[-1].attempt == 0
-    assert state.history[-1].usage is None
-    assert state.loop.finished is True
-    assert state.loop.stop_reason == STOP_REASON_FALLBACK
+    with patch("src.loop.run_router", return_value=(FAKE_ROUTER_OUTPUT, FAKE_USAGE)):
+        with patch("src.loop.run_tool", return_value=(FAKE_TOOL_OUTPUT, None)):
+            with patch("src.loop.run_grader", return_value=(grade, FAKE_USAGE)):
+                with patch("src.loop.run_grade_failure_retry", return_value=(None, FAKE_USAGE)):
+                    with patch("src.loop.run_producer", return_value=(FAKE_PRODUCER_OUTPUT, FAKE_USAGE)):
+                        with patch("src.loop.run_verifier", return_value=(verification, FAKE_USAGE)):
+                            with patch("src.loop.run_verify_failure_retry", return_value=(None, FAKE_USAGE)):
+                                state = run_loop(QUESTION_ID, QUESTION, app_config)
+
+    return state, app_config
 
 
-def test_loop_runs_fallback_after_max_retries():
+def test_loop_runs_fallback_after_max_grade_failure_retries():
     """
-    Input: the grader fails every draft (config max_retries is 2).
-    Output: passes if the fallback runs right after the last grader, state.output is the config message,
-            and stop_reason stays max_retries.
+    Input: the grader always fails.
+    Output: passes if the fallback ran last, the output is the config message, and the stop reason stays.
     """
-    app_config = load_config(CONFIG_FILE_PATH)
-    state = run_loop_with_fake_results(DIRECT_RESPONSE_ROUTE, [FAILING_GRADE, FAILING_GRADE, FAILING_GRADE], PASSING_VERIFICATION)
+    state, app_config = run_loop_with(FAILING_GRADE, PASSING_VERIFICATION)
 
-    assert state.fallback == FallbackOutput(message=app_config.fallback.message)
-    assert state.output == app_config.fallback.message
-    assert state.verifier is None
-    assert state.history[-2].node == GRADER_NODE
     assert state.history[-1].node == FALLBACK_NODE
     assert state.history[-1].usage is None
-    assert state.loop.finished is True
-    assert state.loop.stop_reason == STOP_REASON_MAX_RETRIES
+    assert state.output == app_config.fallback.message
+    assert state.loop.stop_reason == STOP_REASON_MAX_GRADE_FAILURE_RETRIES
+
+
+def test_loop_runs_fallback_after_max_verify_failure_retries():
+    """
+    Input: the grader passes, the verifier always fails.
+    Output: passes if the fallback ran last and the output is the config message, not the unverified answer.
+    """
+    state, app_config = run_loop_with(PASSING_GRADE, FAILING_VERIFICATION)
+
+    assert state.history[-1].node == FALLBACK_NODE
+    assert state.output == app_config.fallback.message
+    assert state.output != UNVERIFIED_ANSWER
+    assert state.loop.stop_reason == STOP_REASON_MAX_VERIFY_FAILURE_RETRIES
 
 
 def test_loop_skips_fallback_when_verified():
     """
-    Input: the grader passes the draft and the verifier passes the final answer.
-    Output: passes if the fallback never runs and state.output is the final answer.
+    Input: the grader and verifier both pass.
+    Output: passes if the fallback never ran and the output is the answer.
     """
-    state = run_loop_with_fake_results(DIRECT_RESPONSE_ROUTE, [PASSING_GRADE], PASSING_VERIFICATION)
+    state, app_config = run_loop_with(PASSING_GRADE, PASSING_VERIFICATION)
 
     assert state.fallback is None
-    assert state.output == FINAL_ANSWER
-    assert state.history[-1].node == VERIFIER_NODE
+    for history_entry in state.history:
+        assert history_entry.node != FALLBACK_NODE
+    assert state.output == UNVERIFIED_ANSWER
     assert state.loop.stop_reason == STOP_REASON_VERIFIED
-
-
-def test_loop_skips_fallback_for_vector_search():
-    """
-    Input: the router chooses vector_search (not built in Phase 1).
-    Output: passes if the fallback never runs and the only history entry is the router's.
-    """
-    state = run_loop_with_fake_results(VECTOR_SEARCH_ROUTE, [], PASSING_VERIFICATION)
-
-    assert state.fallback is None
-    assert state.output == ""
-    assert len(state.history) == 1

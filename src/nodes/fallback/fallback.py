@@ -3,9 +3,9 @@ from src.nodes.fallback.output import FallbackOutput
 
 def run_fallback(state, fallback_config):
     """
-    Input: the current AgentState (reads state.grader and state.verifier) and the FallbackConfig.
-    Output: FallbackOutput (the safe message from config fallback.message) for state, and None for usage because fallback makes no LLM call.
-    Runs when the grader's retries ran out or the verifier failed the final answer.
+    Input: AgentState (reads grader, verifier), FallbackConfig.
+    Output: FallbackOutput with the config message, and None for usage (no LLM call).
+    Runs only after a failed grade or a failed verification.
     """
     is_grader_out_of_retries = False
     if state.verifier is None and state.grader is not None and not state.grader.is_passed:

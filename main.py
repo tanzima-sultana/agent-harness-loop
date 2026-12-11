@@ -3,6 +3,7 @@ import json
 import os
 import random
 from dataclasses import fields
+from datetime import datetime
 
 from dotenv import load_dotenv
 
@@ -56,10 +57,83 @@ def pick_eval_questions(questions, number_of_questions, random_seed):
     return picked_questions
 
 
+def build_question_result(state):
+    """
+    Input: the AgentState after run_loop.
+    Output: a dict with the question's output, stop reason, every query, grader run, answer and verifier run, and totals.
+    Built from state.history so every retry is kept.
+    """
+    search_queries = [state.question]
+    grader_runs = []
+    answers = []
+    verifier_runs = []
+    total_input_tokens = 0
+    total_output_tokens = 0
+    total_cost_usd = 0.0
+    total_seconds = 0.0
+
+    for history_entry in state.history:
+        total_seconds = history_entry.elapsed_seconds
+        if history_entry.usage is not None:
+            total_input_tokens = total_input_tokens + history_entry.usage.input_tokens
+            total_output_tokens = total_output_tokens + history_entry.usage.output_tokens
+            total_cost_usd = total_cost_usd + history_entry.usage.cost_usd
+
+        if history_entry.node == GRADE_FAILURE_RETRY_NODE:
+            search_queries.append(history_entry.output.query.search_query)
+
+        if history_entry.node == GRADER_NODE:
+            grader_runs.append({
+                "attempt": history_entry.attempt,
+                "search_query": search_queries[-1],
+                "relevance_score": history_entry.output.retrieve_eval.relevance_score,
+                "is_passed": history_entry.output.is_passed,
+                "reason": history_entry.output.reason,
+            })
+
+        if history_entry.node == PRODUCER_NODE:
+            answers.append({
+                "attempt": history_entry.attempt,
+                "answer": history_entry.output.answer.answer_text,
+            })
+
+        if history_entry.node == VERIFIER_NODE:
+            verifier_runs.append({
+                "attempt": history_entry.attempt,
+                "groundedness_score": history_entry.output.answer_eval.groundedness_score,
+                "relevance_score": history_entry.output.answer_eval.relevance_score,
+                "is_passed": history_entry.output.is_passed,
+                "reason": history_entry.output.reason,
+            })
+
+    route = ""
+    if state.router is not None:
+        route = state.router.route
+
+    question_result = {
+        "question_id": state.question_id,
+        "question": state.question,
+        "output": state.output,
+        "stop_reason": state.loop.stop_reason,
+        "route": route,
+        "grade_failure_retry_count": state.loop.grade_failure_retry_count,
+        "verify_failure_retry_count": state.loop.verify_failure_retry_count,
+        "search_queries": search_queries,
+        "grader_runs": grader_runs,
+        "answers": answers,
+        "verifier_runs": verifier_runs,
+        "total_seconds": total_seconds,
+        "total_input_tokens": total_input_tokens,
+        "total_output_tokens": total_output_tokens,
+        "total_cost_usd": total_cost_usd,
+    }
+    return question_result
+
+
 def main():
     """
     Input: --config path, e.g. python main.py --config config/config.yaml
-    Output: none; prints each picked question's node outputs and history.
+    Output: none; prints each picked question's node outputs and history, and writes a results JSON file.
     Picks eval questions and runs each through the loop.
     """
     argument_parser = argparse.ArgumentParser(description="Run eval questions through the agent loop.")
@@ -80,8 +154,12 @@ def main():
     print("Metadata: " + str(metadata))
     print("Picked " + str(len(picked_questions)) + " of " + str(len(questions)) + " questions")
 
+    run_time = datetime.now()
+    question_results = []
+
     for picked_question in picked_questions:
         state = run_loop(picked_question["question_id"], picked_question["question"], app_config)
+        question_results.append(build_question_result(state))
 
         print("")
         print("==========")
@@ -155,6 +233,37 @@ def main():
 
         if state.output != "":
             print("Output: " + state.output)
+
+    # --- Results file: one per run ---
+    models = {
+        ROUTER_NODE: app_config.router.model.model,
+        GRADER_NODE: app_config.grader.model.model,
+        GRADE_FAILURE_RETRY_NODE: app_config.grade_failure_retry.model.model,
+        PRODUCER_NODE: app_config.producer.model.model,
+        VERIFIER_NODE: app_config.verifier.model.model,
+        VERIFY_FAILURE_RETRY_NODE: app_config.verify_failure_retry.model.model,
+    }
+    run_result = {
+        "metadata": {
+            "questions_file": app_config.eval_questions.questions_file_path,
+            "build_hash": metadata.get("build_hash", ""),
+            "setup_hash": metadata.get("setup_hash", ""),
+            "run_time": run_time.isoformat(timespec="seconds"),
+            "random_seed": app_config.eval_questions.random_seed,
+            "number_of_questions": app_config.eval_questions.number_of_questions,
+            "models": models,
+        },
+        "questions": question_results,
+    }
+
+    os.makedirs(app_config.results.directory, exist_ok=True)
+    results_file_name = "agent_run_" + run_time.strftime("%Y%m%d_%H%M%S") + ".json"
+    results_file_path = os.path.join(app_config.results.directory, results_file_name)
+    with open(results_file_path, "w", encoding="utf-8") as results_file:
+        json.dump(run_result, results_file, indent=2)
+
+    print("")
+    print("Results file: " + results_file_path)
 
 
 if __name__ == "__main__":

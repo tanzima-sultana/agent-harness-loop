@@ -48,7 +48,7 @@ class LoopStatus:
     next_node: str = ""
     start_time: float = field(default_factory=time.time)
     finished: bool = False
-    stop_reason: str = ""                # "verified", "fallback", "max_grade_failure_retries", "time_limit", "error"
+    stop_reason: str = ""                # "verified", "out_of_scope", "max_grade_failure_retries", "max_verify_failure_retries", "time_limit", "error"
 
 
 # ---------------------------------------------------------------

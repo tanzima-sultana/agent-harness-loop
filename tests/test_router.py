@@ -179,7 +179,7 @@ def test_loop_direct_response_stops_with_out_of_scope_message():
 def test_loop_vector_search_continues_without_output():
     """
     Input: run_loop with the router mocked to pick vector_search; later nodes mocked, verifier failing.
-    Output: passes if the tool ran next, no output is set and it did not stop as out of scope.
+    Output: passes if the tool ran next and it did not stop as out of scope.
     """
     app_config = load_config(CONFIG_FILE_PATH)
     fake_router_output = RouterOutput(route="vector_search", reason="needs documents")
@@ -197,7 +197,7 @@ def test_loop_vector_search_continues_without_output():
     assert state.router == fake_router_output
     assert state.tool == fake_tool_output
     assert state.history[1].node == TOOL_NODE
-    assert state.output == ""
+    assert state.output != app_config.router.out_of_scope_message
     assert state.loop.stop_reason != STOP_REASON_OUT_OF_SCOPE
 
 

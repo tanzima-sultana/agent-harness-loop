@@ -12,8 +12,10 @@ from src.nodes.grader.grader import run_grader
 from src.nodes.grader.llm_prompt import build_grader_messages
 from src.nodes.grader.llm_response import build_grader_response_schema
 from src.nodes.router.output import RouterOutput
+from src.nodes.producer.output import ProducerOutput
 from src.nodes.tool.output import ToolOutput
-from src.rag_stage import RetrieveBlock, RetrievedChunk
+from src.nodes.verifier.output import VerifierOutput
+from src.rag_stage import AnswerBlock, AnswerEvalBlock, ContextBlock, PromptBlock, RetrieveBlock, RetrievedChunk
 from src.state import AgentState
 
 
@@ -28,6 +30,14 @@ FAKE_USAGE = LLMUsage(model="ollama_chat/llama3.1:8b", input_tokens=500, output_
 RELEVANT_CHUNK = RetrievedChunk(
     rank=1, chunk_id="acme_1", document_id="acme", text="Acme's total revenue in 2021 was $5.2 billion.",
     chunk_size=20, chunk_type="fixed", source="data/acme_2021.pdf", page_numbers=[12],
+)
+FAKE_PRODUCER_OUTPUT = ProducerOutput(
+    context=ContextBlock(context_text="passages", chunk_ids=["acme_1"]),
+    prompt=PromptBlock(system_prompt="system", user_prompt="user"),
+    answer=AnswerBlock(answer_text="answer"),
+)
+PASSING_VERIFICATION = VerifierOutput(
+    answer_eval=AnswerEvalBlock(groundedness_score=1.0, relevance_score=1.0), is_passed=True, reason="good",
 )
 OFF_TOPIC_CHUNK = RetrievedChunk(
     rank=1, chunk_id="weather_1", document_id="weather", text="It rained in the city for three days in April.",
@@ -225,7 +235,7 @@ def test_run_grader_does_not_change_state():
 
 def test_loop_runs_grader_after_tool():
     """
-    Input: run_loop with router, tool and grader mocked.
+    Input: run_loop with router, tool and grader mocked; producer and verifier mocked too (no real LLM call).
     Output: passes if the grader ran after the tool and is recorded in state and history.
     """
     app_config = load_config(CONFIG_FILE_PATH)
@@ -236,7 +246,9 @@ def test_loop_runs_grader_after_tool():
     with patch("src.loop.run_router", return_value=(fake_router_output, FAKE_USAGE)):
         with patch("src.loop.run_tool", return_value=(fake_tool_output, None)):
             with patch("src.loop.run_grader", return_value=(fake_grader_output, FAKE_USAGE)):
-                state = run_loop(QUESTION_ID, QUESTION, app_config)
+                with patch("src.loop.run_producer", return_value=(FAKE_PRODUCER_OUTPUT, FAKE_USAGE)):
+                    with patch("src.loop.run_verifier", return_value=(PASSING_VERIFICATION, FAKE_USAGE)):
+                        state = run_loop(QUESTION_ID, QUESTION, app_config)
 
     assert state.grader == fake_grader_output
     assert state.history[1].node == TOOL_NODE
