@@ -5,7 +5,7 @@ from unittest.mock import patch
 import pytest
 
 from src.common.config_args import GradeFailureRetryConfig, LLMSettings, ModelConfig, load_config
-from src.common.constants import GRADE_FAILURE_RETRY_NODE, GRADER_NODE, PRODUCER_NODE, STOP_REASON_MAX_GRADE_FAILURE_RETRIES, TOOL_NODE
+from src.common.constants import GRADE_FAILURE_RETRY_NODE, GRADER_NODE, PRODUCER_NODE, STOP_REASON_MAX_GRADE_FAILURE_RETRIES, TOOL_NODE, VERIFIER_NODE
 from src.llm_client import LLMCallResult, LLMUsage
 from src.loop import run_loop
 from src.nodes.grade_failure_retry.grade_failure_retry import run_grade_failure_retry
@@ -15,7 +15,8 @@ from src.nodes.grade_failure_retry.output import GradeFailureRetryOutput
 from src.nodes.grader.output import GraderOutput
 from src.nodes.router.output import RouterOutput
 from src.nodes.tool.output import ToolOutput
-from src.rag_stage import QueryBlock, RetrieveBlock, RetrieveEvalBlock
+from src.rag_stage import AnswerEvalBlock, QueryBlock, RetrieveBlock, RetrieveEvalBlock
+from src.nodes.verifier.output import VerifierOutput
 from src.state import AgentState
 
 
@@ -26,6 +27,11 @@ QUESTION = "What was Acme's total revenue in 2021?"
 GRADER_REASON = "The passages are about 2019, not 2021."
 
 FAKE_USAGE = LLMUsage(model="ollama_chat/llama3.1:8b", input_tokens=150, output_tokens=30, cost_usd=0.0, latency_seconds=0.5)
+
+# Verifier mocked as failing, so the loop sets no output
+FAKE_VERIFIER_OUTPUT = VerifierOutput(
+    answer_eval=AnswerEvalBlock(groundedness_score=0.0, relevance_score=0.0), is_passed=False, reason="mocked",
+)
 
 PASSING_GRADE = GraderOutput(retrieve_eval=RetrieveEvalBlock(relevance_score=0.9), is_passed=True, reason="good")
 FAILING_GRADE = GraderOutput(retrieve_eval=RetrieveEvalBlock(relevance_score=0.2), is_passed=False, reason=GRADER_REASON)
@@ -202,7 +208,9 @@ def run_loop_with_grades(grades):
             with patch("src.loop.run_grader", side_effect=grader_returns):
                 with patch("src.loop.run_grade_failure_retry", return_value=(fake_retry_output, FAKE_USAGE)):
                     with patch("src.loop.run_producer", return_value=(None, FAKE_USAGE)):
-                        state = run_loop(QUESTION_ID, QUESTION, app_config)
+                        with patch("src.loop.run_verifier", return_value=(FAKE_VERIFIER_OUTPUT, FAKE_USAGE)):
+                            with patch("src.loop.run_verify_failure_retry", return_value=(None, FAKE_USAGE)):
+                                state = run_loop(QUESTION_ID, QUESTION, app_config)
 
     return state, app_config
 
@@ -210,12 +218,12 @@ def run_loop_with_grades(grades):
 def test_loop_retries_until_grader_passes():
     """
     Input: grader fails once, then passes.
-    Output: passes if the loop ran tool -> grader -> retry -> tool -> grader -> producer and did not stop with max_grade_failure_retries.
+    Output: passes if the loop ran tool -> grader -> retry -> tool -> grader -> producer -> verifier and did not stop with max_grade_failure_retries.
     """
     state, app_config = run_loop_with_grades([FAILING_GRADE, PASSING_GRADE])
 
     history_nodes = []
-    for history_entry in state.history[1:]:
+    for history_entry in state.history[1:8]:
         history_nodes.append((history_entry.node, history_entry.attempt))
     assert history_nodes == [
         (TOOL_NODE, 0),
@@ -224,9 +232,10 @@ def test_loop_retries_until_grader_passes():
         (TOOL_NODE, 1),
         (GRADER_NODE, 1),
         (PRODUCER_NODE, 0),
+        (VERIFIER_NODE, 0),
     ]
     assert state.loop.grade_failure_retry_count == 1
-    assert state.loop.stop_reason == ""
+    assert state.loop.stop_reason != STOP_REASON_MAX_GRADE_FAILURE_RETRIES
     assert state.grader.is_passed is True
 
 

@@ -40,6 +40,9 @@ models:
   verifier:
     model: ollama_chat/llama3.1:8b  # later a different model (e.g. gemini/gemini-2.0-flash-lite) so no model checks its own work
     temperature: 0
+  verify_failure_retry:
+    model: ollama_chat/llama3.1:8b
+    temperature: 0
 
 # Router: the paths the router can choose
 router:
@@ -59,6 +62,11 @@ tool:
 # Grading
 grader:
   pass_threshold: 0.7               # score from 0 to 1; below this the query is rewritten and retrieved again
+
+# Verification: both scores (0 to 1) must reach their threshold to pass
+verifier:
+  groundedness_threshold: 0.7       # the answer's claims must be found in the passages
+  relevance_threshold: 0.7          # the answer must address the question
 
 # Fallback output when verification fails
 fallback:

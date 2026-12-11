@@ -35,6 +35,7 @@ NODES_WITH_MODEL_CONFIG = [
     GRADE_FAILURE_RETRY_NODE,
     PRODUCER_NODE,
     VERIFIER_NODE,
+    VERIFY_FAILURE_RETRY_NODE,
 ]
 
 # ---------------------------------------------------------------
@@ -51,6 +52,7 @@ VECTOR_SEARCH_ROUTE = "vector_search"
 STOP_REASON_VERIFIED = "verified"
 STOP_REASON_FALLBACK = "fallback"
 STOP_REASON_MAX_GRADE_FAILURE_RETRIES = "max_grade_failure_retries"
+STOP_REASON_MAX_VERIFY_FAILURE_RETRIES = "max_verify_failure_retries"
 STOP_REASON_TIME_LIMIT = "time_limit"
 STOP_REASON_ERROR = "error"
 STOP_REASON_OUT_OF_SCOPE = "out_of_scope"

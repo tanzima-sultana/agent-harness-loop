@@ -15,7 +15,9 @@ from src.nodes.producer.llm_response import build_producer_response_schema
 from src.nodes.producer.producer import run_producer
 from src.nodes.router.output import RouterOutput
 from src.nodes.tool.output import ToolOutput
-from src.rag_stage import RetrieveBlock, RetrieveEvalBlock, RetrievedChunk
+from src.rag_stage import AnswerEvalBlock, PromptBlock, RetrieveBlock, RetrieveEvalBlock, RetrievedChunk
+from src.nodes.verifier.output import VerifierOutput
+from src.nodes.verify_failure_retry.output import VerifyFailureRetryOutput
 from src.state import AgentState
 
 
@@ -25,6 +27,11 @@ QUESTION_ID = "test_id"
 QUESTION = "What was Acme's total revenue in 2021?"
 
 FAKE_USAGE = LLMUsage(model="ollama_chat/llama3.1:8b", input_tokens=400, output_tokens=40, cost_usd=0.0, latency_seconds=1.0)
+
+# Verifier mocked as failing, so the loop sets no output
+FAKE_VERIFIER_OUTPUT = VerifierOutput(
+    answer_eval=AnswerEvalBlock(groundedness_score=0.0, relevance_score=0.0), is_passed=False, reason="mocked",
+)
 
 FIRST_CHUNK = RetrievedChunk(
     rank=1, chunk_id="acme_1", document_id="acme", text="Acme's total revenue in 2021 was $5.2 billion.",
@@ -177,6 +184,25 @@ def test_run_producer_after_failed_grade_raises_clear_error():
         run_producer(state, make_test_producer_config(), make_test_llm_settings())
 
 
+def test_run_producer_uses_revised_prompt_after_verify_failure_retry():
+    """
+    Input: a state where verify_failure_retry revised the prompt; call_llm mocked.
+    Output: passes if the producer sends the revised prompt and records it.
+    """
+    revised_prompt = PromptBlock(system_prompt="REVISED SYSTEM", user_prompt="SAME USER")
+    state = make_state_after_grade(PASSING_GRADE)
+    state.verify_failure_retry = VerifyFailureRetryOutput(prompt=revised_prompt, reason="revised")
+    fake_result = LLMCallResult(text="", parsed={"answer": "answer"}, usage=FAKE_USAGE)
+
+    with patch("src.nodes.producer.producer.call_llm", return_value=fake_result) as fake_call_llm:
+        producer_output, producer_usage = run_producer(state, make_test_producer_config(), make_test_llm_settings())
+
+    assert producer_output.prompt == revised_prompt
+    sent_messages = fake_call_llm.call_args.kwargs["messages"]
+    assert sent_messages[0]["content"] == "REVISED SYSTEM"
+    assert sent_messages[1]["content"] == "SAME USER"
+
+
 def test_run_producer_does_not_change_state():
     """
     Input: a state where the grader passed; call_llm mocked.
@@ -212,11 +238,13 @@ def test_loop_runs_producer_after_grader_passes():
         with patch("src.loop.run_tool", return_value=(FAKE_TOOL_OUTPUT, None)):
             with patch("src.loop.run_grader", return_value=(PASSING_GRADE, FAKE_USAGE)):
                 with patch("src.loop.run_producer", return_value=(fake_producer_output, FAKE_USAGE)):
-                    state = run_loop(QUESTION_ID, QUESTION, app_config)
+                    with patch("src.loop.run_verifier", return_value=(FAKE_VERIFIER_OUTPUT, FAKE_USAGE)):
+                        with patch("src.loop.run_verify_failure_retry", return_value=(None, FAKE_USAGE)):
+                            state = run_loop(QUESTION_ID, QUESTION, app_config)
 
     assert state.producer == fake_producer_output
-    assert state.history[-2].node == GRADER_NODE
-    assert state.history[-1].node == PRODUCER_NODE
+    assert state.history[2].node == GRADER_NODE
+    assert state.history[3].node == PRODUCER_NODE
 
 
 def test_loop_skips_producer_after_max_grade_failure_retries():

@@ -1,12 +1,14 @@
 from dataclasses import dataclass
 
+from src.rag_stage import AnswerEvalBlock
+
 
 @dataclass(frozen=True)
 class VerifierOutput:
     """
     Input: created by the verifier node.
-    Output: whether the final answer passed verification, and the reason.
-    Decides between returning the final answer and using the fallback.
+    Output: the answer scores, whether they passed, and why.
     """
+    answer_eval: AnswerEvalBlock
     is_passed: bool
     reason: str

@@ -4,15 +4,9 @@ from unittest.mock import patch
 
 import pytest
 
-from src.common.constants import (
-    DIRECT_RESPONSE_ROUTE,
-    PRODUCER_NODE,
-    STOP_REASON_FALLBACK,
-    STOP_REASON_MAX_RETRIES,
-    STOP_REASON_VERIFIED,
-    VERIFIER_NODE,
-)
 from src.common.config_args import LLMSettings, ModelConfig, VerifierConfig, load_config
+from src.common.constants import PRODUCER_NODE, STOP_REASON_VERIFIED, VERIFIER_NODE
+from src.common.format_chunks import format_chunks_as_passages
 from src.llm_client import LLMCallResult, LLMUsage
 from src.loop import run_loop
 from src.nodes.grader.output import GraderOutput
@@ -23,64 +17,104 @@ from src.nodes.verifier.llm_prompt import build_verifier_messages
 from src.nodes.verifier.llm_response import build_verifier_response_schema
 from src.nodes.verifier.output import VerifierOutput
 from src.nodes.verifier.verifier import run_verifier
+from src.rag_stage import (
+    AnswerBlock,
+    AnswerEvalBlock,
+    ContextBlock,
+    PromptBlock,
+    RetrieveBlock,
+    RetrieveEvalBlock,
+    RetrievedChunk,
+)
 from src.state import AgentState
 
 
 CONFIG_FILE_PATH = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "config", "config.yaml")
 
-QUESTION = "What is the capital of France?"
-DRAFT = "Paris"
-FINAL_ANSWER = "The capital of France is Paris."
+QUESTION_ID = "test_id"
+QUESTION = "What was Acme's total revenue in 2021?"
+GROUNDEDNESS_THRESHOLD = 0.7
+RELEVANCE_THRESHOLD = 0.7
 
-FAKE_USAGE = LLMUsage(model="ollama_chat/llama3.1:8b", input_tokens=250, output_tokens=30, cost_usd=0.0, latency_seconds=1.0)
+FAKE_USAGE = LLMUsage(model="ollama_chat/llama3.1:8b", input_tokens=400, output_tokens=40, cost_usd=0.0, latency_seconds=1.0)
 
-PASSING_GRADE = GraderOutput(score=1.0, is_passed=True, reason="correct")
-FAILING_GRADE = GraderOutput(score=0.0, is_passed=False, reason="wrong")
-
-PASSING_VERIFICATION = VerifierOutput(is_passed=True, reason="The answer is correct.")
-FAILING_VERIFICATION = VerifierOutput(is_passed=False, reason="The answer names the wrong city.")
+REVENUE_CHUNK = RetrievedChunk(
+    rank=1, chunk_id="acme_1", document_id="acme", text="Acme's total revenue in 2021 was $5.2 billion.",
+    chunk_size=20, chunk_type="fixed", source="data/acme_2021.pdf", page_numbers=[12],
+)
+CONTEXT_TEXT = format_chunks_as_passages([REVENUE_CHUNK])
+GROUNDED_ANSWER = "Acme's total revenue in 2021 was $5.2 billion (data/acme_2021.pdf, page 12)."
+UNGROUNDED_ANSWER = "Acme's total revenue in 2021 was $9.8 billion."
 
 
 def make_test_verifier_config():
     """
     Input: none.
-    Output: a VerifierConfig with a local model, built without reading config.yaml.
-    Used by the unit tests so they do not depend on the real config file.
+    Output: a VerifierConfig with a local model and the test thresholds.
     """
-    return VerifierConfig(model=ModelConfig(model="ollama_chat/llama3.1:8b", temperature=0))
+    return VerifierConfig(
+        model=ModelConfig(model="ollama_chat/llama3.1:8b", temperature=0),
+        groundedness_threshold=GROUNDEDNESS_THRESHOLD,
+        relevance_threshold=RELEVANCE_THRESHOLD,
+    )
 
 
 def make_test_llm_settings():
     """
     Input: none.
-    Output: LLMSettings with small test values and a local Ollama provider.
-    Used by the unit tests so they do not depend on the real config file.
+    Output: LLMSettings with test values and a local Ollama provider.
     """
     return LLMSettings(
-        timeout_seconds=10,
+        timeout_seconds=60,
         num_retries=0,
         providers={"ollama_chat": {"api_base": "http://localhost:11434"}},
     )
 
 
-def make_state_with_final_answer(question, final_answer):
+def make_producer_output(answer_text):
     """
-    Input: a question and the producer's final answer.
-    Output: an AgentState where the tool, grader and producer have run and the producer wrote that answer.
-    Lets verifier tests start from the point where the verifier normally runs.
+    Input: the answer text.
+    Output: a ProducerOutput with the test context and that answer.
     """
-    state = AgentState(question=question)
-    state.tool = ToolOutput(current_prompt=question, draft_answer=final_answer)
-    state.grader = PASSING_GRADE
-    state.producer = ProducerOutput(final_answer=final_answer)
+    return ProducerOutput(
+        context=ContextBlock(context_text=CONTEXT_TEXT, chunk_ids=["acme_1"]),
+        prompt=PromptBlock(system_prompt="system", user_prompt="user"),
+        answer=AnswerBlock(answer_text=answer_text),
+    )
+
+
+def make_state_after_producer(answer_text):
+    """
+    Input: the answer text.
+    Output: an AgentState where the producer returned that answer.
+    """
+    state = AgentState(question_id=QUESTION_ID, question=QUESTION)
+    state.producer = make_producer_output(answer_text)
     return state
+
+
+def run_verifier_with_fake_scores(groundedness_score, relevance_score):
+    """
+    Input: the two scores the fake LLM returns.
+    Output: VerifierOutput from run_verifier with call_llm mocked.
+    """
+    fake_result = LLMCallResult(
+        text="",
+        parsed={"groundedness_score": groundedness_score, "relevance_score": relevance_score, "reason": "test reason"},
+        usage=FAKE_USAGE,
+    )
+    state = make_state_after_producer(GROUNDED_ANSWER)
+
+    with patch("src.nodes.verifier.verifier.call_llm", return_value=fake_result):
+        verifier_output, verifier_usage = run_verifier(state, make_test_verifier_config(), make_test_llm_settings())
+
+    return verifier_output
 
 
 def is_ollama_running():
     """
     Input: none.
-    Output: True if the local Ollama server answers, False otherwise.
-    Lets the live tests skip instead of fail when Ollama is not running.
+    Output: True if the local Ollama server answers, so live tests can skip otherwise.
     """
     try:
         urllib.request.urlopen("http://localhost:11434/api/version", timeout=2)
@@ -90,180 +124,177 @@ def is_ollama_running():
 
 
 # ---------------------------------------------------------------
-# Prompt
+# Prompt and schema
 # ---------------------------------------------------------------
 
-def test_verifier_messages_contain_question_and_final_answer():
+def test_messages_contain_question_passages_and_answer():
     """
-    Input: a question and a final answer.
-    Output: passes if the system message holds the checking rules and the user message holds both inputs.
+    Input: question, passages, answer.
+    Output: passes if the user message holds all three.
     """
-    messages = build_verifier_messages(QUESTION, FINAL_ANSWER)
+    messages = build_verifier_messages(QUESTION, CONTEXT_TEXT, GROUNDED_ANSWER)
 
     assert len(messages) == 2
     assert messages[0]["role"] == "system"
-    assert messages[1]["role"] == "user"
-    assert "fact checker" in messages[0]["content"]
-    assert "is_passed" in messages[0]["content"]
-    assert "Question: " + QUESTION in messages[1]["content"]
-    assert FINAL_ANSWER in messages[1]["content"]
+    user_message = messages[1]["content"]
+    assert QUESTION in user_message
+    assert CONTEXT_TEXT in user_message
+    assert GROUNDED_ANSWER in user_message
 
 
-# ---------------------------------------------------------------
-# Response schema
-# ---------------------------------------------------------------
-
-def test_verifier_schema_requires_boolean_and_reason():
+def test_schema_requires_both_scores_between_0_and_1_and_reason():
     """
     Input: none.
-    Output: passes if the schema requires a boolean is_passed and a string reason.
+    Output: passes if both scores are limited to 0..1 and all three fields are required.
     """
     schema = build_verifier_response_schema()
 
-    assert schema["properties"]["is_passed"]["type"] == "boolean"
-    assert schema["properties"]["reason"]["type"] == "string"
-    assert schema["required"] == ["is_passed", "reason"]
+    for score_name in ["groundedness_score", "relevance_score"]:
+        assert schema["properties"][score_name]["minimum"] == 0
+        assert schema["properties"][score_name]["maximum"] == 1
+    assert schema["required"] == ["groundedness_score", "relevance_score", "reason"]
 
 
 # ---------------------------------------------------------------
 # Node (LLM call mocked)
 # ---------------------------------------------------------------
 
-def test_run_verifier_returns_output_and_usage():
+def test_run_verifier_returns_scores_reason_and_usage():
     """
-    Input: a state with a final answer; call_llm replaced by a fake passing verdict.
-    Output: passes if run_verifier returns VerifierOutput with that verdict and the call's usage,
-            and sends the question and final answer to the LLM.
+    Input: a state after the producer; call_llm mocked.
+    Output: passes if both scores go into answer_eval with the reason and usage.
     """
-    fake_result = LLMCallResult(text="", parsed={"is_passed": True, "reason": "correct"}, usage=FAKE_USAGE)
-    state = make_state_with_final_answer(QUESTION, FINAL_ANSWER)
+    fake_result = LLMCallResult(
+        text="",
+        parsed={"groundedness_score": 0.9, "relevance_score": 0.8, "reason": "supported"},
+        usage=FAKE_USAGE,
+    )
+    state = make_state_after_producer(GROUNDED_ANSWER)
 
     with patch("src.nodes.verifier.verifier.call_llm", return_value=fake_result) as fake_call_llm:
         verifier_output, verifier_usage = run_verifier(state, make_test_verifier_config(), make_test_llm_settings())
 
-    assert verifier_output == VerifierOutput(is_passed=True, reason="correct")
+    assert verifier_output == VerifierOutput(
+        answer_eval=AnswerEvalBlock(groundedness_score=0.9, relevance_score=0.8),
+        is_passed=True,
+        reason="supported",
+    )
     assert verifier_usage == FAKE_USAGE
     user_message = fake_call_llm.call_args.kwargs["messages"][1]["content"]
-    assert QUESTION in user_message
-    assert FINAL_ANSWER in user_message
+    assert CONTEXT_TEXT in user_message
+    assert GROUNDED_ANSWER in user_message
 
 
-def test_run_verifier_keeps_failed_verdict():
+def test_both_scores_at_threshold_pass():
     """
-    Input: a state with a final answer; call_llm replaced by a fake failing verdict.
-    Output: passes if run_verifier returns is_passed False with the LLM's reason.
+    Input: both scores equal to their thresholds.
+    Output: passes if is_passed is True.
     """
-    fake_result = LLMCallResult(text="", parsed={"is_passed": False, "reason": "wrong city"}, usage=FAKE_USAGE)
-    state = make_state_with_final_answer(QUESTION, FINAL_ANSWER)
-
-    with patch("src.nodes.verifier.verifier.call_llm", return_value=fake_result):
-        verifier_output, verifier_usage = run_verifier(state, make_test_verifier_config(), make_test_llm_settings())
-
-    assert verifier_output == VerifierOutput(is_passed=False, reason="wrong city")
+    assert run_verifier_with_fake_scores(0.7, 0.7).is_passed is True
 
 
-def test_run_verifier_without_final_answer_raises_clear_error():
+def test_low_groundedness_fails():
+    """
+    Input: groundedness below its threshold, relevance high.
+    Output: passes if is_passed is False.
+    """
+    assert run_verifier_with_fake_scores(0.4, 1.0).is_passed is False
+
+
+def test_low_relevance_fails():
+    """
+    Input: relevance below its threshold, groundedness high.
+    Output: passes if is_passed is False.
+    """
+    assert run_verifier_with_fake_scores(1.0, 0.4).is_passed is False
+
+
+def test_run_verifier_without_producer_raises_clear_error():
     """
     Input: a state where the producer has not run.
-    Output: passes if run_verifier raises ValueError mentioning the missing final answer.
+    Output: passes if ValueError mentions the producer.
     """
-    with pytest.raises(ValueError, match="producer has not run"):
-        run_verifier(AgentState(question=QUESTION), make_test_verifier_config(), make_test_llm_settings())
+    state = AgentState(question_id=QUESTION_ID, question=QUESTION)
+
+    with pytest.raises(ValueError, match="producer"):
+        run_verifier(state, make_test_verifier_config(), make_test_llm_settings())
 
 
 def test_run_verifier_does_not_change_state():
     """
-    Input: a state with a final answer; call_llm replaced by a fake verdict.
-    Output: passes if state.verifier, state.output and history are unchanged after run_verifier.
+    Input: a state after the producer; call_llm mocked.
+    Output: passes if the state is unchanged (only the loop writes to state).
     """
-    fake_result = LLMCallResult(text="", parsed={"is_passed": True, "reason": "correct"}, usage=FAKE_USAGE)
-    state = make_state_with_final_answer(QUESTION, FINAL_ANSWER)
+    state = make_state_after_producer(GROUNDED_ANSWER)
+    fake_result = LLMCallResult(
+        text="",
+        parsed={"groundedness_score": 1.0, "relevance_score": 1.0, "reason": "ok"},
+        usage=FAKE_USAGE,
+    )
 
     with patch("src.nodes.verifier.verifier.call_llm", return_value=fake_result):
         run_verifier(state, make_test_verifier_config(), make_test_llm_settings())
 
     assert state.verifier is None
-    assert state.output == ""
     assert state.history == []
 
 
 # ---------------------------------------------------------------
-# Loop (router, tool, grader, producer and verifier faked)
+# Loop (nodes mocked)
 # ---------------------------------------------------------------
 
-def run_loop_with_fake_results(grader_results, verifier_result):
+def run_loop_with_verification(verifier_output):
     """
-    Input: the grades the fake grader returns, in order, and the verdict the fake verifier returns.
-    Output: (final AgentState, number of times the verifier ran).
-    Runs the real loop and the real retry node, with router, tool, grader, producer and verifier faked.
+    Input: the verifier output to return.
+    Output: the AgentState from run_loop with every node mocked and the grader passing.
     """
-    fake_router_output = RouterOutput(route=DIRECT_RESPONSE_ROUTE, reason="general question")
-
-    fake_tool_results = []
-    for grade in grader_results:
-        fake_tool_results.append((ToolOutput(current_prompt=QUESTION, draft_answer=DRAFT), FAKE_USAGE))
-
-    fake_grader_results = []
-    for grade in grader_results:
-        fake_grader_results.append((grade, FAKE_USAGE))
-
-    fake_producer_result = (ProducerOutput(final_answer=FINAL_ANSWER), FAKE_USAGE)
-    fake_verifier_result = (verifier_result, FAKE_USAGE)
+    app_config = load_config(CONFIG_FILE_PATH)
+    fake_router_output = RouterOutput(route="vector_search", reason="needs documents")
+    fake_tool_output = ToolOutput(retrieve=RetrieveBlock(status_state="successful", status_message="", chunks=[REVENUE_CHUNK]))
+    fake_grader_output = GraderOutput(retrieve_eval=RetrieveEvalBlock(relevance_score=0.9), is_passed=True, reason="good")
 
     with patch("src.loop.run_router", return_value=(fake_router_output, FAKE_USAGE)):
-        with patch("src.loop.run_tool", side_effect=fake_tool_results):
-            with patch("src.loop.run_grader", side_effect=fake_grader_results):
-                with patch("src.loop.run_producer", return_value=fake_producer_result):
-                    with patch("src.loop.run_verifier", return_value=fake_verifier_result) as fake_run_verifier:
-                        state = run_loop(QUESTION, load_config(CONFIG_FILE_PATH))
+        with patch("src.loop.run_tool", return_value=(fake_tool_output, None)):
+            with patch("src.loop.run_grader", return_value=(fake_grader_output, FAKE_USAGE)):
+                with patch("src.loop.run_producer", return_value=(make_producer_output(GROUNDED_ANSWER), FAKE_USAGE)):
+                    with patch("src.loop.run_verifier", return_value=(verifier_output, FAKE_USAGE)):
+                        state = run_loop(QUESTION_ID, QUESTION, app_config)
 
-    return state, fake_run_verifier.call_count
+    return state
 
 
-def test_loop_returns_final_answer_when_verified():
+def test_loop_verified_answer_becomes_output():
     """
-    Input: the grader passes the draft and the verifier passes the final answer.
-    Output: passes if the verifier runs once right after the producer, state.output is the final answer,
-            and the loop stops with stop_reason verified.
+    Input: run_loop where the verifier passes.
+    Output: passes if the verifier ran after the producer and the answer became the output with stop reason verified.
     """
-    state, verifier_call_count = run_loop_with_fake_results([PASSING_GRADE], PASSING_VERIFICATION)
+    passing_verification = VerifierOutput(
+        answer_eval=AnswerEvalBlock(groundedness_score=1.0, relevance_score=1.0), is_passed=True, reason="good",
+    )
 
-    assert verifier_call_count == 1
-    assert state.verifier == PASSING_VERIFICATION
+    state = run_loop_with_verification(passing_verification)
+
     assert state.history[-2].node == PRODUCER_NODE
     assert state.history[-1].node == VERIFIER_NODE
-    assert state.history[-1].attempt == 0
-    assert state.loop.verification_attempts == 1
-    assert state.output == FINAL_ANSWER
+    assert state.verifier == passing_verification
+    assert state.output == GROUNDED_ANSWER
     assert state.loop.finished is True
     assert state.loop.stop_reason == STOP_REASON_VERIFIED
 
 
-def test_loop_stops_with_fallback_when_not_verified():
+def test_loop_failed_verification_sets_no_output():
     """
-    Input: the grader passes the draft but the verifier fails the final answer.
-    Output: passes if the final answer is not returned and the loop stops with stop_reason fallback.
+    Input: run_loop where the verifier fails.
+    Output: passes if no output is set and the stop reason is not verified.
     """
-    state, verifier_call_count = run_loop_with_fake_results([PASSING_GRADE], FAILING_VERIFICATION)
+    failing_verification = VerifierOutput(
+        answer_eval=AnswerEvalBlock(groundedness_score=0.2, relevance_score=1.0), is_passed=False, reason="not grounded",
+    )
 
-    assert verifier_call_count == 1
-    assert state.verifier == FAILING_VERIFICATION
-    assert state.loop.verification_attempts == 1
-    assert state.output != FINAL_ANSWER
-    assert state.loop.finished is True
-    assert state.loop.stop_reason == STOP_REASON_FALLBACK
+    state = run_loop_with_verification(failing_verification)
 
-
-def test_loop_skips_verifier_after_max_retries():
-    """
-    Input: the grader fails every draft (config max_retries is 2).
-    Output: passes if the verifier never runs and the loop stops with stop_reason max_retries.
-    """
-    state, verifier_call_count = run_loop_with_fake_results([FAILING_GRADE, FAILING_GRADE, FAILING_GRADE], PASSING_VERIFICATION)
-
-    assert verifier_call_count == 0
-    assert state.verifier is None
-    assert state.loop.stop_reason == STOP_REASON_MAX_RETRIES
+    assert state.output == ""
+    assert state.loop.stop_reason != STOP_REASON_VERIFIED
 
 
 # ---------------------------------------------------------------
@@ -271,17 +302,29 @@ def test_loop_skips_verifier_after_max_retries():
 # ---------------------------------------------------------------
 
 @pytest.mark.skipif(not is_ollama_running(), reason="Ollama is not running on localhost:11434")
-def test_live_verifier_returns_boolean_and_reason():
+def test_live_verifier_passes_grounded_answer():
     """
-    Input: a correct final answer for the capital of France, and the real config.
-    Output: passes if the real LLM returns a boolean is_passed, a non-empty reason and usage with output tokens.
-    Checks only the shape of the answer, not the verdict.
+    Input: an answer supported by the passages, with the real config.
+    Output: passes if the real model passes it.
     """
     app_config = load_config(CONFIG_FILE_PATH)
-    state = make_state_with_final_answer(QUESTION, FINAL_ANSWER)
+    state = make_state_after_producer(GROUNDED_ANSWER)
 
     verifier_output, verifier_usage = run_verifier(state, app_config.verifier, app_config.llm)
 
-    assert isinstance(verifier_output.is_passed, bool)
-    assert len(verifier_output.reason) > 0
-    assert verifier_usage.output_tokens > 0
+    assert verifier_output.is_passed is True
+    assert verifier_usage.input_tokens > 0
+
+
+@pytest.mark.skipif(not is_ollama_running(), reason="Ollama is not running on localhost:11434")
+def test_live_verifier_fails_ungrounded_number():
+    """
+    Input: an answer with a number not in the passages, with the real config.
+    Output: passes if the real model fails it.
+    """
+    app_config = load_config(CONFIG_FILE_PATH)
+    state = make_state_after_producer(UNGROUNDED_ANSWER)
+
+    verifier_output, verifier_usage = run_verifier(state, app_config.verifier, app_config.llm)
+
+    assert verifier_output.is_passed is False

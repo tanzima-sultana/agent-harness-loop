@@ -7,14 +7,20 @@ from src.common.constants import (
     PRODUCER_NODE,
     ROUTER_NODE,
     STOP_REASON_MAX_GRADE_FAILURE_RETRIES,
+    STOP_REASON_MAX_VERIFY_FAILURE_RETRIES,
     STOP_REASON_OUT_OF_SCOPE,
+    STOP_REASON_VERIFIED,
     TOOL_NODE,
+    VERIFIER_NODE,
+    VERIFY_FAILURE_RETRY_NODE,
 )
 from src.nodes.grade_failure_retry.grade_failure_retry import run_grade_failure_retry
 from src.nodes.grader.grader import run_grader
 from src.nodes.producer.producer import run_producer
 from src.nodes.router.router import run_router
 from src.nodes.tool.tool import run_tool
+from src.nodes.verifier.verifier import run_verifier
+from src.nodes.verify_failure_retry.verify_failure_retry import run_verify_failure_retry
 from src.state import AgentState, HistoryEntry
 
 
@@ -108,20 +114,64 @@ def run_loop(question_id, question, app_config):
     if not state.grader.is_passed:
         return state
 
-    # --- Producer ---
-    state.loop.current_node = PRODUCER_NODE
-    producer_output, producer_usage = run_producer(state, app_config.producer, app_config.llm)
-    state.producer = producer_output
-    state.history.append(
-        HistoryEntry(
-            node=PRODUCER_NODE,
-            attempt=state.loop.verify_failure_retry_count,
-            output=producer_output,
-            usage=producer_usage,
-            elapsed_seconds=time.time() - state.loop.start_time,
+    # --- Producer -> Verifier -> Verify failure retry loop ---
+    while True:
+        # --- Producer ---
+        state.loop.current_node = PRODUCER_NODE
+        producer_output, producer_usage = run_producer(state, app_config.producer, app_config.llm)
+        state.producer = producer_output
+        state.history.append(
+            HistoryEntry(
+                node=PRODUCER_NODE,
+                attempt=state.loop.verify_failure_retry_count,
+                output=producer_output,
+                usage=producer_usage,
+                elapsed_seconds=time.time() - state.loop.start_time,
+            )
         )
-    )
 
-    # Verifier comes next
+        # --- Verifier ---
+        state.loop.current_node = VERIFIER_NODE
+        verifier_output, verifier_usage = run_verifier(state, app_config.verifier, app_config.llm)
+        state.verifier = verifier_output
+        state.history.append(
+            HistoryEntry(
+                node=VERIFIER_NODE,
+                attempt=state.loop.verify_failure_retry_count,
+                output=verifier_output,
+                usage=verifier_usage,
+                elapsed_seconds=time.time() - state.loop.start_time,
+            )
+        )
+
+        # Verified: the answer is what the user gets
+        if state.verifier.is_passed:
+            state.output = state.producer.answer.answer_text
+            state.loop.finished = True
+            state.loop.stop_reason = STOP_REASON_VERIFIED
+            break
+
+        # Not verified and no retries left: stop (fallback comes later)
+        if state.loop.verify_failure_retry_count >= app_config.loop.max_verify_failure_retries:
+            state.loop.finished = True
+            state.loop.stop_reason = STOP_REASON_MAX_VERIFY_FAILURE_RETRIES
+            break
+
+        # --- Verify failure retry ---
+        state.loop.current_node = VERIFY_FAILURE_RETRY_NODE
+        verify_failure_retry_output, verify_failure_retry_usage = run_verify_failure_retry(
+            state, app_config.verify_failure_retry, app_config.llm
+        )
+        state.verify_failure_retry = verify_failure_retry_output
+        state.history.append(
+            HistoryEntry(
+                node=VERIFY_FAILURE_RETRY_NODE,
+                attempt=state.loop.verify_failure_retry_count,
+                output=verify_failure_retry_output,
+                usage=verify_failure_retry_usage,
+                elapsed_seconds=time.time() - state.loop.start_time,
+            )
+        )
+        state.loop.verify_failure_retry_count = state.loop.verify_failure_retry_count + 1
 
     return state

@@ -1,35 +1,46 @@
-VERIFIER_SYSTEM_PROMPT = """You are a strict fact checker. You check a final answer before it is shown to the user.
-You do not rewrite or improve the answer. You only decide whether it is safe to show.
+VERIFIER_SYSTEM_PROMPT = """You are a strict checker of answers. You judge an answer against the passages it was written from.
+You do not rewrite or improve the answer.
 
-Fail the answer if any of these is true:
-- It contains a statement that is factually wrong.
-- It states something as fact that you cannot confirm is true.
-- It does not answer the question that was asked.
-- It contradicts itself.
+Give two scores from 0.0 to 1.0.
 
-Pass the answer only if none of the above is true.
-Missing extra detail is not a reason to fail, as long as what is written is correct and answers the question.
+groundedness_score: are the answer's claims and numbers found in the passages?
+- 1.0: every claim and number is found in the passages.
+- 0.5: some claims are found, others are not.
+- 0.0: the main claim or number is not found in the passages, or contradicts them.
 
-In "reason", name the specific wrong or unsupported statement if the answer fails.
-If it passes, say in one sentence why it is correct.
+relevance_score: does the answer address the question?
+- 1.0: it directly answers what was asked.
+- 0.5: it is on topic but only partly answers the question.
+- 0.0: it does not answer the question.
 
-Respond only in JSON with the fields "is_passed" (true or false) and "reason"."""
+An answer that says the passages do not contain the answer is grounded if that is true.
+
+In "reason", name any claim or number not found in the passages, or what part of the question is not answered.
+If nothing is wrong, say in one sentence why the answer is good.
+
+Respond only in JSON with the fields "groundedness_score", "relevance_score" and "reason"."""
 
 
 VERIFIER_USER_PROMPT = """Question: {question}
 
-Final answer:
-{final_answer}"""
+Passages:
+{context_text}
+
+Answer:
+{answer_text}"""
 
 
-def build_verifier_messages(question, final_answer):
+def build_verifier_messages(question, context_text, answer_text):
     """
-    Input: the user's original question and the producer's final answer.
-    Output: list of chat messages (system + user) ready to send to the LLM.
-    Puts the checking rules in the system message and the question + final answer in the user message.
+    Input: question, passages the answer was written from, answer.
+    Output: system and user chat messages for the LLM.
     """
     system_message = VERIFIER_SYSTEM_PROMPT
-    user_message = VERIFIER_USER_PROMPT.format(question=question, final_answer=final_answer)
+    user_message = VERIFIER_USER_PROMPT.format(
+        question=question,
+        context_text=context_text,
+        answer_text=answer_text,
+    )
 
     messages = [
         {"role": "system", "content": system_message},

@@ -10,6 +10,7 @@ from src.common.constants import (
     PRODUCER_NODE,
     ROUTER_NODE,
     VERIFIER_NODE,
+    VERIFY_FAILURE_RETRY_NODE,
 )
 
 
@@ -129,13 +130,23 @@ class ProducerConfig:
 
 
 @dataclass(frozen=True)
-class VerifierConfig:
+class VerifyFailureRetryConfig:
     """
-    Input: config models.verifier.
-    Output: the verifier's model.
-    Everything the verifier node needs besides LLMSettings.
+    Input: config models.verify_failure_retry.
+    Output: the model that revises the producer's system prompt.
     """
     model: ModelConfig
+
+
+@dataclass(frozen=True)
+class VerifierConfig:
+    """
+    Input: config models.verifier and verifier section.
+    Output: the verifier's model and the two score thresholds.
+    """
+    model: ModelConfig
+    groundedness_threshold: float
+    relevance_threshold: float
 
 
 @dataclass(frozen=True)
@@ -167,6 +178,7 @@ class AppConfig:
     grade_failure_retry: GradeFailureRetryConfig
     producer: ProducerConfig
     verifier: VerifierConfig
+    verify_failure_retry: VerifyFailureRetryConfig
     fallback: FallbackConfig
     eval_questions: EvalQuestionsConfig
     logging: LoggingConfig
@@ -211,6 +223,7 @@ def load_config(config_file_path):
     router_section = get_required_value(raw_config, "router", "config")
     tool_section = get_required_value(raw_config, "tool", "config")
     grader_section = get_required_value(raw_config, "grader", "config")
+    verifier_section = get_required_value(raw_config, "verifier", "config")
     fallback_section = get_required_value(raw_config, "fallback", "config")
     eval_questions_section = get_required_value(raw_config, "eval_questions", "config")
     logging_section = get_required_value(raw_config, "logging", "config")
@@ -252,6 +265,12 @@ def load_config(config_file_path):
         pass_threshold=get_required_value(grader_section, "pass_threshold", "grader"),
     )
 
+    verifier_config = VerifierConfig(
+        model=model_configs[VERIFIER_NODE],
+        groundedness_threshold=get_required_value(verifier_section, "groundedness_threshold", "verifier"),
+        relevance_threshold=get_required_value(verifier_section, "relevance_threshold", "verifier"),
+    )
+
     fallback_config = FallbackConfig(
         message=get_required_value(fallback_section, "message", "fallback"),
     )
@@ -275,7 +294,8 @@ def load_config(config_file_path):
         grader=grader_config,
         grade_failure_retry=GradeFailureRetryConfig(model=model_configs[GRADE_FAILURE_RETRY_NODE]),
         producer=ProducerConfig(model=model_configs[PRODUCER_NODE]),
-        verifier=VerifierConfig(model=model_configs[VERIFIER_NODE]),
+        verifier=verifier_config,
+        verify_failure_retry=VerifyFailureRetryConfig(model=model_configs[VERIFY_FAILURE_RETRY_NODE]),
         fallback=fallback_config,
         eval_questions=eval_questions_config,
         logging=logging_config,

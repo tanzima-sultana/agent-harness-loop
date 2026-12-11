@@ -14,7 +14,8 @@ from src.nodes.router.output import RouterOutput
 from src.nodes.router.router import run_router
 from src.nodes.tool.output import ToolOutput
 from src.nodes.grader.output import GraderOutput
-from src.rag_stage import RetrieveBlock, RetrieveEvalBlock
+from src.rag_stage import AnswerEvalBlock, RetrieveBlock, RetrieveEvalBlock
+from src.nodes.verifier.output import VerifierOutput
 from src.state import AgentState
 
 
@@ -28,6 +29,11 @@ TEST_ROUTES = {
 }
 
 FAKE_USAGE = LLMUsage(model="ollama_chat/llama3.1:8b", input_tokens=100, output_tokens=20, cost_usd=0.0, latency_seconds=0.5)
+
+# Verifier mocked as failing, so the loop sets no output
+FAKE_VERIFIER_OUTPUT = VerifierOutput(
+    answer_eval=AnswerEvalBlock(groundedness_score=0.0, relevance_score=0.0), is_passed=False, reason="mocked",
+)
 
 
 def make_test_router_config():
@@ -172,8 +178,8 @@ def test_loop_direct_response_stops_with_out_of_scope_message():
 
 def test_loop_vector_search_continues_without_output():
     """
-    Input: run_loop with the router mocked to pick vector_search; tool, grader (passing) and producer mocked.
-    Output: passes if the tool ran next and no output is set yet.
+    Input: run_loop with the router mocked to pick vector_search; later nodes mocked, verifier failing.
+    Output: passes if the tool ran next, no output is set and it did not stop as out of scope.
     """
     app_config = load_config(CONFIG_FILE_PATH)
     fake_router_output = RouterOutput(route="vector_search", reason="needs documents")
@@ -184,14 +190,15 @@ def test_loop_vector_search_continues_without_output():
         with patch("src.loop.run_tool", return_value=(fake_tool_output, None)):
             with patch("src.loop.run_grader", return_value=(fake_grader_output, FAKE_USAGE)):
                 with patch("src.loop.run_producer", return_value=(None, FAKE_USAGE)):
-                    state = run_loop(QUESTION_ID, "What was the revenue last year?", app_config)
+                    with patch("src.loop.run_verifier", return_value=(FAKE_VERIFIER_OUTPUT, FAKE_USAGE)):
+                        with patch("src.loop.run_verify_failure_retry", return_value=(None, FAKE_USAGE)):
+                            state = run_loop(QUESTION_ID, "What was the revenue last year?", app_config)
 
     assert state.router == fake_router_output
     assert state.tool == fake_tool_output
     assert state.history[1].node == TOOL_NODE
     assert state.output == ""
-    assert state.loop.finished is False
-    assert state.loop.stop_reason == ""
+    assert state.loop.stop_reason != STOP_REASON_OUT_OF_SCOPE
 
 
 # ---------------------------------------------------------------

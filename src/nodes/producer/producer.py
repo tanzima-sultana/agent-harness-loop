@@ -7,9 +7,9 @@ from src.rag_stage import AnswerBlock
 
 def run_producer(state, producer_config, llm_settings):
     """
-    Input: AgentState (reads question, tool, grader), ProducerConfig, LLMSettings.
+    Input: AgentState (reads question, tool, grader, verify_failure_retry), ProducerConfig, LLMSettings.
     Output: ProducerOutput and LLMUsage.
-    Builds the context and prompt from the passed chunks and asks the LLM to answer.
+    Builds the context and prompt (or uses the revised prompt after a retry) and asks the LLM to answer.
     """
     if state.tool is None:
         raise ValueError("Producer needs the tool's chunks, but the tool has not run yet.")
@@ -19,7 +19,12 @@ def run_producer(state, producer_config, llm_settings):
         raise ValueError("Producer only runs on chunks the grader passed, but the latest chunks failed.")
 
     context_block = build_producer_context(state.tool.retrieve.chunks)
-    prompt_block = build_producer_prompt(state.question, context_block.context_text)
+
+    # After a verify failure retry, use its revised prompt; otherwise build the first prompt
+    if state.verify_failure_retry is None:
+        prompt_block = build_producer_prompt(state.question, context_block.context_text)
+    else:
+        prompt_block = state.verify_failure_retry.prompt
 
     messages = [
         {"role": "system", "content": prompt_block.system_prompt},

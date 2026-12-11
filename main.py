@@ -123,6 +123,12 @@ def main():
                 print("  answer: " + node_output.answer.answer_text)
                 continue
 
+            # Verify failure retry: print the revised system prompt, not the user prompt with all passages
+            if node_name == VERIFY_FAILURE_RETRY_NODE:
+                print("  reason: " + node_output.reason)
+                print("  revised system prompt: " + node_output.prompt.system_prompt)
+                continue
+
             for output_field in fields(node_output):
                 field_value = getattr(node_output, output_field.name)
                 print("  " + output_field.name + ": " + str(field_value))
@@ -146,6 +152,9 @@ def main():
         if state.loop.stop_reason != "":
             print("")
             print("Stop reason: " + state.loop.stop_reason)
+
+        if state.output != "":
+            print("Output: " + state.output)
 
 
 if __name__ == "__main__":
