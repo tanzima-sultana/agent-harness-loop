@@ -10,9 +10,10 @@ Use these instead of typing the same strings in several files, so a typo becomes
 ROUTER_NODE = "router"
 TOOL_NODE = "tool"
 GRADER_NODE = "grader"
-RETRY_NODE = "retry"
+GRADE_FAILURE_RETRY_NODE = "grade_failure_retry"
 PRODUCER_NODE = "producer"
 VERIFIER_NODE = "verifier"
+VERIFY_FAILURE_RETRY_NODE = "verify_failure_retry"
 FALLBACK_NODE = "fallback"
 
 # All nodes, in the order the loop runs them
@@ -20,9 +21,10 @@ ALL_NODES = [
     ROUTER_NODE,
     TOOL_NODE,
     GRADER_NODE,
-    RETRY_NODE,
+    GRADE_FAILURE_RETRY_NODE,
     PRODUCER_NODE,
     VERIFIER_NODE,
+    VERIFY_FAILURE_RETRY_NODE,
     FALLBACK_NODE,
 ]
 
