@@ -1,11 +1,13 @@
 import json
 import os
+from unittest.mock import patch
 
 import pytest
 
 from main import pick_eval_questions, read_eval_questions_file
-from src.config import load_config
+from src.common.config_args import load_config
 from src.loop import run_loop
+from src.nodes.router.output import RouterOutput
 
 
 REPO_ROOT_PATH = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -26,9 +28,8 @@ TEST_QUESTIONS = [
 
 def test_read_eval_questions_file_reads_real_file():
     """
-    Input: the eval questions file named in config.yaml.
-    Output: passes if metadata has the build and setup hash and every question has question_id and question.
-    Checks the real file matches what main.py expects.
+    Input: the real eval questions file.
+    Output: passes if metadata has the hashes and each question has an id and text.
     """
     app_config = load_config(CONFIG_FILE_PATH)
     questions_file_path = os.path.join(REPO_ROOT_PATH, app_config.eval_questions.questions_file_path)
@@ -45,8 +46,8 @@ def test_read_eval_questions_file_reads_real_file():
 
 def test_read_eval_questions_file_missing_file_raises_clear_error(tmp_path):
     """
-    Input: a path to a file that does not exist.
-    Output: passes if FileNotFoundError is raised naming the file.
+    Input: a missing file path.
+    Output: passes if FileNotFoundError names the file.
     """
     missing_file_path = str(tmp_path / "missing.json")
 
@@ -56,8 +57,8 @@ def test_read_eval_questions_file_missing_file_raises_clear_error(tmp_path):
 
 def test_read_eval_questions_file_without_questions_raises_clear_error(tmp_path):
     """
-    Input: a JSON file with metadata but no questions list.
-    Output: passes if ValueError is raised mentioning 'questions'.
+    Input: a file with no questions list.
+    Output: passes if ValueError mentions 'questions'.
     """
     broken_file_path = tmp_path / "broken.json"
     with open(broken_file_path, "w", encoding="utf-8") as broken_file:
@@ -73,7 +74,7 @@ def test_read_eval_questions_file_without_questions_raises_clear_error(tmp_path)
 
 def test_pick_eval_questions_returns_requested_number():
     """
-    Input: 5 test questions, pick 3.
+    Input: 5 questions, pick 3.
     Output: passes if 3 different questions from the list are returned.
     """
     picked_questions = pick_eval_questions(TEST_QUESTIONS, 3, 42)
@@ -88,9 +89,8 @@ def test_pick_eval_questions_returns_requested_number():
 
 def test_pick_eval_questions_same_seed_picks_same_questions():
     """
-    Input: the same questions, count and seed, picked twice.
+    Input: the same pick made twice.
     Output: passes if both picks are identical.
-    Checks runs are repeatable.
     """
     first_pick = pick_eval_questions(TEST_QUESTIONS, 3, 42)
     second_pick = pick_eval_questions(TEST_QUESTIONS, 3, 42)
@@ -100,8 +100,8 @@ def test_pick_eval_questions_same_seed_picks_same_questions():
 
 def test_pick_eval_questions_too_many_raises_clear_error():
     """
-    Input: 5 test questions, pick 6.
-    Output: passes if ValueError is raised saying how many the file has.
+    Input: 5 questions, pick 6.
+    Output: passes if ValueError says the file has only 5.
     """
     with pytest.raises(ValueError, match="only 5"):
         pick_eval_questions(TEST_QUESTIONS, 6, 42)
@@ -113,15 +113,14 @@ def test_pick_eval_questions_too_many_raises_clear_error():
 
 def test_run_loop_creates_state_with_question_id_and_question():
     """
-    Input: a question id and question.
-    Output: passes if the returned state holds them, no node has run, and history is empty.
+    Input: a question id and question; the router mocked to stop as out of scope.
+    Output: passes if the state holds the question id and question.
     """
     app_config = load_config(CONFIG_FILE_PATH)
+    fake_router_output = RouterOutput(route="direct_response", reason="general question")
 
-    state = run_loop("id_1", "question one", app_config)
+    with patch("src.loop.run_router", return_value=(fake_router_output, None)):
+        state = run_loop("id_1", "question one", app_config)
 
     assert state.question_id == "id_1"
     assert state.question == "question one"
-    assert state.router is None
-    assert state.tool is None
-    assert state.history == []

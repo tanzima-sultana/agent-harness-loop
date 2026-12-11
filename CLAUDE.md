@@ -46,17 +46,15 @@ This project uses the `pyenv` virtualenv at `~/pyenv` (Python 3.10.12) for all P
 
 AgentHarnessLoop/
 ├── main.py                 # entry point: loads config, runs a question through the loop
-├── config/
-│   └── config.yaml         # input parameters
 ├── src/
-│   ├── config.py           # loads config.yaml into typed config
 │   ├── state.py            # the per-request record every node reads and writes
 │   ├── rag_stage.py        # RAG data blocks (query, retrieve, context, prompt, answer, evals); no agent fields
 │   ├── loop.py             # wires the nodes together, decides which node runs next (being rebuilt)
 │   ├── trial_loop.py       # previous loop, kept for reference
 │   ├── llm_client.py       # LLM call wrapper, shared by the nodes
 │   ├── common/
-│   │   └── constants.py    # node names, route names, stop reasons
+│     ├── config_args.py  # loads config.yaml into typed config dataclasses
+│     └── constants.py    # node names, route names, stop reasons
 │   └── nodes/              # one folder per node: <node>.py, llm_prompt.py, llm_response.py, output.py
 │       ├── router/                 # picks the path for the question
 │       ├── tool/                   # calls the RAG retrieve tool (MCP)

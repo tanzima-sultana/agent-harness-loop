@@ -3,7 +3,7 @@ import os
 import pytest
 import yaml
 
-from src.config import EvalQuestionsConfig, load_config
+from src.common.config_args import EvalQuestionsConfig, load_config
 
 
 CONFIG_FILE_PATH = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "config", "config.yaml")
@@ -11,9 +11,8 @@ CONFIG_FILE_PATH = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(
 
 def test_load_config_reads_eval_questions_section():
     """
-    Input: the real config/config.yaml.
-    Output: passes if eval_questions is loaded as an EvalQuestionsConfig with the expected value types.
-    Checks the new eval_questions section is read at startup.
+    Input: the real config.yaml.
+    Output: passes if eval_questions loads with the expected types.
     """
     app_config = load_config(CONFIG_FILE_PATH)
 
@@ -25,9 +24,8 @@ def test_load_config_reads_eval_questions_section():
 
 def test_load_config_without_eval_questions_section_raises_clear_error(tmp_path):
     """
-    Input: a copy of config.yaml with the eval_questions section removed.
-    Output: passes if load_config raises ValueError naming eval_questions.
-    Checks a missing section is caught at startup with a clear message.
+    Input: config without the eval_questions section.
+    Output: passes if ValueError names eval_questions.
     """
     with open(CONFIG_FILE_PATH, "r", encoding="utf-8") as config_file:
         raw_config = yaml.safe_load(config_file)
@@ -43,9 +41,8 @@ def test_load_config_without_eval_questions_section_raises_clear_error(tmp_path)
 
 def test_load_config_without_number_of_questions_raises_clear_error(tmp_path):
     """
-    Input: a copy of config.yaml with eval_questions.number_of_questions removed.
-    Output: passes if load_config raises ValueError naming eval_questions.number_of_questions.
-    Checks a missing setting inside the section is caught with a clear message.
+    Input: config without eval_questions.number_of_questions.
+    Output: passes if ValueError names that setting.
     """
     with open(CONFIG_FILE_PATH, "r", encoding="utf-8") as config_file:
         raw_config = yaml.safe_load(config_file)

@@ -5,7 +5,7 @@ from unittest.mock import patch
 import pytest
 
 from src.common.constants import DIRECT_RESPONSE_ROUTE, GRADER_NODE, ROUTER_NODE, TOOL_NODE
-from src.config import GraderConfig, LLMSettings, ModelConfig, load_config
+from src.common.config_args import GraderConfig, LLMSettings, ModelConfig, load_config
 from src.llm_client import LLMCallResult, LLMUsage
 from src.loop import run_loop
 from src.nodes.grader.grader import run_grader

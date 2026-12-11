@@ -7,7 +7,7 @@ Available routes:
 
 Rules:
 - Choose exactly one route from the list above.
-- If the question needs internal documents, policies or project-specific data, do not choose a route meant for general knowledge.
+- If the question needs information from documents, do not choose a route meant for general knowledge.
 - If you are unsure, choose the route whose description fits the question most closely.
 - Give a short reason in one sentence.
 
@@ -19,9 +19,8 @@ ROUTER_USER_PROMPT = """Question: {question}"""
 
 def build_router_messages(question, routes_config):
     """
-    Input: the user's question, and the router.routes section from config (route name -> description).
-    Output: list of chat messages (system + user) ready to send to the LLM.
-    Fills the route names and descriptions into the prompt so the LLM can pick one.
+    Input: question, routes from config (name -> description).
+    Output: system and user chat messages for the LLM.
     """
     route_lines = []
     for route_name in routes_config:

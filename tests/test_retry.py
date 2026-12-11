@@ -15,7 +15,7 @@ from src.common.constants import (
     TOOL_NODE,
     VERIFIER_NODE,
 )
-from src.config import LLMSettings, ModelConfig, ToolConfig, load_config
+from src.common.config_args import LLMSettings, ModelConfig, ToolConfig, load_config
 from src.llm_client import LLMCallResult, LLMUsage
 from src.loop import run_loop
 from src.nodes.grader.output import GraderOutput

@@ -31,7 +31,6 @@ ALL_NODES = [
 # Nodes that have a model entry under config models
 NODES_WITH_MODEL_CONFIG = [
     ROUTER_NODE,
-    TOOL_NODE,
     GRADER_NODE,
     PRODUCER_NODE,
     VERIFIER_NODE,
@@ -53,3 +52,4 @@ STOP_REASON_FALLBACK = "fallback"
 STOP_REASON_MAX_RETRIES = "max_retries"
 STOP_REASON_TIME_LIMIT = "time_limit"
 STOP_REASON_ERROR = "error"
+STOP_REASON_OUT_OF_SCOPE = "out_of_scope"

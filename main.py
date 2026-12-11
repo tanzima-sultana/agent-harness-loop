@@ -1,7 +1,10 @@
+import argparse
 import json
 import os
 import random
 from dataclasses import fields
+
+from dotenv import load_dotenv
 
 from src.common.constants import (
     FALLBACK_NODE,
@@ -13,19 +16,15 @@ from src.common.constants import (
     VERIFIER_NODE,
     VERIFY_FAILURE_RETRY_NODE,
 )
-from src.config import load_config
+from src.common.config_args import load_config
 from src.loop import run_loop
-
-
-REPO_ROOT_PATH = os.path.dirname(os.path.abspath(__file__))
-CONFIG_FILE_PATH = os.path.join(REPO_ROOT_PATH, "config", "config.yaml")
 
 
 def read_eval_questions_file(questions_file_path):
     """
     Input: path to the eval questions JSON file.
-    Output: the file's metadata dict and its list of questions (each with question_id and question).
-    Stops with a clear error if the file is missing or does not have metadata and questions.
+    Output: the file's metadata and list of questions.
+    Raises an error if the file or its keys are missing.
     """
     if not os.path.isfile(questions_file_path):
         raise FileNotFoundError("Eval questions file not found: " + questions_file_path)
@@ -45,9 +44,8 @@ def read_eval_questions_file(questions_file_path):
 
 def pick_eval_questions(questions, number_of_questions, random_seed):
     """
-    Input: the list of questions, how many to pick, and the random seed.
-    Output: a list of number_of_questions questions picked at random.
-    The same seed picks the same questions every run; stops if more are asked for than the file has.
+    Input: questions, how many to pick, random seed.
+    Output: the randomly picked questions; same seed gives the same pick.
     """
     if number_of_questions > len(questions):
         raise ValueError("Asked for " + str(number_of_questions) + " questions but the file has only "
@@ -60,14 +58,18 @@ def pick_eval_questions(questions, number_of_questions, random_seed):
 
 def main():
     """
-    Input: none; settings come from config/config.yaml.
-    Output: none; prints the eval file's metadata, then each picked question's state and node outputs.
-    Entry point: picks questions from the eval questions file and runs each through the loop.
+    Input: --config path, e.g. python main.py --config config/config.yaml
+    Output: none; prints each picked question's node outputs and history.
+    Picks eval questions and runs each through the loop.
     """
-    app_config = load_config(CONFIG_FILE_PATH)
+    argument_parser = argparse.ArgumentParser(description="Run eval questions through the agent loop.")
+    argument_parser.add_argument("--config", required=True, help="path to the config YAML file")
+    arguments = argument_parser.parse_args()
 
-    questions_file_path = os.path.join(REPO_ROOT_PATH, app_config.eval_questions.questions_file_path)
-    metadata, questions = read_eval_questions_file(questions_file_path)
+    load_dotenv()
+    app_config = load_config(arguments.config)
+
+    metadata, questions = read_eval_questions_file(app_config.eval_questions.questions_file_path)
     picked_questions = pick_eval_questions(
         questions,
         app_config.eval_questions.number_of_questions,
@@ -103,6 +105,17 @@ def main():
                 continue
             print("")
             print("[" + node_name + "]")
+
+            # Tool: print a short summary instead of every chunk's full text
+            if node_name == TOOL_NODE:
+                print("  status: " + node_output.retrieve.status_state + " " + node_output.retrieve.status_message)
+                print("  chunks: " + str(len(node_output.retrieve.chunks)))
+                for chunk in node_output.retrieve.chunks:
+                    print("    " + str(chunk.rank) + ". " + chunk.chunk_id
+                          + " | " + chunk.source
+                          + " | pages " + str(chunk.page_numbers))
+                continue
+
             for output_field in fields(node_output):
                 field_value = getattr(node_output, output_field.name)
                 print("  " + output_field.name + ": " + str(field_value))

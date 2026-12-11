@@ -6,9 +6,8 @@ from src.llm_client import LLMUsage
 @dataclass(frozen=True)
 class RouterLLMResponse:
     """
-    Input: built by the router node from the LLM's parsed JSON answer plus the call's usage.
-    Output: the route the LLM chose, why it chose it, and the call's tokens, cost and time.
-    This is what came back from the LLM, before the router turns it into RouterOutput.
+    Input: the LLM's parsed JSON and the call's usage.
+    Output: the chosen route, the reason, and usage.
     """
     route: str
     reason: str
@@ -17,9 +16,8 @@ class RouterLLMResponse:
 
 def build_router_response_schema(route_names):
     """
-    Input: list of allowed route names, taken from config router.routes.
-    Output: JSON schema dict that the LLM's answer must follow.
-    The enum forces the LLM to return exactly one of the configured routes.
+    Input: allowed route names from config.
+    Output: JSON schema that limits the LLM to one of those routes.
     """
     allowed_routes = []
     for route_name in route_names:

@@ -6,9 +6,9 @@ from src.nodes.router.output import RouterOutput
 
 def run_router(state, router_config, llm_settings):
     """
-    Input: the current AgentState (reads state.question), the RouterConfig and the shared LLMSettings.
-    Output: RouterOutput (route + reason) for state, and LLMUsage (tokens, cost, time) for history.
-    Asks the LLM to pick one of the routes listed in config router.routes.
+    Input: AgentState (reads question), RouterConfig, LLMSettings.
+    Output: RouterOutput and LLMUsage.
+    Asks the LLM to pick one of the configured routes.
     """
     messages = build_router_messages(state.question, router_config.routes)
     response_schema = build_router_response_schema(router_config.routes)

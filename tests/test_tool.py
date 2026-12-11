@@ -1,202 +1,170 @@
 import os
-import urllib.request
+from types import SimpleNamespace
 from unittest.mock import patch
 
 import pytest
+from dotenv import load_dotenv
 
-from src.common.constants import DIRECT_RESPONSE_ROUTE, ROUTER_NODE, TOOL_NODE, VECTOR_SEARCH_ROUTE
-from src.config import LLMSettings, ModelConfig, ToolConfig, load_config
-from src.llm_client import LLMCallResult, LLMUsage
-from src.loop import run_loop
-from src.nodes.grader.output import GraderOutput
-from src.nodes.producer.output import ProducerOutput
-from src.nodes.router.output import RouterOutput
-from src.nodes.tool.llm_prompt import build_tool_messages
-from src.nodes.tool.llm_response import build_tool_response_schema
+from src.common.config_args import ToolConfig, load_config
+from src.mcp_client import MCPToolResult
 from src.nodes.tool.output import ToolOutput
 from src.nodes.tool.tool import run_tool
-from src.nodes.verifier.output import VerifierOutput
+from src.rag_stage import QueryBlock
 from src.state import AgentState
 
 
-CONFIG_FILE_PATH = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "config", "config.yaml")
+REPO_ROOT_PATH = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+CONFIG_FILE_PATH = os.path.join(REPO_ROOT_PATH, "config", "config.yaml")
+ENV_FILE_PATH = os.path.join(REPO_ROOT_PATH, ".env")
 
-FAKE_USAGE = LLMUsage(model="ollama_chat/llama3.1:8b", input_tokens=60, output_tokens=10, cost_usd=0.0, latency_seconds=0.3)
+QUESTION_ID = "test_id"
+QUESTION = "What was the revenue last year?"
+SCRIPT_ENV_VAR = "TEST_MCP_SERVER_SCRIPT_PATH"
+
+SUCCESSFUL_RESPONSE = {
+    "status": {"state": "successful", "message": "", "dev_msg": "ok"},
+    "question_id": QUESTION_ID,
+    "question": QUESTION,
+    "chunks": [
+        {"rank": 1, "chunk_id": "doc1_3", "document_id": "doc1", "text": "chunk one", "chunk_size": 256,
+         "chunk_type": "fixed", "source": "data/doc1.pdf", "page_numbers": [5]},
+        {"rank": 2, "chunk_id": "doc2_7", "document_id": "doc2", "text": "chunk two", "chunk_size": 256,
+         "chunk_type": "fixed", "source": "data/doc2.pdf", "page_numbers": [8, 9]},
+    ],
+    "setup": {"top_k": 20},
+}
+
+FAILED_RESPONSE = {
+    "status": {"state": "failed", "message": "The question is empty.", "dev_msg": "empty"},
+    "question_id": QUESTION_ID,
+    "question": "",
+    "chunks": [],
+    "setup": {},
+}
 
 
 def make_test_tool_config():
     """
     Input: none.
-    Output: a ToolConfig with a local model, built without reading config.yaml.
-    Used by the unit tests so they do not depend on the real config file.
+    Output: a ToolConfig with a test env variable name, without reading config.yaml.
     """
-    return ToolConfig(model=ModelConfig(model="ollama_chat/llama3.1:8b", temperature=0.7))
-
-
-def make_test_llm_settings():
-    """
-    Input: none.
-    Output: LLMSettings with small test values and a local Ollama provider.
-    Used by the unit tests so they do not depend on the real config file.
-    """
-    return LLMSettings(
-        timeout_seconds=10,
-        num_retries=0,
-        providers={"ollama_chat": {"api_base": "http://localhost:11434"}},
+    return ToolConfig(
+        mcp_server_command="bash",
+        mcp_server_script_env_var=SCRIPT_ENV_VAR,
+        mcp_tool_name="retrieve",
     )
 
 
-def is_ollama_running():
-    """
-    Input: none.
-    Output: True if the local Ollama server answers, False otherwise.
-    Lets the live tests skip instead of fail when Ollama is not running.
-    """
-    try:
-        urllib.request.urlopen("http://localhost:11434/api/version", timeout=2)
-        return True
-    except Exception:
-        return False
-
-
 # ---------------------------------------------------------------
-# Prompt
+# Node (MCP call mocked)
 # ---------------------------------------------------------------
 
-def test_tool_messages_contain_prompt_and_instructions():
+def test_run_tool_returns_chunks_from_successful_call():
     """
-    Input: a prompt.
-    Output: passes if the system message holds the answering instructions and the user message is the prompt.
+    Input: a state; call_mcp_tool returns two chunks.
+    Output: passes if ToolOutput holds both chunks, the status and the setup, with no usage.
     """
-    messages = build_tool_messages("What is a decorator?")
+    fake_result = MCPToolResult(structured_content=SUCCESSFUL_RESPONSE, text_content="", is_error=False)
+    state = AgentState(question_id=QUESTION_ID, question=QUESTION)
 
-    assert len(messages) == 2
-    assert messages[0]["role"] == "system"
-    assert messages[1]["role"] == "user"
-    assert "draft_answer" in messages[0]["content"]
-    assert messages[1]["content"] == "What is a decorator?"
+    with patch.dict(os.environ, {SCRIPT_ENV_VAR: "/fake/server.sh"}):
+        with patch("src.nodes.tool.tool.call_mcp_tool", return_value=fake_result) as fake_call_mcp_tool:
+            tool_output, tool_usage = run_tool(state, make_test_tool_config())
+
+    assert isinstance(tool_output, ToolOutput)
+    assert tool_usage is None
+    assert tool_output.retrieve.status_state == "successful"
+    assert len(tool_output.retrieve.chunks) == 2
+    assert tool_output.retrieve.chunks[0].chunk_id == "doc1_3"
+    assert tool_output.retrieve.chunks[1].page_numbers == [8, 9]
+    assert tool_output.retrieve.setup == {"top_k": 20}
+    call_arguments = fake_call_mcp_tool.call_args.kwargs
+    assert call_arguments["server_args"] == ["/fake/server.sh"]
+    assert call_arguments["arguments"] == {"question_id": QUESTION_ID, "question": QUESTION}
 
 
-# ---------------------------------------------------------------
-# Response schema
-# ---------------------------------------------------------------
-
-def test_tool_schema_requires_draft_answer():
+def test_run_tool_failed_call_returns_failed_status_and_no_chunks():
     """
-    Input: none.
-    Output: passes if the schema has one required string field, draft_answer.
+    Input: a state; call_mcp_tool returns an error response.
+    Output: passes if the status is failed with the tool's message and there are no chunks.
     """
-    schema = build_tool_response_schema()
+    fake_result = MCPToolResult(structured_content=FAILED_RESPONSE, text_content="", is_error=True)
+    state = AgentState(question_id=QUESTION_ID, question=QUESTION)
 
-    assert schema["properties"]["draft_answer"]["type"] == "string"
-    assert schema["required"] == ["draft_answer"]
+    with patch.dict(os.environ, {SCRIPT_ENV_VAR: "/fake/server.sh"}):
+        with patch("src.nodes.tool.tool.call_mcp_tool", return_value=fake_result):
+            tool_output, tool_usage = run_tool(state, make_test_tool_config())
+
+    assert tool_output.retrieve.status_state == "failed"
+    assert tool_output.retrieve.status_message == "The question is empty."
+    assert tool_output.retrieve.chunks == []
 
 
-# ---------------------------------------------------------------
-# Node (LLM call mocked)
-# ---------------------------------------------------------------
-
-def test_run_tool_returns_output_and_usage():
+def test_run_tool_uses_rewritten_query_after_retry():
     """
-    Input: a state with a question; call_llm replaced by a fake answer.
-    Output: passes if run_tool returns ToolOutput (question as prompt + fake draft) and the call's usage.
-    Checks the node's wiring without needing a running model.
+    Input: a state where grade_failure_retry has rewritten the query.
+    Output: passes if the tool sends the rewritten query.
     """
-    fake_result = LLMCallResult(
-        text='{"draft_answer": "Paris"}',
-        parsed={"draft_answer": "Paris"},
-        usage=FAKE_USAGE,
+    fake_result = MCPToolResult(structured_content=SUCCESSFUL_RESPONSE, text_content="", is_error=False)
+    state = AgentState(question_id=QUESTION_ID, question=QUESTION)
+    # Stand-in until the grade_failure_retry node returns its new output
+    state.grade_failure_retry = SimpleNamespace(
+        query=QueryBlock(question_id=QUESTION_ID, question=QUESTION, search_query="rewritten query"),
+        reason="chunks were off topic",
     )
-    state = AgentState(question="What is the capital of France?")
 
-    with patch("src.nodes.tool.tool.call_llm", return_value=fake_result) as fake_call_llm:
-        tool_output, tool_usage = run_tool(state, make_test_tool_config(), make_test_llm_settings())
+    with patch.dict(os.environ, {SCRIPT_ENV_VAR: "/fake/server.sh"}):
+        with patch("src.nodes.tool.tool.call_mcp_tool", return_value=fake_result) as fake_call_mcp_tool:
+            run_tool(state, make_test_tool_config())
 
-    assert tool_output == ToolOutput(current_prompt="What is the capital of France?", draft_answer="Paris")
-    assert tool_usage == FAKE_USAGE
-    call_arguments = fake_call_llm.call_args.kwargs
-    assert call_arguments["json_schema"]["required"] == ["draft_answer"]
-    assert call_arguments["messages"][1]["content"] == "What is the capital of France?"
+    assert fake_call_mcp_tool.call_args.kwargs["arguments"]["question"] == "rewritten query"
+
+
+def test_run_tool_without_env_variable_raises_clear_error():
+    """
+    Input: a state; the script path env variable is not set.
+    Output: passes if ValueError names the missing variable.
+    """
+    state = AgentState(question_id=QUESTION_ID, question=QUESTION)
+
+    with patch.dict(os.environ, {}, clear=True):
+        with pytest.raises(ValueError, match=SCRIPT_ENV_VAR):
+            run_tool(state, make_test_tool_config())
 
 
 def test_run_tool_does_not_change_state():
     """
-    Input: a fresh state; call_llm replaced by a fake answer.
-    Output: passes if the state is unchanged after run_tool.
-    Checks the rule that nodes only read state and only loop.py writes to it.
+    Input: a fresh state; call_mcp_tool mocked.
+    Output: passes if the state is unchanged (only the loop writes to state).
     """
-    fake_result = LLMCallResult(text="", parsed={"draft_answer": "Paris"}, usage=FAKE_USAGE)
-    state = AgentState(question="What is the capital of France?")
+    fake_result = MCPToolResult(structured_content=SUCCESSFUL_RESPONSE, text_content="", is_error=False)
+    state = AgentState(question_id=QUESTION_ID, question=QUESTION)
 
-    with patch("src.nodes.tool.tool.call_llm", return_value=fake_result):
-        run_tool(state, make_test_tool_config(), make_test_llm_settings())
+    with patch.dict(os.environ, {SCRIPT_ENV_VAR: "/fake/server.sh"}):
+        with patch("src.nodes.tool.tool.call_mcp_tool", return_value=fake_result):
+            run_tool(state, make_test_tool_config())
 
     assert state.tool is None
     assert state.history == []
 
 
 # ---------------------------------------------------------------
-# Loop branching (router and tool mocked)
+# Live (real MCP server, skipped if its script path is not set)
 # ---------------------------------------------------------------
 
-def test_loop_runs_tool_for_direct_response():
+load_dotenv(ENV_FILE_PATH)
+
+
+@pytest.mark.skipif(os.environ.get("MCP_SERVER_SCRIPT_PATH", "") == "", reason="MCP_SERVER_SCRIPT_PATH is not set")
+def test_live_tool_returns_chunks():
     """
-    Input: router forced to return direct_response; tool, grader, producer and verifier replaced by fakes.
-    Output: passes if the loop runs the tool, stores state.tool, and the tool's history entry follows the router's.
-    """
-    fake_router_output = RouterOutput(route=DIRECT_RESPONSE_ROUTE, reason="general question")
-    fake_tool_output = ToolOutput(current_prompt="What is the capital of France?", draft_answer="Paris")
-    fake_grader_output = GraderOutput(score=1.0, is_passed=True, reason="correct")
-    fake_producer_output = ProducerOutput(final_answer="Paris")
-    fake_verifier_output = VerifierOutput(is_passed=True, reason="correct")
-
-    with patch("src.loop.run_router", return_value=(fake_router_output, FAKE_USAGE)):
-        with patch("src.loop.run_tool", return_value=(fake_tool_output, FAKE_USAGE)) as fake_run_tool:
-            with patch("src.loop.run_grader", return_value=(fake_grader_output, FAKE_USAGE)):
-                with patch("src.loop.run_producer", return_value=(fake_producer_output, FAKE_USAGE)):
-                    with patch("src.loop.run_verifier", return_value=(fake_verifier_output, FAKE_USAGE)):
-                        state = run_loop("What is the capital of France?", load_config(CONFIG_FILE_PATH))
-
-    assert fake_run_tool.call_count == 1
-    assert state.tool == fake_tool_output
-    assert state.history[0].node == ROUTER_NODE
-    assert state.history[1].node == TOOL_NODE
-    assert state.history[1].usage == FAKE_USAGE
-
-
-def test_loop_skips_tool_for_vector_search():
-    """
-    Input: router forced to return vector_search; tool replaced by a fake.
-    Output: passes if the loop does not run the tool and history has only the router.
-    vector_search is not built in Phase 1.
-    """
-    fake_router_output = RouterOutput(route=VECTOR_SEARCH_ROUTE, reason="needs internal documents")
-
-    with patch("src.loop.run_router", return_value=(fake_router_output, FAKE_USAGE)):
-        with patch("src.loop.run_tool") as fake_run_tool:
-            state = run_loop("What is our leave policy?", load_config(CONFIG_FILE_PATH))
-
-    assert fake_run_tool.call_count == 0
-    assert state.tool is None
-    assert len(state.history) == 1
-    assert state.history[0].node == ROUTER_NODE
-
-
-# ---------------------------------------------------------------
-# Live (real Ollama call, skipped if Ollama is not running)
-# ---------------------------------------------------------------
-
-@pytest.mark.skipif(not is_ollama_running(), reason="Ollama is not running on localhost:11434")
-def test_live_tool_drafts_an_answer():
-    """
-    Input: a simple factual question and the real config.
-    Output: passes if the real model drafts a non-empty answer mentioning Paris and usage is recorded.
+    Input: a question and the real config and MCP server.
+    Output: passes if the call succeeds and returns at least one chunk.
     """
     app_config = load_config(CONFIG_FILE_PATH)
-    state = AgentState(question="What is the capital of France?")
+    state = AgentState(question_id=QUESTION_ID, question=QUESTION)
 
-    tool_output, tool_usage = run_tool(state, app_config.tool, app_config.llm)
+    tool_output, tool_usage = run_tool(state, app_config.tool)
 
-    assert tool_output.current_prompt == "What is the capital of France?"
-    assert "paris" in tool_output.draft_answer.lower()
-    assert tool_usage.output_tokens > 0
+    assert tool_output.retrieve.status_state == "successful"
+    assert len(tool_output.retrieve.chunks) > 0

@@ -27,9 +27,6 @@ models:
   router:
     model: ollama_chat/llama3.1:8b
     temperature: 0
-  tool:
-    model: ollama_chat/llama3.1:8b
-    temperature: 0.7
   grader:
     model: ollama_chat/llama3.1:8b
     temperature: 0
@@ -44,9 +41,16 @@ models:
 router:
   routes:
     direct_response:
-      description: "General knowledge, coding or conversation that needs no internal documents."
+      description: "General knowledge, coding or conversation that needs no documents."
     vector_search:
-      description: "Questions about internal documents, policies or project-specific data."
+      description: "Questions that need information from the documents the retrieval tool searches."
+  out_of_scope_message: "This question is outside what this agent can answer."   # returned when the route is direct_response
+
+# Tool: an MCP server tool, started over stdio on every call
+tool:
+  mcp_server_command: bash
+  mcp_server_script_env_var: MCP_SERVER_SCRIPT_PATH   # name of the .env variable holding the server script path
+  mcp_tool_name: retrieve
 
 # Grading
 grader:

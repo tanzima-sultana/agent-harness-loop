@@ -4,41 +4,47 @@ from unittest.mock import patch
 
 import pytest
 
-from src.common.constants import ROUTER_NODE
-from src.config import LLMSettings, ModelConfig, RouterConfig, load_config
+from src.common.constants import ROUTER_NODE, STOP_REASON_OUT_OF_SCOPE, TOOL_NODE
+from src.common.config_args import LLMSettings, ModelConfig, RouterConfig, load_config
 from src.llm_client import LLMCallResult, LLMUsage
+from src.loop import run_loop
 from src.nodes.router.llm_prompt import build_router_messages
 from src.nodes.router.llm_response import build_router_response_schema
 from src.nodes.router.output import RouterOutput
 from src.nodes.router.router import run_router
+from src.nodes.tool.output import ToolOutput
+from src.rag_stage import RetrieveBlock
 from src.state import AgentState
 
 
 CONFIG_FILE_PATH = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "config", "config.yaml")
 
+QUESTION_ID = "test_id"
+
 TEST_ROUTES = {
     "direct_response": {"description": "General knowledge questions."},
-    "vector_search": {"description": "Questions about internal documents."},
+    "vector_search": {"description": "Questions that need documents."},
 }
+
+FAKE_USAGE = LLMUsage(model="ollama_chat/llama3.1:8b", input_tokens=100, output_tokens=20, cost_usd=0.0, latency_seconds=0.5)
 
 
 def make_test_router_config():
     """
     Input: none.
-    Output: a RouterConfig with two test routes and a local model, built without reading config.yaml.
-    Used by the unit tests so they do not depend on the real config file.
+    Output: a RouterConfig with test routes, without reading config.yaml.
     """
     return RouterConfig(
         model=ModelConfig(model="ollama_chat/llama3.1:8b", temperature=0),
         routes=TEST_ROUTES,
+        out_of_scope_message="test out of scope message",
     )
 
 
 def make_test_llm_settings():
     """
     Input: none.
-    Output: LLMSettings with small test values and a local Ollama provider.
-    Used by the unit tests so they do not depend on the real config file.
+    Output: LLMSettings with test values and a local Ollama provider.
     """
     return LLMSettings(
         timeout_seconds=10,
@@ -50,8 +56,7 @@ def make_test_llm_settings():
 def is_ollama_running():
     """
     Input: none.
-    Output: True if the local Ollama server answers, False otherwise.
-    Lets the live tests skip instead of fail when Ollama is not running.
+    Output: True if the local Ollama server answers, so live tests can skip otherwise.
     """
     try:
         urllib.request.urlopen("http://localhost:11434/api/version", timeout=2)
@@ -67,8 +72,7 @@ def is_ollama_running():
 def test_router_messages_contain_question_and_every_route():
     """
     Input: a question and the test routes.
-    Output: passes if the system message lists every route with its description and the user message holds the question.
-    Checks that the prompt is built from config, not hardcoded.
+    Output: passes if the system message lists every route and the user message holds the question.
     """
     messages = build_router_messages("What is a decorator?", TEST_ROUTES)
 
@@ -88,8 +92,7 @@ def test_router_messages_contain_question_and_every_route():
 def test_router_schema_allows_only_configured_routes():
     """
     Input: the test routes.
-    Output: passes if the schema's enum is exactly the configured route names and route + reason are required.
-    Checks that the LLM is forced to answer with a known route.
+    Output: passes if the enum is exactly the route names and route + reason are required.
     """
     schema = build_router_response_schema(TEST_ROUTES)
 
@@ -103,46 +106,88 @@ def test_router_schema_allows_only_configured_routes():
 
 def test_run_router_returns_output_and_usage():
     """
-    Input: a state with a question; call_llm replaced by a fake answer.
-    Output: passes if run_router returns RouterOutput with the fake route/reason and the call's LLMUsage.
-    Checks the node's wiring without needing a running model.
+    Input: a state; call_llm replaced by a fake answer.
+    Output: passes if run_router returns the fake route and reason with the call's usage.
     """
-    fake_usage = LLMUsage(model="ollama_chat/llama3.1:8b", input_tokens=100, output_tokens=20, cost_usd=0.0, latency_seconds=0.5)
     fake_result = LLMCallResult(
-        text='{"route": "vector_search", "reason": "needs internal documents"}',
-        parsed={"route": "vector_search", "reason": "needs internal documents"},
-        usage=fake_usage,
+        text='{"route": "vector_search", "reason": "needs documents"}',
+        parsed={"route": "vector_search", "reason": "needs documents"},
+        usage=FAKE_USAGE,
     )
-    state = AgentState(question="What is our leave policy?")
+    state = AgentState(question_id=QUESTION_ID, question="What was the revenue last year?")
 
     with patch("src.nodes.router.router.call_llm", return_value=fake_result) as fake_call_llm:
         router_output, router_usage = run_router(state, make_test_router_config(), make_test_llm_settings())
 
-    assert router_output == RouterOutput(route="vector_search", reason="needs internal documents")
-    assert router_usage == fake_usage
+    assert router_output == RouterOutput(route="vector_search", reason="needs documents")
+    assert router_usage == FAKE_USAGE
     call_arguments = fake_call_llm.call_args.kwargs
     assert call_arguments["json_schema"]["properties"]["route"]["enum"] == ["direct_response", "vector_search"]
-    assert "What is our leave policy?" in call_arguments["messages"][1]["content"]
+    assert "What was the revenue last year?" in call_arguments["messages"][1]["content"]
 
 
 def test_run_router_does_not_change_state():
     """
     Input: a fresh state; call_llm replaced by a fake answer.
-    Output: passes if the state is unchanged after run_router.
-    Checks the rule that nodes only read state and only loop.py writes to it.
+    Output: passes if the state is unchanged (only the loop writes to state).
     """
     fake_result = LLMCallResult(
         text="",
         parsed={"route": "direct_response", "reason": "general question"},
-        usage=LLMUsage(model="m", input_tokens=1, output_tokens=1, cost_usd=0.0, latency_seconds=0.1),
+        usage=FAKE_USAGE,
     )
-    state = AgentState(question="What is the capital of France?")
+    state = AgentState(question_id=QUESTION_ID, question="What is the capital of France?")
 
     with patch("src.nodes.router.router.call_llm", return_value=fake_result):
         run_router(state, make_test_router_config(), make_test_llm_settings())
 
     assert state.router is None
     assert state.history == []
+
+
+# ---------------------------------------------------------------
+# Loop (router mocked)
+# ---------------------------------------------------------------
+
+def test_loop_direct_response_stops_with_out_of_scope_message():
+    """
+    Input: run_loop with the router mocked to pick direct_response.
+    Output: passes if the loop stops with the configured message and records the router in history.
+    """
+    app_config = load_config(CONFIG_FILE_PATH)
+    fake_router_output = RouterOutput(route="direct_response", reason="general question")
+
+    with patch("src.loop.run_router", return_value=(fake_router_output, FAKE_USAGE)):
+        state = run_loop(QUESTION_ID, "What is the capital of France?", app_config)
+
+    assert state.router == fake_router_output
+    assert state.output == app_config.router.out_of_scope_message
+    assert state.loop.finished is True
+    assert state.loop.stop_reason == STOP_REASON_OUT_OF_SCOPE
+    assert len(state.history) == 1
+    assert state.history[0].node == ROUTER_NODE
+    assert state.history[0].usage == FAKE_USAGE
+
+
+def test_loop_vector_search_continues_without_output():
+    """
+    Input: run_loop with the router mocked to pick vector_search and the tool mocked.
+    Output: passes if the tool ran next and no output is set yet.
+    """
+    app_config = load_config(CONFIG_FILE_PATH)
+    fake_router_output = RouterOutput(route="vector_search", reason="needs documents")
+    fake_tool_output = ToolOutput(retrieve=RetrieveBlock(status_state="successful", status_message=""))
+
+    with patch("src.loop.run_router", return_value=(fake_router_output, FAKE_USAGE)):
+        with patch("src.loop.run_tool", return_value=(fake_tool_output, None)):
+            state = run_loop(QUESTION_ID, "What was the revenue last year?", app_config)
+
+    assert state.router == fake_router_output
+    assert state.tool == fake_tool_output
+    assert state.history[1].node == TOOL_NODE
+    assert state.output == ""
+    assert state.loop.finished is False
+    assert state.loop.stop_reason == ""
 
 
 # ---------------------------------------------------------------
@@ -153,10 +198,10 @@ def test_run_router_does_not_change_state():
 def test_live_router_picks_direct_response_for_general_question():
     """
     Input: a general-knowledge question and the real config.
-    Output: passes if the real model routes it to direct_response and usage is recorded.
+    Output: passes if the real model picks direct_response and usage is recorded.
     """
     app_config = load_config(CONFIG_FILE_PATH)
-    state = AgentState(question="What is the capital of France?")
+    state = AgentState(question_id=QUESTION_ID, question="What is the capital of France?")
 
     router_output, router_usage = run_router(state, app_config.router, app_config.llm)
 
@@ -167,32 +212,14 @@ def test_live_router_picks_direct_response_for_general_question():
 
 
 @pytest.mark.skipif(not is_ollama_running(), reason="Ollama is not running on localhost:11434")
-def test_live_router_picks_vector_search_for_internal_question():
+def test_live_router_picks_vector_search_for_document_question():
     """
-    Input: a question about internal company documents and the real config.
-    Output: passes if the real model routes it to vector_search.
+    Input: a question that needs documents and the real config.
+    Output: passes if the real model picks vector_search.
     """
     app_config = load_config(CONFIG_FILE_PATH)
-    state = AgentState(question="What does our company onboarding document say about laptop setup?")
+    state = AgentState(question_id=QUESTION_ID, question="According to the documents, what was the company's total revenue last year?")
 
     router_output, router_usage = run_router(state, app_config.router, app_config.llm)
 
     assert router_output.route == "vector_search"
-
-
-@pytest.mark.skipif(not is_ollama_running(), reason="Ollama is not running on localhost:11434")
-def test_live_loop_records_router_in_state_and_history():
-    """
-    Input: a question run through run_loop with the real config.
-    Output: passes if state.router is set and the first history entry is the router's, with usage.
-    Checks that loop.py writes the router's result into state.
-    """
-    from src.loop import run_loop
-
-    state = run_loop("What is the capital of France?", load_config(CONFIG_FILE_PATH))
-
-    assert state.router is not None
-    assert len(state.history) >= 1
-    assert state.history[0].node == ROUTER_NODE
-    assert state.history[0].attempt == 0
-    assert state.history[0].usage is not None

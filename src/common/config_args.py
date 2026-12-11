@@ -8,7 +8,6 @@ from src.common.constants import (
     NODES_WITH_MODEL_CONFIG,
     PRODUCER_NODE,
     ROUTER_NODE,
-    TOOL_NODE,
     VERIFIER_NODE,
 )
 
@@ -56,8 +55,7 @@ class LoopConfig:
 class EvalQuestionsConfig:
     """
     Input: config section eval_questions.
-    Output: where the eval questions file is, how many questions to pick, and the random seed.
-    main.py uses it to pick the questions the agent answers.
+    Output: questions file path, how many to pick, random seed.
     """
     questions_file_path: str      # relative to the repo root
     number_of_questions: int
@@ -82,22 +80,23 @@ class LoggingConfig:
 @dataclass(frozen=True)
 class RouterConfig:
     """
-    Input: config models.router and router.routes.
-    Output: the router's model and the routes it can choose from.
-    Everything the router node needs besides LLMSettings.
+    Input: config models.router and router section.
+    Output: the router's model, its routes, and the out-of-scope message.
     """
     model: ModelConfig
     routes: dict              # route name -> {"description": "..."}
+    out_of_scope_message: str # returned when the route is direct_response
 
 
 @dataclass(frozen=True)
 class ToolConfig:
     """
-    Input: config models.tool.
-    Output: the tool's model.
-    Everything the tool node needs besides LLMSettings.
+    Input: config section tool.
+    Output: the MCP server command, the .env variable with its script path, and the tool name.
     """
-    model: ModelConfig
+    mcp_server_command: str
+    mcp_server_script_env_var: str
+    mcp_tool_name: str
 
 
 @dataclass(frozen=True)
@@ -201,6 +200,7 @@ def load_config(config_file_path):
     providers_section = get_required_value(raw_config, "providers", "config")
     models_section = get_required_value(raw_config, "models", "config")
     router_section = get_required_value(raw_config, "router", "config")
+    tool_section = get_required_value(raw_config, "tool", "config")
     grader_section = get_required_value(raw_config, "grader", "config")
     fallback_section = get_required_value(raw_config, "fallback", "config")
     eval_questions_section = get_required_value(raw_config, "eval_questions", "config")
@@ -229,6 +229,13 @@ def load_config(config_file_path):
     router_config = RouterConfig(
         model=model_configs[ROUTER_NODE],
         routes=get_required_value(router_section, "routes", "router"),
+        out_of_scope_message=get_required_value(router_section, "out_of_scope_message", "router"),
+    )
+
+    tool_config = ToolConfig(
+        mcp_server_command=get_required_value(tool_section, "mcp_server_command", "tool"),
+        mcp_server_script_env_var=get_required_value(tool_section, "mcp_server_script_env_var", "tool"),
+        mcp_tool_name=get_required_value(tool_section, "mcp_tool_name", "tool"),
     )
 
     grader_config = GraderConfig(
@@ -255,7 +262,7 @@ def load_config(config_file_path):
         loop=loop_config,
         llm=llm_settings,
         router=router_config,
-        tool=ToolConfig(model=model_configs[TOOL_NODE]),
+        tool=tool_config,
         grader=grader_config,
         producer=ProducerConfig(model=model_configs[PRODUCER_NODE]),
         verifier=VerifierConfig(model=model_configs[VERIFIER_NODE]),

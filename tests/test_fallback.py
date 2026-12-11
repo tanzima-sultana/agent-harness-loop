@@ -13,7 +13,7 @@ from src.common.constants import (
     VECTOR_SEARCH_ROUTE,
     VERIFIER_NODE,
 )
-from src.config import FallbackConfig, load_config
+from src.common.config_args import FallbackConfig, load_config
 from src.llm_client import LLMUsage
 from src.loop import run_loop
 from src.nodes.fallback.fallback import run_fallback
