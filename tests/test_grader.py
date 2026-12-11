@@ -4,67 +4,77 @@ from unittest.mock import patch
 
 import pytest
 
-from src.common.constants import DIRECT_RESPONSE_ROUTE, GRADER_NODE, ROUTER_NODE, TOOL_NODE
 from src.common.config_args import GraderConfig, LLMSettings, ModelConfig, load_config
+from src.common.constants import GRADER_NODE, TOOL_NODE
 from src.llm_client import LLMCallResult, LLMUsage
 from src.loop import run_loop
 from src.nodes.grader.grader import run_grader
 from src.nodes.grader.llm_prompt import build_grader_messages
 from src.nodes.grader.llm_response import build_grader_response_schema
-from src.nodes.grader.output import GraderOutput
-from src.nodes.producer.output import ProducerOutput
 from src.nodes.router.output import RouterOutput
 from src.nodes.tool.output import ToolOutput
-from src.nodes.verifier.output import VerifierOutput
+from src.rag_stage import RetrieveBlock, RetrievedChunk
 from src.state import AgentState
 
 
 CONFIG_FILE_PATH = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "config", "config.yaml")
 
-FAKE_USAGE = LLMUsage(model="ollama_chat/llama3.1:8b", input_tokens=200, output_tokens=30, cost_usd=0.0, latency_seconds=0.4)
+QUESTION_ID = "test_id"
+QUESTION = "What was Acme's total revenue in 2021?"
+PASS_THRESHOLD = 0.7
+
+FAKE_USAGE = LLMUsage(model="ollama_chat/llama3.1:8b", input_tokens=500, output_tokens=30, cost_usd=0.0, latency_seconds=1.0)
+
+RELEVANT_CHUNK = RetrievedChunk(
+    rank=1, chunk_id="acme_1", document_id="acme", text="Acme's total revenue in 2021 was $5.2 billion.",
+    chunk_size=20, chunk_type="fixed", source="data/acme_2021.pdf", page_numbers=[12],
+)
+OFF_TOPIC_CHUNK = RetrievedChunk(
+    rank=1, chunk_id="weather_1", document_id="weather", text="It rained in the city for three days in April.",
+    chunk_size=20, chunk_type="fixed", source="data/weather.pdf", page_numbers=[3],
+)
 
 
 def make_test_grader_config():
     """
     Input: none.
-    Output: a GraderConfig with a local model and pass_threshold 0.7, built without reading config.yaml.
-    Used by the unit tests so they do not depend on the real config file.
+    Output: a GraderConfig with a local model and the test threshold.
     """
-    return GraderConfig(model=ModelConfig(model="ollama_chat/llama3.1:8b", temperature=0), pass_threshold=0.7)
+    return GraderConfig(
+        model=ModelConfig(model="ollama_chat/llama3.1:8b", temperature=0),
+        pass_threshold=PASS_THRESHOLD,
+    )
 
 
 def make_test_llm_settings():
     """
     Input: none.
-    Output: LLMSettings with small test values and a local Ollama provider.
-    Used by the unit tests so they do not depend on the real config file.
+    Output: LLMSettings with test values and a local Ollama provider.
     """
     return LLMSettings(
-        timeout_seconds=10,
+        timeout_seconds=60,
         num_retries=0,
         providers={"ollama_chat": {"api_base": "http://localhost:11434"}},
     )
 
 
-def make_state_with_draft(question, draft_answer):
+def make_state_with_chunks(chunks, status_state="successful", status_message=""):
     """
-    Input: a question and a draft answer.
-    Output: an AgentState whose tool output holds that draft, as if the tool had run.
-    Lets grader tests start from the point where the grader normally runs.
+    Input: chunks and the tool's status.
+    Output: an AgentState where the tool returned those chunks.
     """
-    state = AgentState(question=question)
-    state.tool = ToolOutput(current_prompt=question, draft_answer=draft_answer)
+    state = AgentState(question_id=QUESTION_ID, question=QUESTION)
+    state.tool = ToolOutput(retrieve=RetrieveBlock(status_state=status_state, status_message=status_message, chunks=chunks))
     return state
 
 
 def run_grader_with_fake_score(score):
     """
-    Input: the score the fake LLM should return.
-    Output: the GraderOutput run_grader produces from that score (pass_threshold 0.7).
-    Used by the pass/fail threshold tests.
+    Input: the score the fake LLM returns.
+    Output: GraderOutput from run_grader with call_llm mocked.
     """
     fake_result = LLMCallResult(text="", parsed={"score": score, "reason": "test reason"}, usage=FAKE_USAGE)
-    state = make_state_with_draft("What is the capital of France?", "Paris")
+    state = make_state_with_chunks([RELEVANT_CHUNK])
 
     with patch("src.nodes.grader.grader.call_llm", return_value=fake_result):
         grader_output, grader_usage = run_grader(state, make_test_grader_config(), make_test_llm_settings())
@@ -75,8 +85,7 @@ def run_grader_with_fake_score(score):
 def is_ollama_running():
     """
     Input: none.
-    Output: True if the local Ollama server answers, False otherwise.
-    Lets the live tests skip instead of fail when Ollama is not running.
+    Output: True if the local Ollama server answers, so live tests can skip otherwise.
     """
     try:
         urllib.request.urlopen("http://localhost:11434/api/version", timeout=2)
@@ -86,39 +95,39 @@ def is_ollama_running():
 
 
 # ---------------------------------------------------------------
-# Prompt
+# Prompt and schema
 # ---------------------------------------------------------------
 
-def test_grader_messages_contain_question_draft_and_rubric():
+def test_grader_messages_contain_question_and_every_chunk():
     """
-    Input: a question and a draft.
-    Output: passes if the system message holds the rubric and the user message holds both question and draft.
+    Input: a question and two chunks.
+    Output: passes if the user message holds the question and each chunk's rank, source and text.
     """
-    messages = build_grader_messages("What is the capital of France?", "Paris")
+    second_chunk = RetrievedChunk(
+        rank=2, chunk_id="acme_2", document_id="acme", text="Second chunk text.",
+        chunk_size=5, chunk_type="fixed", source="data/acme_2021.pdf", page_numbers=[13, 14],
+    )
+    messages = build_grader_messages(QUESTION, [RELEVANT_CHUNK, second_chunk])
 
     assert len(messages) == 2
     assert messages[0]["role"] == "system"
-    assert messages[1]["role"] == "user"
-    assert "Score the draft from 0.0 to 1.0" in messages[0]["content"]
-    assert "Question: What is the capital of France?" in messages[1]["content"]
-    assert "Draft answer: Paris" in messages[1]["content"]
+    user_message = messages[1]["content"]
+    assert QUESTION in user_message
+    assert "[1] data/acme_2021.pdf, pages [12]:" in user_message
+    assert RELEVANT_CHUNK.text in user_message
+    assert "[2] data/acme_2021.pdf, pages [13, 14]:" in user_message
+    assert "Second chunk text." in user_message
 
-
-# ---------------------------------------------------------------
-# Response schema
-# ---------------------------------------------------------------
 
 def test_grader_schema_requires_score_between_0_and_1_and_reason():
     """
     Input: none.
-    Output: passes if the schema requires score (number, 0 to 1) and reason (string).
+    Output: passes if score is limited to 0..1 and score + reason are required.
     """
     schema = build_grader_response_schema()
 
-    assert schema["properties"]["score"]["type"] == "number"
     assert schema["properties"]["score"]["minimum"] == 0
     assert schema["properties"]["score"]["maximum"] == 1
-    assert schema["properties"]["reason"]["type"] == "string"
     assert schema["required"] == ["score", "reason"]
 
 
@@ -128,26 +137,24 @@ def test_grader_schema_requires_score_between_0_and_1_and_reason():
 
 def test_run_grader_returns_output_and_usage():
     """
-    Input: a state with a draft; call_llm replaced by a fake score and reason.
-    Output: passes if run_grader returns GraderOutput with that score/reason and the call's usage,
-            and sends both question and draft to the LLM.
+    Input: a state with chunks; call_llm mocked.
+    Output: passes if the score goes into retrieve_eval with the reason and usage.
     """
-    fake_result = LLMCallResult(text="", parsed={"score": 1.0, "reason": "correct"}, usage=FAKE_USAGE)
-    state = make_state_with_draft("What is the capital of France?", "Paris")
+    fake_result = LLMCallResult(text="", parsed={"score": 0.9, "reason": "chunks have the revenue"}, usage=FAKE_USAGE)
+    state = make_state_with_chunks([RELEVANT_CHUNK])
 
-    with patch("src.nodes.grader.grader.call_llm", return_value=fake_result) as fake_call_llm:
+    with patch("src.nodes.grader.grader.call_llm", return_value=fake_result):
         grader_output, grader_usage = run_grader(state, make_test_grader_config(), make_test_llm_settings())
 
-    assert grader_output == GraderOutput(score=1.0, is_passed=True, reason="correct")
+    assert grader_output.retrieve_eval.relevance_score == 0.9
+    assert grader_output.is_passed is True
+    assert grader_output.reason == "chunks have the revenue"
     assert grader_usage == FAKE_USAGE
-    user_message = fake_call_llm.call_args.kwargs["messages"][1]["content"]
-    assert "What is the capital of France?" in user_message
-    assert "Paris" in user_message
 
 
 def test_score_above_threshold_passes():
     """
-    Input: fake score 0.9 with pass_threshold 0.7.
+    Input: score 0.9, threshold 0.7.
     Output: passes if is_passed is True.
     """
     assert run_grader_with_fake_score(0.9).is_passed is True
@@ -155,39 +162,55 @@ def test_score_above_threshold_passes():
 
 def test_score_equal_to_threshold_passes():
     """
-    Input: fake score 0.7 with pass_threshold 0.7.
-    Output: passes if is_passed is True (the threshold uses >=).
+    Input: score 0.7, threshold 0.7.
+    Output: passes if is_passed is True.
     """
     assert run_grader_with_fake_score(0.7).is_passed is True
 
 
 def test_score_below_threshold_fails():
     """
-    Input: fake score 0.4 with pass_threshold 0.7.
+    Input: score 0.4, threshold 0.7.
     Output: passes if is_passed is False.
     """
     assert run_grader_with_fake_score(0.4).is_passed is False
 
 
-def test_run_grader_without_draft_raises_clear_error():
+def test_run_grader_failed_tool_scores_zero_without_llm_call():
     """
-    Input: a state where the tool has not run (state.tool is None).
-    Output: passes if run_grader raises ValueError mentioning the missing draft.
+    Input: a state where the tool failed with no chunks.
+    Output: passes if score is 0, it fails, the reason has the tool's message, and no LLM call is made.
     """
-    state = AgentState(question="What is the capital of France?")
+    state = make_state_with_chunks([], status_state="failed", status_message="Retrieval failed.")
 
-    with pytest.raises(ValueError, match="tool has not run"):
+    with patch("src.nodes.grader.grader.call_llm") as fake_call_llm:
+        grader_output, grader_usage = run_grader(state, make_test_grader_config(), make_test_llm_settings())
+
+    assert grader_output.retrieve_eval.relevance_score == 0.0
+    assert grader_output.is_passed is False
+    assert "Retrieval failed." in grader_output.reason
+    assert grader_usage is None
+    fake_call_llm.assert_not_called()
+
+
+def test_run_grader_without_tool_raises_clear_error():
+    """
+    Input: a state where the tool has not run.
+    Output: passes if ValueError mentions the tool.
+    """
+    state = AgentState(question_id=QUESTION_ID, question=QUESTION)
+
+    with pytest.raises(ValueError, match="tool"):
         run_grader(state, make_test_grader_config(), make_test_llm_settings())
 
 
 def test_run_grader_does_not_change_state():
     """
-    Input: a state with a draft; call_llm replaced by a fake answer.
-    Output: passes if state.grader and history are unchanged after run_grader.
-    Checks the rule that nodes only read state and only loop.py writes to it.
+    Input: a state with chunks; call_llm mocked.
+    Output: passes if the state is unchanged (only the loop writes to state).
     """
-    fake_result = LLMCallResult(text="", parsed={"score": 1.0, "reason": "correct"}, usage=FAKE_USAGE)
-    state = make_state_with_draft("What is the capital of France?", "Paris")
+    fake_result = LLMCallResult(text="", parsed={"score": 0.9, "reason": "ok"}, usage=FAKE_USAGE)
+    state = make_state_with_chunks([RELEVANT_CHUNK])
 
     with patch("src.nodes.grader.grader.call_llm", return_value=fake_result):
         run_grader(state, make_test_grader_config(), make_test_llm_settings())
@@ -202,26 +225,23 @@ def test_run_grader_does_not_change_state():
 
 def test_loop_runs_grader_after_tool():
     """
-    Input: router forced to direct_response; tool, grader, producer and verifier replaced by fakes.
-    Output: passes if history starts router, tool, grader in that order and state.grader is stored.
+    Input: run_loop with router, tool and grader mocked.
+    Output: passes if the grader ran after the tool and is recorded in state and history.
     """
-    fake_router_output = RouterOutput(route=DIRECT_RESPONSE_ROUTE, reason="general question")
-    fake_tool_output = ToolOutput(current_prompt="What is the capital of France?", draft_answer="Paris")
-    fake_grader_output = GraderOutput(score=1.0, is_passed=True, reason="correct")
-    fake_producer_output = ProducerOutput(final_answer="Paris")
-    fake_verifier_output = VerifierOutput(is_passed=True, reason="correct")
+    app_config = load_config(CONFIG_FILE_PATH)
+    fake_router_output = RouterOutput(route="vector_search", reason="needs documents")
+    fake_tool_output = ToolOutput(retrieve=RetrieveBlock(status_state="successful", status_message="", chunks=[RELEVANT_CHUNK]))
+    fake_grader_output = run_grader_with_fake_score(0.9)
 
     with patch("src.loop.run_router", return_value=(fake_router_output, FAKE_USAGE)):
-        with patch("src.loop.run_tool", return_value=(fake_tool_output, FAKE_USAGE)):
+        with patch("src.loop.run_tool", return_value=(fake_tool_output, None)):
             with patch("src.loop.run_grader", return_value=(fake_grader_output, FAKE_USAGE)):
-                with patch("src.loop.run_producer", return_value=(fake_producer_output, FAKE_USAGE)):
-                    with patch("src.loop.run_verifier", return_value=(fake_verifier_output, FAKE_USAGE)):
-                        state = run_loop("What is the capital of France?", load_config(CONFIG_FILE_PATH))
+                state = run_loop(QUESTION_ID, QUESTION, app_config)
 
     assert state.grader == fake_grader_output
-    assert state.history[0].node == ROUTER_NODE
     assert state.history[1].node == TOOL_NODE
     assert state.history[2].node == GRADER_NODE
+    assert state.history[2].usage == FAKE_USAGE
 
 
 # ---------------------------------------------------------------
@@ -229,28 +249,28 @@ def test_loop_runs_grader_after_tool():
 # ---------------------------------------------------------------
 
 @pytest.mark.skipif(not is_ollama_running(), reason="Ollama is not running on localhost:11434")
-def test_live_grader_passes_correct_draft():
+def test_live_grader_passes_relevant_chunk():
     """
-    Input: a correct short draft ("Paris") and the real config.
-    Output: passes if the real model gives it a passing score.
+    Input: a chunk that answers the question, with the real config.
+    Output: passes if the real model passes it.
     """
     app_config = load_config(CONFIG_FILE_PATH)
-    state = make_state_with_draft("What is the capital of France?", "Paris")
+    state = make_state_with_chunks([RELEVANT_CHUNK])
 
     grader_output, grader_usage = run_grader(state, app_config.grader, app_config.llm)
 
     assert grader_output.is_passed is True
-    assert grader_output.reason != ""
+    assert grader_usage.input_tokens > 0
 
 
 @pytest.mark.skipif(not is_ollama_running(), reason="Ollama is not running on localhost:11434")
-def test_live_grader_fails_wrong_draft():
+def test_live_grader_fails_off_topic_chunk():
     """
-    Input: a wrong draft ("Berlin") and the real config.
-    Output: passes if the real model gives it a failing score.
+    Input: an off-topic chunk, with the real config.
+    Output: passes if the real model fails it.
     """
     app_config = load_config(CONFIG_FILE_PATH)
-    state = make_state_with_draft("What is the capital of France?", "Berlin")
+    state = make_state_with_chunks([OFF_TOPIC_CHUNK])
 
     grader_output, grader_usage = run_grader(state, app_config.grader, app_config.llm)
 

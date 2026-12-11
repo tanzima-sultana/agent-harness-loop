@@ -1,11 +1,13 @@
 from dataclasses import dataclass
 
+from src.rag_stage import QueryBlock
+
 
 @dataclass(frozen=True)
-class RetryOutput:
+class GradeFailureRetryOutput:
     """
-    Input: created by the retry node.
-    Output: the new prompt for the next tool attempt.
-    Records what was changed before looping back to the tool.
+    Input: created by the grade failure retry node.
+    Output: the rewritten query and why it was rewritten.
     """
-    new_prompt: str
+    query: QueryBlock
+    reason: str

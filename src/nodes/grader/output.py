@@ -1,13 +1,14 @@
 from dataclasses import dataclass
 
+from src.rag_stage import RetrieveEvalBlock
+
 
 @dataclass(frozen=True)
 class GraderOutput:
     """
     Input: created by the grader node.
-    Output: a score from 0 to 1, whether the draft passed, and what was wrong.
-    Decides whether the draft goes to the producer or to retry.
+    Output: the retrieval scores, whether they passed, and why.
     """
-    score: float
+    retrieve_eval: RetrieveEvalBlock
     is_passed: bool
     reason: str

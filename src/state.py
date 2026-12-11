@@ -6,7 +6,7 @@ from src.llm_client import LLMUsage
 from src.nodes.router.output import RouterOutput
 from src.nodes.tool.output import ToolOutput
 from src.nodes.grader.output import GraderOutput
-from src.nodes.grade_failure_retry.output import RetryOutput
+from src.nodes.grade_failure_retry.output import GradeFailureRetryOutput
 from src.nodes.producer.output import ProducerOutput
 from src.nodes.verifier.output import VerifierOutput
 from src.nodes.verify_failure_retry.output import VerifyFailureRetryOutput
@@ -25,7 +25,7 @@ class HistoryEntry:
     One entry in the request's flat, ordered history.
     """
     node: str                 # a node name from src/common/constants.py ALL_NODES
-    attempt: int              # value of loop.retry_count when the node ran
+    attempt: int              # value of loop.grade_failure_retry_count when the node ran
     output: object            # the node's output dataclass
     usage: LLMUsage | None    # tokens, cost, time of the node's LLM call; None if the node made no LLM call
     elapsed_seconds: float    # seconds since the request started
@@ -42,13 +42,13 @@ class LoopStatus:
     Output: the loop's counters, position and stop reason.
     loop.py updates it on every step to decide what runs next and when to stop.
     """
-    retry_count: int = 0                 # compared with config loop.max_retries
-    verification_attempts: int = 0       # compared with config loop.max_verification_attempts
+    grade_failure_retry_count: int = 0      # compared with config loop.max_grade_failure_retries
+    verify_failure_retry_count: int = 0     # compared with config loop.max_verify_failure_retries
     current_node: str = ""
     next_node: str = ""
     start_time: float = field(default_factory=time.time)
     finished: bool = False
-    stop_reason: str = ""                # "verified", "fallback", "max_retries", "time_limit", "error"
+    stop_reason: str = ""                # "verified", "fallback", "max_grade_failure_retries", "time_limit", "error"
 
 
 # ---------------------------------------------------------------
@@ -70,7 +70,7 @@ class AgentState:
     router: RouterOutput | None = None       # latest output of each node; None = not run yet
     tool: ToolOutput | None = None
     grader: GraderOutput | None = None
-    grade_failure_retry: RetryOutput | None = None
+    grade_failure_retry: GradeFailureRetryOutput | None = None
     producer: ProducerOutput | None = None
     verifier: VerifierOutput | None = None
     verify_failure_retry: VerifyFailureRetryOutput | None = None

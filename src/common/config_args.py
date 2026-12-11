@@ -4,6 +4,7 @@ from dataclasses import dataclass
 import yaml
 
 from src.common.constants import (
+    GRADE_FAILURE_RETRY_NODE,
     GRADER_NODE,
     NODES_WITH_MODEL_CONFIG,
     PRODUCER_NODE,
@@ -46,8 +47,8 @@ class LoopConfig:
     Output: the loop's limits.
     loop.py compares LoopStatus counters with these.
     """
-    max_retries: int
-    max_verification_attempts: int
+    max_grade_failure_retries: int
+    max_verify_failure_retries: int
     request_time_limit_seconds: int
 
 
@@ -103,11 +104,19 @@ class ToolConfig:
 class GraderConfig:
     """
     Input: config models.grader and grader.pass_threshold.
-    Output: the grader's model and the score a draft needs to pass.
-    Everything the grader node needs besides LLMSettings.
+    Output: the grader's model and the score needed to pass.
     """
     model: ModelConfig
     pass_threshold: float
+
+
+@dataclass(frozen=True)
+class GradeFailureRetryConfig:
+    """
+    Input: config models.grade_failure_retry.
+    Output: the model that rewrites the search query.
+    """
+    model: ModelConfig
 
 
 @dataclass(frozen=True)
@@ -156,6 +165,7 @@ class AppConfig:
     router: RouterConfig
     tool: ToolConfig
     grader: GraderConfig
+    grade_failure_retry: GradeFailureRetryConfig
     producer: ProducerConfig
     verifier: VerifierConfig
     fallback: FallbackConfig
@@ -215,8 +225,8 @@ def load_config(config_file_path):
         )
 
     loop_config = LoopConfig(
-        max_retries=get_required_value(loop_section, "max_retries", "loop"),
-        max_verification_attempts=get_required_value(loop_section, "max_verification_attempts", "loop"),
+        max_grade_failure_retries=get_required_value(loop_section, "max_grade_failure_retries", "loop"),
+        max_verify_failure_retries=get_required_value(loop_section, "max_verify_failure_retries", "loop"),
         request_time_limit_seconds=get_required_value(loop_section, "request_time_limit_seconds", "loop"),
     )
 
@@ -264,6 +274,7 @@ def load_config(config_file_path):
         router=router_config,
         tool=tool_config,
         grader=grader_config,
+        grade_failure_retry=GradeFailureRetryConfig(model=model_configs[GRADE_FAILURE_RETRY_NODE]),
         producer=ProducerConfig(model=model_configs[PRODUCER_NODE]),
         verifier=VerifierConfig(model=model_configs[VERIFIER_NODE]),
         fallback=fallback_config,

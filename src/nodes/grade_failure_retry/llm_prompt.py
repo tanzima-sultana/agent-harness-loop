@@ -1,23 +1,38 @@
-RETRY_PROMPT_TEMPLATE = """Question: {question}
+GRADE_FAILURE_RETRY_SYSTEM_PROMPT = """You rewrite search queries for a document search.
+The last search did not find the information needed to answer the question.
+You do not answer the question. You write a better search query.
 
-Your previous answer:
-{previous_draft}
+Rules:
+- Keep what the question names, such as an entity, a time period or a metric.
+- Use the reviewer's reason to target the missing information.
+- Write a different query from the last one.
+- Write one query, as a short sentence or a list of key terms.
+- In "reason", say in one sentence what you changed and why.
 
-A reviewer said it was not good enough because:
-{grader_reason}
-
-Write an improved answer to the question that fixes this."""
+Respond only in JSON with the fields "search_query" and "reason"."""
 
 
-def build_retry_prompt(question, previous_draft, grader_reason):
+GRADE_FAILURE_RETRY_USER_PROMPT = """Question: {question}
+
+Last search query: {last_search_query}
+
+Why the search results were not good enough: {grader_reason}"""
+
+
+def build_grade_failure_retry_messages(question, last_search_query, grader_reason):
     """
-    Input: the user's original question, the tool's last draft, and the grader's reason for failing it.
-    Output: one prompt string for the tool's next attempt (sent as the tool's user message).
-    Gives the tool the question, what it wrote before and what was wrong, so it can fix it.
+    Input: question, last search query, grader's reason for failing the results.
+    Output: system and user chat messages for the LLM.
     """
-    retry_prompt = RETRY_PROMPT_TEMPLATE.format(
+    system_message = GRADE_FAILURE_RETRY_SYSTEM_PROMPT
+    user_message = GRADE_FAILURE_RETRY_USER_PROMPT.format(
         question=question,
-        previous_draft=previous_draft,
+        last_search_query=last_search_query,
         grader_reason=grader_reason,
     )
-    return retry_prompt
+
+    messages = [
+        {"role": "system", "content": system_message},
+        {"role": "user", "content": user_message},
+    ]
+    return messages

@@ -1,5 +1,4 @@
 import os
-from types import SimpleNamespace
 from unittest.mock import patch
 
 import pytest
@@ -7,6 +6,7 @@ from dotenv import load_dotenv
 
 from src.common.config_args import ToolConfig, load_config
 from src.mcp_client import MCPToolResult
+from src.nodes.grade_failure_retry.output import GradeFailureRetryOutput
 from src.nodes.tool.output import ToolOutput
 from src.nodes.tool.tool import run_tool
 from src.rag_stage import QueryBlock
@@ -107,8 +107,7 @@ def test_run_tool_uses_rewritten_query_after_retry():
     """
     fake_result = MCPToolResult(structured_content=SUCCESSFUL_RESPONSE, text_content="", is_error=False)
     state = AgentState(question_id=QUESTION_ID, question=QUESTION)
-    # Stand-in until the grade_failure_retry node returns its new output
-    state.grade_failure_retry = SimpleNamespace(
+    state.grade_failure_retry = GradeFailureRetryOutput(
         query=QueryBlock(question_id=QUESTION_ID, question=QUESTION, search_query="rewritten query"),
         reason="chunks were off topic",
     )

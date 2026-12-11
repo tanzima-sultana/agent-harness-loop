@@ -2,10 +2,15 @@ import time
 
 from src.common.constants import (
     DIRECT_RESPONSE_ROUTE,
+    GRADE_FAILURE_RETRY_NODE,
+    GRADER_NODE,
     ROUTER_NODE,
+    STOP_REASON_MAX_GRADE_FAILURE_RETRIES,
     STOP_REASON_OUT_OF_SCOPE,
     TOOL_NODE,
 )
+from src.nodes.grade_failure_retry.grade_failure_retry import run_grade_failure_retry
+from src.nodes.grader.grader import run_grader
 from src.nodes.router.router import run_router
 from src.nodes.tool.tool import run_tool
 from src.state import AgentState, HistoryEntry
@@ -26,7 +31,7 @@ def run_loop(question_id, question, app_config):
     state.history.append(
         HistoryEntry(
             node=ROUTER_NODE,
-            attempt=state.loop.retry_count,
+            attempt=state.loop.grade_failure_retry_count,
             output=router_output,
             usage=router_usage,
             elapsed_seconds=time.time() - state.loop.start_time,
@@ -40,20 +45,61 @@ def run_loop(question_id, question, app_config):
         state.loop.stop_reason = STOP_REASON_OUT_OF_SCOPE
         return state
 
-    # --- Tool ---
-    state.loop.current_node = TOOL_NODE
-    tool_output, tool_usage = run_tool(state, app_config.tool)
-    state.tool = tool_output
-    state.history.append(
-        HistoryEntry(
-            node=TOOL_NODE,
-            attempt=state.loop.retry_count,
-            output=tool_output,
-            usage=tool_usage,
-            elapsed_seconds=time.time() - state.loop.start_time,
+    # --- Tool -> Grader -> Grade failure retry loop ---
+    while True:
+        # --- Tool ---
+        state.loop.current_node = TOOL_NODE
+        tool_output, tool_usage = run_tool(state, app_config.tool)
+        state.tool = tool_output
+        state.history.append(
+            HistoryEntry(
+                node=TOOL_NODE,
+                attempt=state.loop.grade_failure_retry_count,
+                output=tool_output,
+                usage=tool_usage,
+                elapsed_seconds=time.time() - state.loop.start_time,
+            )
         )
-    )
 
-    # Grader comes next
+        # --- Grader ---
+        state.loop.current_node = GRADER_NODE
+        grader_output, grader_usage = run_grader(state, app_config.grader, app_config.llm)
+        state.grader = grader_output
+        state.history.append(
+            HistoryEntry(
+                node=GRADER_NODE,
+                attempt=state.loop.grade_failure_retry_count,
+                output=grader_output,
+                usage=grader_usage,
+                elapsed_seconds=time.time() - state.loop.start_time,
+            )
+        )
+
+        # Chunks are good enough: leave the loop (producer comes next, later)
+        if state.grader.is_passed:
+            break
+
+        # Chunks failed and no retries left: stop (fallback comes later)
+        if state.loop.grade_failure_retry_count >= app_config.loop.max_grade_failure_retries:
+            state.loop.finished = True
+            state.loop.stop_reason = STOP_REASON_MAX_GRADE_FAILURE_RETRIES
+            break
+
+        # --- Grade failure retry ---
+        state.loop.current_node = GRADE_FAILURE_RETRY_NODE
+        grade_failure_retry_output, grade_failure_retry_usage = run_grade_failure_retry(
+            state, app_config.grade_failure_retry, app_config.llm
+        )
+        state.grade_failure_retry = grade_failure_retry_output
+        state.history.append(
+            HistoryEntry(
+                node=GRADE_FAILURE_RETRY_NODE,
+                attempt=state.loop.grade_failure_retry_count,
+                output=grade_failure_retry_output,
+                usage=grade_failure_retry_usage,
+                elapsed_seconds=time.time() - state.loop.start_time,
+            )
+        )
+        state.loop.grade_failure_retry_count = state.loop.grade_failure_retry_count + 1
 
     return state

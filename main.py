@@ -136,6 +136,10 @@ def main():
                   + " | " + usage_text
                   + " | at " + str(round(history_entry.elapsed_seconds, 2)) + " s")
 
+        if state.loop.stop_reason != "":
+            print("")
+            print("Stop reason: " + state.loop.stop_reason)
+
 
 if __name__ == "__main__":
     main()

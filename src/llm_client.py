@@ -36,7 +36,7 @@ def call_llm(model_config, messages, json_schema, llm_settings):
     Input: the node's ModelConfig (model string + temperature), chat messages,
            an optional JSON schema (None for plain text), and the shared LLMSettings.
     Output: LLMCallResult with the model's text, the parsed JSON if a schema was given, and the usage.
-    Works for any provider: api_base is sent only if config providers lists one (e.g. local Ollama).
+    Provider extras (api_base, num_ctx) are sent only if config providers lists them for this provider.
     """
     model_name = model_config.model
 
@@ -53,6 +53,8 @@ def call_llm(model_config, messages, json_schema, llm_settings):
         provider_settings = llm_settings.providers[provider_name]
         if "api_base" in provider_settings:
             request_arguments["api_base"] = provider_settings["api_base"]
+        if "num_ctx" in provider_settings:
+            request_arguments["num_ctx"] = provider_settings["num_ctx"]
 
     if json_schema is not None:
         request_arguments["response_format"] = {

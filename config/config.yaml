@@ -3,8 +3,8 @@
 
 # Loop limits
 loop:
-  max_retries: 2                    # how many times retry can send work back to the tool
-  max_verification_attempts: 1      # regenerations allowed after a failed verification
+  max_grade_failure_retries: 2      # query rewrites after the grader fails (tool -> grader loop)
+  max_verify_failure_retries: 1     # prompt revisions after the verifier fails (producer -> verifier loop)
   request_time_limit_seconds: 120   # stop a single request after this long
 
 # Settings shared by every LLM call, any provider
@@ -17,6 +17,7 @@ llm:
 providers:
   ollama_chat:
     api_base: http://localhost:11434
+    num_ctx: 32768                  # Ollama only: context window in tokens; Ollama cuts longer input without an error
 
 # Model per node, written as LiteLLM expects: "<litellm provider prefix>/<actual model name>"
 #   ollama_chat/llama3.1:8b  -> prefix "ollama_chat" (LiteLLM: use Ollama's chat endpoint), model "llama3.1:8b" (as in `ollama list`)
@@ -28,6 +29,9 @@ models:
     model: ollama_chat/llama3.1:8b
     temperature: 0
   grader:
+    model: ollama_chat/llama3.1:8b
+    temperature: 0
+  grade_failure_retry:
     model: ollama_chat/llama3.1:8b
     temperature: 0
   producer:
@@ -54,7 +58,7 @@ tool:
 
 # Grading
 grader:
-  pass_threshold: 0.7               # score from 0 to 1; below this the draft is retried
+  pass_threshold: 0.7               # score from 0 to 1; below this the query is rewritten and retrieved again
 
 # Fallback output when verification fails
 fallback:
