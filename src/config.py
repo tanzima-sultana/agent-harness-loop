@@ -53,6 +53,18 @@ class LoopConfig:
 
 
 @dataclass(frozen=True)
+class EvalQuestionsConfig:
+    """
+    Input: config section eval_questions.
+    Output: where the eval questions file is, how many questions to pick, and the random seed.
+    main.py uses it to pick the questions the agent answers.
+    """
+    questions_file_path: str      # relative to the repo root
+    number_of_questions: int
+    random_seed: int
+
+
+@dataclass(frozen=True)
 class LoggingConfig:
     """
     Input: config section logging.
@@ -148,6 +160,7 @@ class AppConfig:
     producer: ProducerConfig
     verifier: VerifierConfig
     fallback: FallbackConfig
+    eval_questions: EvalQuestionsConfig
     logging: LoggingConfig
 
 
@@ -190,6 +203,7 @@ def load_config(config_file_path):
     router_section = get_required_value(raw_config, "router", "config")
     grader_section = get_required_value(raw_config, "grader", "config")
     fallback_section = get_required_value(raw_config, "fallback", "config")
+    eval_questions_section = get_required_value(raw_config, "eval_questions", "config")
     logging_section = get_required_value(raw_config, "logging", "config")
 
     model_configs = {}
@@ -226,6 +240,12 @@ def load_config(config_file_path):
         message=get_required_value(fallback_section, "message", "fallback"),
     )
 
+    eval_questions_config = EvalQuestionsConfig(
+        questions_file_path=get_required_value(eval_questions_section, "questions_file_path", "eval_questions"),
+        number_of_questions=get_required_value(eval_questions_section, "number_of_questions", "eval_questions"),
+        random_seed=get_required_value(eval_questions_section, "random_seed", "eval_questions"),
+    )
+
     logging_config = LoggingConfig(
         level=get_required_value(logging_section, "level", "logging"),
         directory=get_required_value(logging_section, "directory", "logging"),
@@ -240,6 +260,7 @@ def load_config(config_file_path):
         producer=ProducerConfig(model=model_configs[PRODUCER_NODE]),
         verifier=VerifierConfig(model=model_configs[VERIFIER_NODE]),
         fallback=fallback_config,
+        eval_questions=eval_questions_config,
         logging=logging_config,
     )
     return app_config

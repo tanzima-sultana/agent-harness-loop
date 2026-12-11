@@ -1,76 +1,127 @@
-import argparse
+import json
 import os
+import random
 from dataclasses import fields
 
 from src.common.constants import (
     FALLBACK_NODE,
+    GRADE_FAILURE_RETRY_NODE,
     GRADER_NODE,
     PRODUCER_NODE,
-    RETRY_NODE,
     ROUTER_NODE,
     TOOL_NODE,
     VERIFIER_NODE,
+    VERIFY_FAILURE_RETRY_NODE,
 )
 from src.config import load_config
 from src.loop import run_loop
 
 
-CONFIG_FILE_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "config", "config.yaml")
+REPO_ROOT_PATH = os.path.dirname(os.path.abspath(__file__))
+CONFIG_FILE_PATH = os.path.join(REPO_ROOT_PATH, "config", "config.yaml")
+
+
+def read_eval_questions_file(questions_file_path):
+    """
+    Input: path to the eval questions JSON file.
+    Output: the file's metadata dict and its list of questions (each with question_id and question).
+    Stops with a clear error if the file is missing or does not have metadata and questions.
+    """
+    if not os.path.isfile(questions_file_path):
+        raise FileNotFoundError("Eval questions file not found: " + questions_file_path)
+
+    with open(questions_file_path, "r", encoding="utf-8") as questions_file:
+        questions_file_content = json.load(questions_file)
+
+    if "metadata" not in questions_file_content:
+        raise ValueError("Eval questions file has no 'metadata': " + questions_file_path)
+    if "questions" not in questions_file_content:
+        raise ValueError("Eval questions file has no 'questions': " + questions_file_path)
+
+    metadata = questions_file_content["metadata"]
+    questions = questions_file_content["questions"]
+    return metadata, questions
+
+
+def pick_eval_questions(questions, number_of_questions, random_seed):
+    """
+    Input: the list of questions, how many to pick, and the random seed.
+    Output: a list of number_of_questions questions picked at random.
+    The same seed picks the same questions every run; stops if more are asked for than the file has.
+    """
+    if number_of_questions > len(questions):
+        raise ValueError("Asked for " + str(number_of_questions) + " questions but the file has only "
+                         + str(len(questions)) + ".")
+
+    random_generator = random.Random(random_seed)
+    picked_questions = random_generator.sample(questions, number_of_questions)
+    return picked_questions
 
 
 def main():
     """
-    Input: the question as a command-line argument, e.g. python main.py "What is a Python decorator?"
-    Output: none; prints each node's output (only nodes that ran) and then the run history.
-    Entry point: loads config/config.yaml and runs the question through the loop.
+    Input: none; settings come from config/config.yaml.
+    Output: none; prints the eval file's metadata, then each picked question's state and node outputs.
+    Entry point: picks questions from the eval questions file and runs each through the loop.
     """
-    argument_parser = argparse.ArgumentParser(description="Run one question through the agent loop.")
-    argument_parser.add_argument("question", help="the question to ask")
-    arguments = argument_parser.parse_args()
-
     app_config = load_config(CONFIG_FILE_PATH)
-    state = run_loop(arguments.question, app_config)
 
-    print("Question: " + state.question)
+    questions_file_path = os.path.join(REPO_ROOT_PATH, app_config.eval_questions.questions_file_path)
+    metadata, questions = read_eval_questions_file(questions_file_path)
+    picked_questions = pick_eval_questions(
+        questions,
+        app_config.eval_questions.number_of_questions,
+        app_config.eval_questions.random_seed,
+    )
 
-    # Each node's name paired with its output field in state, in loop order.
-    # Shorter alternative (relies on node names matching AgentState field names):
-    #     for node_name in ALL_NODES:
-    #         node_output = getattr(state, node_name)
-    node_outputs = [
-        (ROUTER_NODE, state.router),
-        (TOOL_NODE, state.tool),
-        (GRADER_NODE, state.grader),
-        (RETRY_NODE, state.retry),
-        (PRODUCER_NODE, state.producer),
-        (VERIFIER_NODE, state.verifier),
-        (FALLBACK_NODE, state.fallback),
-    ]
+    print("Eval questions file: " + app_config.eval_questions.questions_file_path)
+    print("Metadata: " + str(metadata))
+    print("Picked " + str(len(picked_questions)) + " of " + str(len(questions)) + " questions")
 
-    for node_name, node_output in node_outputs:
-        if node_output is None:
-            continue
+    for picked_question in picked_questions:
+        state = run_loop(picked_question["question_id"], picked_question["question"], app_config)
+
         print("")
-        print("[" + node_name + "]")
-        for output_field in fields(node_output):
-            field_value = getattr(node_output, output_field.name)
-            print("  " + output_field.name + ": " + str(field_value))
+        print("==========")
+        print("Question id: " + state.question_id)
+        print("Question: " + state.question)
 
-    print("")
-    print("[history]")
-    for history_entry in state.history:
-        if history_entry.usage is None:
-            usage_text = "no LLM call"
-        else:
-            usage_text = (history_entry.usage.model
-                          + ", " + str(history_entry.usage.input_tokens) + " in / "
-                          + str(history_entry.usage.output_tokens) + " out tokens"
-                          + ", $" + str(history_entry.usage.cost_usd)
-                          + ", LLM " + str(round(history_entry.usage.latency_seconds, 2)) + " s")
-        print("  " + history_entry.node
-              + " | attempt " + str(history_entry.attempt)
-              + " | " + usage_text
-              + " | at " + str(round(history_entry.elapsed_seconds, 2)) + " s")
+        # Each node's name paired with its output field in state, in loop order
+        node_outputs = [
+            (ROUTER_NODE, state.router),
+            (TOOL_NODE, state.tool),
+            (GRADER_NODE, state.grader),
+            (GRADE_FAILURE_RETRY_NODE, state.grade_failure_retry),
+            (PRODUCER_NODE, state.producer),
+            (VERIFIER_NODE, state.verifier),
+            (VERIFY_FAILURE_RETRY_NODE, state.verify_failure_retry),
+            (FALLBACK_NODE, state.fallback),
+        ]
+
+        for node_name, node_output in node_outputs:
+            if node_output is None:
+                continue
+            print("")
+            print("[" + node_name + "]")
+            for output_field in fields(node_output):
+                field_value = getattr(node_output, output_field.name)
+                print("  " + output_field.name + ": " + str(field_value))
+
+        print("")
+        print("[history]")
+        for history_entry in state.history:
+            if history_entry.usage is None:
+                usage_text = "no LLM call"
+            else:
+                usage_text = (history_entry.usage.model
+                              + ", " + str(history_entry.usage.input_tokens) + " in / "
+                              + str(history_entry.usage.output_tokens) + " out tokens"
+                              + ", $" + str(history_entry.usage.cost_usd)
+                              + ", LLM " + str(round(history_entry.usage.latency_seconds, 2)) + " s")
+            print("  " + history_entry.node
+                  + " | attempt " + str(history_entry.attempt)
+                  + " | " + usage_text
+                  + " | at " + str(round(history_entry.elapsed_seconds, 2)) + " s")
 
 
 if __name__ == "__main__":

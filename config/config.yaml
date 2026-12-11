@@ -56,6 +56,12 @@ grader:
 fallback:
   message: "I could not produce a verified answer to this question."
 
+# Eval questions the agent answers
+eval_questions:
+  questions_file_path: test_files/patronus_financebench_test_questions.json   # relative to the repo root
+  number_of_questions: 3        # how many to pick at random (less than 5)
+  random_seed: 42               # same seed -> same questions every run
+
 # Logging
 logging:
   level: INFO
