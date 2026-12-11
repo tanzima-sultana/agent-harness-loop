@@ -4,6 +4,7 @@ from src.common.constants import (
     DIRECT_RESPONSE_ROUTE,
     GRADE_FAILURE_RETRY_NODE,
     GRADER_NODE,
+    PRODUCER_NODE,
     ROUTER_NODE,
     STOP_REASON_MAX_GRADE_FAILURE_RETRIES,
     STOP_REASON_OUT_OF_SCOPE,
@@ -11,6 +12,7 @@ from src.common.constants import (
 )
 from src.nodes.grade_failure_retry.grade_failure_retry import run_grade_failure_retry
 from src.nodes.grader.grader import run_grader
+from src.nodes.producer.producer import run_producer
 from src.nodes.router.router import run_router
 from src.nodes.tool.tool import run_tool
 from src.state import AgentState, HistoryEntry
@@ -101,5 +103,25 @@ def run_loop(question_id, question, app_config):
             )
         )
         state.loop.grade_failure_retry_count = state.loop.grade_failure_retry_count + 1
+
+    # Chunks never passed: stop here (fallback comes later)
+    if not state.grader.is_passed:
+        return state
+
+    # --- Producer ---
+    state.loop.current_node = PRODUCER_NODE
+    producer_output, producer_usage = run_producer(state, app_config.producer, app_config.llm)
+    state.producer = producer_output
+    state.history.append(
+        HistoryEntry(
+            node=PRODUCER_NODE,
+            attempt=state.loop.verify_failure_retry_count,
+            output=producer_output,
+            usage=producer_usage,
+            elapsed_seconds=time.time() - state.loop.start_time,
+        )
+    )
+
+    # Verifier comes next
 
     return state

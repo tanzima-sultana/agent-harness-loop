@@ -124,7 +124,6 @@ class ProducerConfig:
     """
     Input: config models.producer.
     Output: the producer's model.
-    Everything the producer node needs besides LLMSettings.
     """
     model: ModelConfig
 

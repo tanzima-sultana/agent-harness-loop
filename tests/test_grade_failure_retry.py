@@ -5,7 +5,7 @@ from unittest.mock import patch
 import pytest
 
 from src.common.config_args import GradeFailureRetryConfig, LLMSettings, ModelConfig, load_config
-from src.common.constants import GRADE_FAILURE_RETRY_NODE, GRADER_NODE, STOP_REASON_MAX_GRADE_FAILURE_RETRIES, TOOL_NODE
+from src.common.constants import GRADE_FAILURE_RETRY_NODE, GRADER_NODE, PRODUCER_NODE, STOP_REASON_MAX_GRADE_FAILURE_RETRIES, TOOL_NODE
 from src.llm_client import LLMCallResult, LLMUsage
 from src.loop import run_loop
 from src.nodes.grade_failure_retry.grade_failure_retry import run_grade_failure_retry
@@ -201,7 +201,8 @@ def run_loop_with_grades(grades):
         with patch("src.loop.run_tool", return_value=(FAKE_TOOL_OUTPUT, None)):
             with patch("src.loop.run_grader", side_effect=grader_returns):
                 with patch("src.loop.run_grade_failure_retry", return_value=(fake_retry_output, FAKE_USAGE)):
-                    state = run_loop(QUESTION_ID, QUESTION, app_config)
+                    with patch("src.loop.run_producer", return_value=(None, FAKE_USAGE)):
+                        state = run_loop(QUESTION_ID, QUESTION, app_config)
 
     return state, app_config
 
@@ -209,7 +210,7 @@ def run_loop_with_grades(grades):
 def test_loop_retries_until_grader_passes():
     """
     Input: grader fails once, then passes.
-    Output: passes if the loop ran tool -> grader -> retry -> tool -> grader and did not stop with max_grade_failure_retries.
+    Output: passes if the loop ran tool -> grader -> retry -> tool -> grader -> producer and did not stop with max_grade_failure_retries.
     """
     state, app_config = run_loop_with_grades([FAILING_GRADE, PASSING_GRADE])
 
@@ -222,6 +223,7 @@ def test_loop_retries_until_grader_passes():
         (GRADE_FAILURE_RETRY_NODE, 0),
         (TOOL_NODE, 1),
         (GRADER_NODE, 1),
+        (PRODUCER_NODE, 0),
     ]
     assert state.loop.grade_failure_retry_count == 1
     assert state.loop.stop_reason == ""

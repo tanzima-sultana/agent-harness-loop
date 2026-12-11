@@ -1,3 +1,6 @@
+from src.common.format_chunks import format_chunks_as_passages
+
+
 GRADER_SYSTEM_PROMPT = """You are a strict grader of retrieved passages.
 You do not answer the question. You judge whether the passages contain the information needed to answer it.
 
@@ -26,13 +29,7 @@ def build_grader_messages(question, chunks):
     Input: question, retrieved chunks.
     Output: system and user chat messages for the LLM.
     """
-    passage_lines = []
-    for chunk in chunks:
-        passage_header = "[" + str(chunk.rank) + "] " + chunk.source + ", pages " + str(chunk.page_numbers) + ":"
-        passage_lines.append(passage_header)
-        passage_lines.append(chunk.text)
-        passage_lines.append("")
-    passages = "\n".join(passage_lines)
+    passages = format_chunks_as_passages(chunks)
 
     system_message = GRADER_SYSTEM_PROMPT
     user_message = GRADER_USER_PROMPT.format(question=question, passages=passages)

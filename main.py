@@ -116,6 +116,13 @@ def main():
                           + " | pages " + str(chunk.page_numbers))
                 continue
 
+            # Producer: print the answer and which chunks it used, not the full context and prompt
+            if node_name == PRODUCER_NODE:
+                print("  context chunks: " + str(len(node_output.context.chunk_ids)))
+                print("  chunk ids: " + str(node_output.context.chunk_ids))
+                print("  answer: " + node_output.answer.answer_text)
+                continue
+
             for output_field in fields(node_output):
                 field_value = getattr(node_output, output_field.name)
                 print("  " + output_field.name + ": " + str(field_value))

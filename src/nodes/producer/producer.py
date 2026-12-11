@@ -1,28 +1,30 @@
 from src.llm_client import call_llm
-from src.nodes.producer.llm_prompt import build_producer_messages
+from src.nodes.producer.llm_prompt import build_producer_context, build_producer_prompt
 from src.nodes.producer.llm_response import ProducerLLMResponse, build_producer_response_schema
 from src.nodes.producer.output import ProducerOutput
+from src.rag_stage import AnswerBlock
 
 
 def run_producer(state, producer_config, llm_settings):
     """
-    Input: the current AgentState (reads state.question, state.tool.draft_answer and state.grader.reason),
-           the ProducerConfig and the shared LLMSettings.
-    Output: ProducerOutput (final answer) for state, and LLMUsage (tokens, cost, time) for history.
-    Asks the LLM to turn the accepted draft into the polished final answer, using the grader's note.
+    Input: AgentState (reads question, tool, grader), ProducerConfig, LLMSettings.
+    Output: ProducerOutput and LLMUsage.
+    Builds the context and prompt from the passed chunks and asks the LLM to answer.
     """
     if state.tool is None:
-        raise ValueError("Producer needs a draft answer, but the tool has not run yet.")
+        raise ValueError("Producer needs the tool's chunks, but the tool has not run yet.")
     if state.grader is None:
         raise ValueError("Producer needs the grader's result, but the grader has not run yet.")
     if not state.grader.is_passed:
-        raise ValueError("Producer only runs on a draft the grader passed, but the latest draft failed.")
+        raise ValueError("Producer only runs on chunks the grader passed, but the latest chunks failed.")
 
-    messages = build_producer_messages(
-        question=state.question,
-        draft_answer=state.tool.draft_answer,
-        grader_reason=state.grader.reason,
-    )
+    context_block = build_producer_context(state.tool.retrieve.chunks)
+    prompt_block = build_producer_prompt(state.question, context_block.context_text)
+
+    messages = [
+        {"role": "system", "content": prompt_block.system_prompt},
+        {"role": "user", "content": prompt_block.user_prompt},
+    ]
     response_schema = build_producer_response_schema()
 
     llm_call_result = call_llm(
@@ -33,12 +35,14 @@ def run_producer(state, producer_config, llm_settings):
     )
 
     producer_llm_response = ProducerLLMResponse(
-        final_answer=llm_call_result.parsed["final_answer"],
+        answer=llm_call_result.parsed["answer"],
         usage=llm_call_result.usage,
     )
 
     producer_output = ProducerOutput(
-        final_answer=producer_llm_response.final_answer,
+        context=context_block,
+        prompt=prompt_block,
+        answer=AnswerBlock(answer_text=producer_llm_response.answer),
     )
 
     return producer_output, producer_llm_response.usage

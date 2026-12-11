@@ -172,7 +172,7 @@ def test_loop_direct_response_stops_with_out_of_scope_message():
 
 def test_loop_vector_search_continues_without_output():
     """
-    Input: run_loop with the router mocked to pick vector_search; tool and grader (passing) mocked.
+    Input: run_loop with the router mocked to pick vector_search; tool, grader (passing) and producer mocked.
     Output: passes if the tool ran next and no output is set yet.
     """
     app_config = load_config(CONFIG_FILE_PATH)
@@ -183,7 +183,8 @@ def test_loop_vector_search_continues_without_output():
     with patch("src.loop.run_router", return_value=(fake_router_output, FAKE_USAGE)):
         with patch("src.loop.run_tool", return_value=(fake_tool_output, None)):
             with patch("src.loop.run_grader", return_value=(fake_grader_output, FAKE_USAGE)):
-                state = run_loop(QUESTION_ID, "What was the revenue last year?", app_config)
+                with patch("src.loop.run_producer", return_value=(None, FAKE_USAGE)):
+                    state = run_loop(QUESTION_ID, "What was the revenue last year?", app_config)
 
     assert state.router == fake_router_output
     assert state.tool == fake_tool_output

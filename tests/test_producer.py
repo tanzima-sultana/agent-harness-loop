@@ -4,72 +4,79 @@ from unittest.mock import patch
 
 import pytest
 
-from src.common.constants import DIRECT_RESPONSE_ROUTE, GRADER_NODE, PRODUCER_NODE, STOP_REASON_MAX_RETRIES
 from src.common.config_args import LLMSettings, ModelConfig, ProducerConfig, load_config
+from src.common.constants import GRADER_NODE, PRODUCER_NODE, STOP_REASON_MAX_GRADE_FAILURE_RETRIES
+from src.common.format_chunks import format_chunks_as_passages
 from src.llm_client import LLMCallResult, LLMUsage
 from src.loop import run_loop
 from src.nodes.grader.output import GraderOutput
-from src.nodes.producer.llm_prompt import build_producer_messages
+from src.nodes.producer.llm_prompt import build_producer_context, build_producer_prompt
 from src.nodes.producer.llm_response import build_producer_response_schema
-from src.nodes.producer.output import ProducerOutput
 from src.nodes.producer.producer import run_producer
 from src.nodes.router.output import RouterOutput
 from src.nodes.tool.output import ToolOutput
-from src.nodes.verifier.output import VerifierOutput
+from src.rag_stage import RetrieveBlock, RetrieveEvalBlock, RetrievedChunk
 from src.state import AgentState
 
 
 CONFIG_FILE_PATH = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "config", "config.yaml")
 
-QUESTION = "Tell me about databases."
-DRAFT = "A database is a collection of organized data."
-GRADER_REASON = "Missing the types of databases (relational, NoSQL)."
+QUESTION_ID = "test_id"
+QUESTION = "What was Acme's total revenue in 2021?"
 
-FAKE_USAGE = LLMUsage(model="ollama_chat/llama3.1:8b", input_tokens=250, output_tokens=80, cost_usd=0.0, latency_seconds=1.0)
+FAKE_USAGE = LLMUsage(model="ollama_chat/llama3.1:8b", input_tokens=400, output_tokens=40, cost_usd=0.0, latency_seconds=1.0)
 
-PASSING_GRADE = GraderOutput(score=0.7, is_passed=True, reason=GRADER_REASON)
-FAILING_GRADE = GraderOutput(score=0.0, is_passed=False, reason="too vague")
+FIRST_CHUNK = RetrievedChunk(
+    rank=1, chunk_id="acme_1", document_id="acme", text="Acme's total revenue in 2021 was $5.2 billion.",
+    chunk_size=20, chunk_type="fixed", source="data/acme_2021.pdf", page_numbers=[12],
+)
+SECOND_CHUNK = RetrievedChunk(
+    rank=2, chunk_id="acme_2", document_id="acme", text="Acme had 1,200 employees in 2021.",
+    chunk_size=15, chunk_type="fixed", source="data/acme_2021.pdf", page_numbers=[20],
+)
+
+PASSING_GRADE = GraderOutput(retrieve_eval=RetrieveEvalBlock(relevance_score=0.9), is_passed=True, reason="good")
+FAILING_GRADE = GraderOutput(retrieve_eval=RetrieveEvalBlock(relevance_score=0.2), is_passed=False, reason="off topic")
+
+FAKE_ROUTER_OUTPUT = RouterOutput(route="vector_search", reason="needs documents")
+FAKE_TOOL_OUTPUT = ToolOutput(retrieve=RetrieveBlock(status_state="successful", status_message="", chunks=[FIRST_CHUNK, SECOND_CHUNK]))
 
 
 def make_test_producer_config():
     """
     Input: none.
-    Output: a ProducerConfig with a local model, built without reading config.yaml.
-    Used by the unit tests so they do not depend on the real config file.
+    Output: a ProducerConfig with a local model.
     """
-    return ProducerConfig(model=ModelConfig(model="ollama_chat/llama3.1:8b", temperature=0.7))
+    return ProducerConfig(model=ModelConfig(model="ollama_chat/llama3.1:8b", temperature=0))
 
 
 def make_test_llm_settings():
     """
     Input: none.
-    Output: LLMSettings with small test values and a local Ollama provider.
-    Used by the unit tests so they do not depend on the real config file.
+    Output: LLMSettings with test values and a local Ollama provider.
     """
     return LLMSettings(
-        timeout_seconds=10,
+        timeout_seconds=60,
         num_retries=0,
         providers={"ollama_chat": {"api_base": "http://localhost:11434"}},
     )
 
 
-def make_state_with_passed_draft(question, draft_answer, grader_reason):
+def make_state_after_grade(grade):
     """
-    Input: a question, a draft and the grader's reason.
-    Output: an AgentState where the tool drafted that answer and the grader passed it.
-    Lets producer tests start from the point where the producer normally runs.
+    Input: the grader's output.
+    Output: an AgentState where the tool returned two chunks and the grader gave that grade.
     """
-    state = AgentState(question=question)
-    state.tool = ToolOutput(current_prompt=question, draft_answer=draft_answer)
-    state.grader = GraderOutput(score=0.7, is_passed=True, reason=grader_reason)
+    state = AgentState(question_id=QUESTION_ID, question=QUESTION)
+    state.tool = FAKE_TOOL_OUTPUT
+    state.grader = grade
     return state
 
 
 def is_ollama_running():
     """
     Input: none.
-    Output: True if the local Ollama server answers, False otherwise.
-    Lets the live tests skip instead of fail when Ollama is not running.
+    Output: True if the local Ollama server answers, so live tests can skip otherwise.
     """
     try:
         urllib.request.urlopen("http://localhost:11434/api/version", timeout=2)
@@ -79,105 +86,104 @@ def is_ollama_running():
 
 
 # ---------------------------------------------------------------
-# Prompt
+# Context, prompt and schema
 # ---------------------------------------------------------------
 
-def test_producer_messages_contain_question_draft_and_note():
+def test_context_holds_formatted_chunks_and_ids():
     """
-    Input: a question, an accepted draft and the grader's note.
-    Output: passes if the system message holds the finishing rules and the user message holds all three inputs.
+    Input: two chunks.
+    Output: passes if the context text is the shared format and chunk ids are in rank order.
     """
-    messages = build_producer_messages(QUESTION, DRAFT, GRADER_REASON)
+    context_block = build_producer_context([FIRST_CHUNK, SECOND_CHUNK])
 
-    assert len(messages) == 2
-    assert messages[0]["role"] == "system"
-    assert messages[1]["role"] == "user"
-    assert "only add facts you are sure are correct" in messages[0]["content"]
-    assert "final_answer" in messages[0]["content"]
-    assert "Question: " + QUESTION in messages[1]["content"]
-    assert DRAFT in messages[1]["content"]
-    assert GRADER_REASON in messages[1]["content"]
+    assert context_block.context_text == format_chunks_as_passages([FIRST_CHUNK, SECOND_CHUNK])
+    assert context_block.chunk_ids == ["acme_1", "acme_2"]
 
 
-# ---------------------------------------------------------------
-# Response schema
-# ---------------------------------------------------------------
+def test_prompt_holds_question_and_context():
+    """
+    Input: a question and context text.
+    Output: passes if the user prompt holds both and the system prompt is set.
+    """
+    prompt_block = build_producer_prompt(QUESTION, "CONTEXT TEXT")
 
-def test_producer_schema_requires_final_answer():
+    assert QUESTION in prompt_block.user_prompt
+    assert "CONTEXT TEXT" in prompt_block.user_prompt
+    assert prompt_block.system_prompt != ""
+
+
+def test_schema_requires_answer():
     """
     Input: none.
-    Output: passes if the schema has one required string field, final_answer.
+    Output: passes if answer is required.
     """
-    schema = build_producer_response_schema()
-
-    assert schema["properties"]["final_answer"]["type"] == "string"
-    assert schema["required"] == ["final_answer"]
+    assert build_producer_response_schema()["required"] == ["answer"]
 
 
 # ---------------------------------------------------------------
 # Node (LLM call mocked)
 # ---------------------------------------------------------------
 
-def test_run_producer_returns_output_and_usage():
+def test_run_producer_returns_context_prompt_and_answer():
     """
-    Input: a state with a passed draft; call_llm replaced by a fake final answer.
-    Output: passes if run_producer returns ProducerOutput with that answer and the call's usage,
-            and sends the question, draft and grader note to the LLM.
+    Input: a state where the grader passed; call_llm mocked.
+    Output: passes if the output holds the context, the prompt sent, and the answer.
     """
-    fake_result = LLMCallResult(text="", parsed={"final_answer": "polished answer"}, usage=FAKE_USAGE)
-    state = make_state_with_passed_draft(QUESTION, DRAFT, GRADER_REASON)
+    fake_result = LLMCallResult(text="", parsed={"answer": "$5.2 billion (data/acme_2021.pdf, page 12)"}, usage=FAKE_USAGE)
+    state = make_state_after_grade(PASSING_GRADE)
 
     with patch("src.nodes.producer.producer.call_llm", return_value=fake_result) as fake_call_llm:
         producer_output, producer_usage = run_producer(state, make_test_producer_config(), make_test_llm_settings())
 
-    assert producer_output == ProducerOutput(final_answer="polished answer")
+    assert producer_output.context.chunk_ids == ["acme_1", "acme_2"]
+    assert producer_output.answer.answer_text == "$5.2 billion (data/acme_2021.pdf, page 12)"
     assert producer_usage == FAKE_USAGE
-    user_message = fake_call_llm.call_args.kwargs["messages"][1]["content"]
-    assert QUESTION in user_message
-    assert DRAFT in user_message
-    assert GRADER_REASON in user_message
+    sent_messages = fake_call_llm.call_args.kwargs["messages"]
+    assert sent_messages[0]["content"] == producer_output.prompt.system_prompt
+    assert sent_messages[1]["content"] == producer_output.prompt.user_prompt
 
 
-def test_run_producer_without_draft_raises_clear_error():
+def test_run_producer_without_tool_raises_clear_error():
     """
     Input: a state where the tool has not run.
-    Output: passes if run_producer raises ValueError mentioning the missing draft.
+    Output: passes if ValueError mentions the tool.
     """
-    with pytest.raises(ValueError, match="tool has not run"):
-        run_producer(AgentState(question=QUESTION), make_test_producer_config(), make_test_llm_settings())
+    state = AgentState(question_id=QUESTION_ID, question=QUESTION)
 
-
-def test_run_producer_without_grade_raises_clear_error():
-    """
-    Input: a state where the tool ran but the grader has not.
-    Output: passes if run_producer raises ValueError mentioning the missing grade.
-    """
-    state = AgentState(question=QUESTION)
-    state.tool = ToolOutput(current_prompt=QUESTION, draft_answer=DRAFT)
-
-    with pytest.raises(ValueError, match="grader has not run"):
+    with pytest.raises(ValueError, match="tool"):
         run_producer(state, make_test_producer_config(), make_test_llm_settings())
 
 
-def test_run_producer_on_failed_draft_raises_clear_error():
+def test_run_producer_without_grader_raises_clear_error():
     """
-    Input: a state where the latest draft failed the grader.
-    Output: passes if run_producer refuses with a ValueError (it only polishes accepted drafts).
+    Input: a state where the tool ran but the grader has not.
+    Output: passes if ValueError mentions the grader.
     """
-    state = make_state_with_passed_draft(QUESTION, DRAFT, GRADER_REASON)
-    state.grader = FAILING_GRADE
+    state = AgentState(question_id=QUESTION_ID, question=QUESTION)
+    state.tool = FAKE_TOOL_OUTPUT
 
-    with pytest.raises(ValueError, match="latest draft failed"):
+    with pytest.raises(ValueError, match="grader"):
+        run_producer(state, make_test_producer_config(), make_test_llm_settings())
+
+
+def test_run_producer_after_failed_grade_raises_clear_error():
+    """
+    Input: a state where the grader failed the chunks.
+    Output: passes if ValueError says the chunks failed.
+    """
+    state = make_state_after_grade(FAILING_GRADE)
+
+    with pytest.raises(ValueError, match="failed"):
         run_producer(state, make_test_producer_config(), make_test_llm_settings())
 
 
 def test_run_producer_does_not_change_state():
     """
-    Input: a state with a passed draft; call_llm replaced by a fake answer.
-    Output: passes if state.producer and history are unchanged after run_producer.
+    Input: a state where the grader passed; call_llm mocked.
+    Output: passes if the state is unchanged (only the loop writes to state).
     """
-    fake_result = LLMCallResult(text="", parsed={"final_answer": "polished answer"}, usage=FAKE_USAGE)
-    state = make_state_with_passed_draft(QUESTION, DRAFT, GRADER_REASON)
+    fake_result = LLMCallResult(text="", parsed={"answer": "answer"}, usage=FAKE_USAGE)
+    state = make_state_after_grade(PASSING_GRADE)
 
     with patch("src.nodes.producer.producer.call_llm", return_value=fake_result):
         run_producer(state, make_test_producer_config(), make_test_llm_settings())
@@ -187,72 +193,50 @@ def test_run_producer_does_not_change_state():
 
 
 # ---------------------------------------------------------------
-# Loop (router, tool, grader and producer faked)
+# Loop (nodes mocked)
 # ---------------------------------------------------------------
 
-def run_loop_with_fake_grades(grader_results):
+def test_loop_runs_producer_after_grader_passes():
     """
-    Input: the grades the fake grader returns, in order (one per tool attempt).
-    Output: (final AgentState, number of times the producer ran).
-    Runs the real loop and the real retry node, with router, tool, grader, producer and verifier faked.
+    Input: run_loop with router, tool, grader (passing) and producer mocked.
+    Output: passes if the producer ran right after the grader.
     """
-    fake_router_output = RouterOutput(route=DIRECT_RESPONSE_ROUTE, reason="general question")
+    app_config = load_config(CONFIG_FILE_PATH)
+    fake_result = LLMCallResult(text="", parsed={"answer": "answer"}, usage=FAKE_USAGE)
+    with patch("src.nodes.producer.producer.call_llm", return_value=fake_result):
+        fake_producer_output, fake_producer_usage = run_producer(
+            make_state_after_grade(PASSING_GRADE), make_test_producer_config(), make_test_llm_settings()
+        )
 
-    fake_tool_results = []
-    for grade in grader_results:
-        fake_tool_results.append((ToolOutput(current_prompt=QUESTION, draft_answer=DRAFT), FAKE_USAGE))
+    with patch("src.loop.run_router", return_value=(FAKE_ROUTER_OUTPUT, FAKE_USAGE)):
+        with patch("src.loop.run_tool", return_value=(FAKE_TOOL_OUTPUT, None)):
+            with patch("src.loop.run_grader", return_value=(PASSING_GRADE, FAKE_USAGE)):
+                with patch("src.loop.run_producer", return_value=(fake_producer_output, FAKE_USAGE)):
+                    state = run_loop(QUESTION_ID, QUESTION, app_config)
 
-    fake_grader_results = []
-    for grade in grader_results:
-        fake_grader_results.append((grade, FAKE_USAGE))
-
-    with patch("src.loop.run_router", return_value=(fake_router_output, FAKE_USAGE)):
-        with patch("src.loop.run_tool", side_effect=fake_tool_results):
-            with patch("src.loop.run_grader", side_effect=fake_grader_results):
-                with patch("src.loop.run_producer", return_value=(ProducerOutput(final_answer="final"), FAKE_USAGE)) as fake_run_producer:
-                    with patch("src.loop.run_verifier", return_value=(VerifierOutput(is_passed=True, reason="correct"), FAKE_USAGE)):
-                        state = run_loop(QUESTION, load_config(CONFIG_FILE_PATH))
-
-    return state, fake_run_producer.call_count
+    assert state.producer == fake_producer_output
+    assert state.history[-2].node == GRADER_NODE
+    assert state.history[-1].node == PRODUCER_NODE
 
 
-def test_loop_runs_producer_after_passing_grade():
+def test_loop_skips_producer_after_max_grade_failure_retries():
     """
-    Input: the grader passes the first draft.
-    Output: passes if the producer runs once, right after the grader, and state.producer is stored.
-    (The verifier runs after the producer, so the producer is the second-to-last history entry.)
+    Input: run_loop where the grader always fails; retry mocked.
+    Output: passes if the producer never runs and the stop reason is max_grade_failure_retries.
     """
-    state, producer_call_count = run_loop_with_fake_grades([PASSING_GRADE])
+    app_config = load_config(CONFIG_FILE_PATH)
 
-    assert producer_call_count == 1
-    assert state.producer == ProducerOutput(final_answer="final")
-    assert state.history[-3].node == GRADER_NODE
-    assert state.history[-2].node == PRODUCER_NODE
-    assert state.history[-2].attempt == 0
+    with patch("src.loop.run_router", return_value=(FAKE_ROUTER_OUTPUT, FAKE_USAGE)):
+        with patch("src.loop.run_tool", return_value=(FAKE_TOOL_OUTPUT, None)):
+            with patch("src.loop.run_grader", return_value=(FAILING_GRADE, FAKE_USAGE)):
+                with patch("src.loop.run_grade_failure_retry") as fake_retry:
+                    fake_retry.return_value = (None, FAKE_USAGE)
+                    with patch("src.loop.run_producer") as fake_run_producer:
+                        state = run_loop(QUESTION_ID, QUESTION, app_config)
 
-
-def test_loop_producer_uses_attempt_of_passed_draft():
-    """
-    Input: the grader fails the first draft and passes the second.
-    Output: passes if the producer's history entry has attempt 1 (the draft it polished).
-    """
-    state, producer_call_count = run_loop_with_fake_grades([FAILING_GRADE, PASSING_GRADE])
-
-    assert producer_call_count == 1
-    assert state.history[-2].node == PRODUCER_NODE
-    assert state.history[-2].attempt == 1
-
-
-def test_loop_skips_producer_after_max_retries():
-    """
-    Input: the grader fails every draft (config max_retries is 2).
-    Output: passes if the producer never runs and the loop stops with stop_reason max_retries.
-    """
-    state, producer_call_count = run_loop_with_fake_grades([FAILING_GRADE, FAILING_GRADE, FAILING_GRADE])
-
-    assert producer_call_count == 0
+    fake_run_producer.assert_not_called()
     assert state.producer is None
-    assert state.loop.stop_reason == STOP_REASON_MAX_RETRIES
+    assert state.loop.stop_reason == STOP_REASON_MAX_GRADE_FAILURE_RETRIES
 
 
 # ---------------------------------------------------------------
@@ -260,21 +244,16 @@ def test_loop_skips_producer_after_max_retries():
 # ---------------------------------------------------------------
 
 @pytest.mark.skipif(not is_ollama_running(), reason="Ollama is not running on localhost:11434")
-def test_live_producer_keeps_short_answer_short():
+def test_live_producer_answers_from_chunks():
     """
-    Input: "Paris" for the capital of France with a "correct" note, and the real config.
-    Output: passes if the final answer still mentions Paris and stays short (under 30 words).
-    Checks the "match the length to the question" rule.
+    Input: a state with chunks that hold the answer, and the real config.
+    Output: passes if the real model returns a non-empty answer that mentions the revenue figure.
     """
     app_config = load_config(CONFIG_FILE_PATH)
-    state = make_state_with_passed_draft(
-        "What is the capital of France?",
-        "Paris",
-        "The answer is correct and directly addresses the question.",
-    )
+    state = make_state_after_grade(PASSING_GRADE)
 
     producer_output, producer_usage = run_producer(state, app_config.producer, app_config.llm)
 
-    assert "paris" in producer_output.final_answer.lower()
-    assert len(producer_output.final_answer.split()) < 30
-    assert producer_usage.output_tokens > 0
+    assert producer_output.answer.answer_text != ""
+    assert "5.2" in producer_output.answer.answer_text
+    assert producer_usage.input_tokens > 0

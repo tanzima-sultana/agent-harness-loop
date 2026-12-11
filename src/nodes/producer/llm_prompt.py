@@ -1,41 +1,47 @@
-PRODUCER_SYSTEM_PROMPT = """You write the final answer that the user will see.
-You are given the user's question, a draft answer that has already been checked and accepted,
-and a reviewer's note about what could still be better.
+from src.common.format_chunks import format_chunks_as_passages
+from src.rag_stage import ContextBlock, PromptBlock
+
+
+PRODUCER_SYSTEM_PROMPT = """You answer questions using only the passages you are given.
 
 Rules:
-- Keep everything in the draft that is correct and relevant.
-- Use the reviewer's note to add missing detail or make the answer clearer, but only add facts you are sure are correct.
-- If you are not sure about a detail, leave it out rather than guess.
+- Use only information from the passages. Do not use outside knowledge.
+- Cite the source and pages of the passages you used.
+- If the passages do not contain the answer, say so instead of guessing.
 - Match the length to the question: a short question gets a short answer.
-- Do not mention the draft, the reviewer or this process in your answer.
 
-Respond only in JSON with the field "final_answer"."""
+Respond only in JSON with the field "answer"."""
 
 
 PRODUCER_USER_PROMPT = """Question: {question}
 
-Accepted draft:
-{draft_answer}
-
-Reviewer's note:
-{grader_reason}"""
+Passages:
+{context_text}"""
 
 
-def build_producer_messages(question, draft_answer, grader_reason):
+def build_producer_context(chunks):
     """
-    Input: the user's original question, the draft the grader accepted, and the grader's reason.
-    Output: list of chat messages (system + user) ready to send to the LLM.
-    Puts the finishing rules in the system message and the question, draft and note in the user message.
+    Input: retrieved chunks.
+    Output: ContextBlock with the formatted passages and the chunk ids.
     """
-    system_message = PRODUCER_SYSTEM_PROMPT
-    user_message = PRODUCER_USER_PROMPT.format(
-        question=question,
-        draft_answer=draft_answer,
-        grader_reason=grader_reason,
+    chunk_ids = []
+    for chunk in chunks:
+        chunk_ids.append(chunk.chunk_id)
+
+    context_block = ContextBlock(
+        context_text=format_chunks_as_passages(chunks),
+        chunk_ids=chunk_ids,
     )
+    return context_block
 
-    messages = [
-        {"role": "system", "content": system_message},
-        {"role": "user", "content": user_message},
-    ]
-    return messages
+
+def build_producer_prompt(question, context_text):
+    """
+    Input: question, context text.
+    Output: PromptBlock with the system and user prompts to send.
+    """
+    prompt_block = PromptBlock(
+        system_prompt=PRODUCER_SYSTEM_PROMPT,
+        user_prompt=PRODUCER_USER_PROMPT.format(question=question, context_text=context_text),
+    )
+    return prompt_block

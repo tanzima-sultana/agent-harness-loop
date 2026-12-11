@@ -1,11 +1,14 @@
 from dataclasses import dataclass
 
+from src.rag_stage import AnswerBlock, ContextBlock, PromptBlock
+
 
 @dataclass(frozen=True)
 class ProducerOutput:
     """
     Input: created by the producer node.
-    Output: the final answer built from the graded draft.
-    This is what the verifier checks.
+    Output: the context used, the prompt sent, and the answer.
     """
-    final_answer: str
+    context: ContextBlock
+    prompt: PromptBlock
+    answer: AnswerBlock
