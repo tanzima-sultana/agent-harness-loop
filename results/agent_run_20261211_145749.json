@@ -1,0 +1,159 @@
+{
+  "metadata": {
+    "questions_file": "test_files/patronus_financebench_test_questions.json",
+    "build_hash": "db995c41da15",
+    "setup_hash": "a05606365d70",
+    "run_time": "2026-12-11T14:57:49",
+    "random_seed": 42,
+    "number_of_questions": 3,
+    "models": {
+      "router": "ollama_chat/llama3.1:8b",
+      "grader": "anthropic/claude-haiku-5-5",
+      "grade_failure_retry": "openai/gpt-4.1-mini",
+      "producer": "gemini/gemini-3.5-flash-lite",
+      "verifier": "openai/gpt-4.1-mini",
+      "verify_failure_retry": "anthropic/claude-haiku-5-5"
+    }
+  },
+  "questions": [
+    {
+      "question_id": "financebench_id_08286",
+      "question": "By drawing conclusions from the information stated only in the income statement, what is Amazon's FY2019 net income attributable to shareholders (in USD millions)?",
+      "output": "For FY2019, Amazon's net income is $11,588 million (Source: Amazon 2021 10-K, page 37 / Amazon 2019 10-K, page 37, Consolidated Statements of Operations / Cash Flows equivalent value for net income).",
+      "stop_reason": "verified",
+      "route": "vector_search",
+      "grade_failure_retry_count": 2,
+      "verify_failure_retry_count": 0,
+      "search_queries": [
+        "By drawing conclusions from the information stated only in the income statement, what is Amazon's FY2019 net income attributable to shareholders (in USD millions)?",
+        "Amazon FY2019 income statement net income attributable to shareholders",
+        "Amazon FY2019 income statement net income and noncontrolling interest"
+      ],
+      "grader_runs": [
+        {
+          "attempt": 0,
+          "search_query": "By drawing conclusions from the information stated only in the income statement, what is Amazon's FY2019 net income attributable to shareholders (in USD millions)?",
+          "relevance_score": 0.4,
+          "is_passed": false,
+          "reason": "The question asks for Amazon's FY2019 net income, which can be derived from the income statement (net income = net income attributable to shareholders for Amazon since it has no noncontrolling interest). Passage [5] (AMAZON_2019_10K) and [3]/[9] show the FY2019 net income of 11,588 in the cash flow statement, and passage [15] (AMAZON_2017_10K) shows the Consolidated Statements of Operations, but only for 2015-2017, so the actual FY2019 income statement is absent. The passages contain the FY2019 net income figure only in the cash flow statement (rank 5, rank 3, rank 9 with 11,588), not in the income statement the question specifically requires. Thus the right company and year are present, but the income statement for FY2019 is missing, leaving the answer only partly supported."
+        },
+        {
+          "attempt": 1,
+          "search_query": "Amazon FY2019 income statement net income attributable to shareholders",
+          "relevance_score": 0.4,
+          "is_passed": false,
+          "reason": "The question asks for Amazon FY2019 net income, which 'by drawing conclusions only from the income statement' should be derivable: Amazon has no noncontrolling interest, so net income equals net income attributable to shareholders. Passage [16] (AMAZON_2019_10K, pages 38-39) contains the FY2019 income statement showing Net income $11,588 million for 2019, which is the key figure. Passage [10] (AMAZON_2021_10K) also shows 2019 Net income $11,588. Passage [8] and [7] show FY2019 net income in cash flow statements only. However, none of the passages explicitly state net income attributable to shareholders or a noncontrolling interest line for Amazon, so the conclusion that they are equal relies on inference, and the passages are mostly fragmentary. The information needed is present in rank 16 and rank 10, but the passages are largely about 3M and American Water, so coverage is partial."
+        },
+        {
+          "attempt": 2,
+          "search_query": "Amazon FY2019 income statement net income and noncontrolling interest",
+          "relevance_score": 0.9,
+          "is_passed": true,
+          "reason": "Passage [15] (AMAZON_2021 10-K income statement) shows FY2019 Net income of $11,588 million, and its statement has no noncontrolling interest line, so net income equals net income attributable to shareholders. Passages [5], [11] and [19] independently confirm the 2019 net income of $11,588 million in the cash flow statements. Minor gap: no passage states outright that Amazon has no noncontrolling interest; that is inferred from the absence of the line."
+        }
+      ],
+      "answers": [
+        {
+          "attempt": 0,
+          "answer": "For FY2019, Amazon's net income is $11,588 million (Source: Amazon 2021 10-K, page 37 / Amazon 2019 10-K, page 37, Consolidated Statements of Operations / Cash Flows equivalent value for net income)."
+        }
+      ],
+      "verifier_runs": [
+        {
+          "attempt": 0,
+          "groundedness_score": 1.0,
+          "relevance_score": 1.0,
+          "is_passed": true,
+          "reason": "The answer correctly identifies Amazon's FY2019 net income attributable to shareholders as $11,588 million, which is explicitly stated in the passages from Amazon 2019 10-K and Amazon 2021 10-K on page 37. The answer directly addresses the question using the income statement information."
+        }
+      ],
+      "total_seconds": 59.62151622772217,
+      "total_input_tokens": 46751,
+      "total_output_tokens": 1458,
+      "total_cost_usd": 0.009815299999999999
+    },
+    {
+      "question_id": "financebench_id_02987",
+      "question": "What is the FY2019 fixed asset turnover ratio for Activision Blizzard? Fixed asset turnover ratio is defined as: FY2019 revenue / (average PP&E between FY2018 and FY2019). Round your answer to two decimal places. Base your judgments on the information provided primarily in the statement of income and the statement of financial position.",
+      "output": "I could not produce a verified answer to this question.",
+      "stop_reason": "max_grade_failure_retries",
+      "route": "vector_search",
+      "grade_failure_retry_count": 2,
+      "verify_failure_retry_count": 0,
+      "search_queries": [
+        "What is the FY2019 fixed asset turnover ratio for Activision Blizzard? Fixed asset turnover ratio is defined as: FY2019 revenue / (average PP&E between FY2018 and FY2019). Round your answer to two decimal places. Base your judgments on the information provided primarily in the statement of income and the statement of financial position.",
+        "Activision Blizzard FY2019 total revenue, PP&E net value at end of FY2018 and FY2019 from consolidated financial statements",
+        "Activision Blizzard consolidated statement of income FY2019 revenue and consolidated statement of financial position PP&E net values for FY2018 and FY2019"
+      ],
+      "grader_runs": [
+        {
+          "attempt": 0,
+          "search_query": "What is the FY2019 fixed asset turnover ratio for Activision Blizzard? Fixed asset turnover ratio is defined as: FY2019 revenue / (average PP&E between FY2018 and FY2019). Round your answer to two decimal places. Base your judgments on the information provided primarily in the statement of income and the statement of financial position.",
+          "relevance_score": 0.1,
+          "is_passed": false,
+          "reason": "None of the passages contain Activision Blizzard's FY2019 revenue or PP&E balances for FY2018 and FY2019 from the statement of income or statement of financial position. Passage [1] is a 10-K selected data/MD&A excerpt without the figures. Passage [7] and [13] include partial FY2019 cash flow statement lines (depreciation and amortization of 328 in 2019) but not revenue or PP&E net. Passage [11] is the 2015 balance sheet header with PP&E for 2015 and 2014 only, not FY2018 or FY2019. Passage [17] has FY2019 segment revenues in part but is truncated and not the consolidated income statement total. The key inputs (FY2019 total net revenue and PP&E, net at end of FY2018 and FY2019) are missing."
+        },
+        {
+          "attempt": 1,
+          "search_query": "Activision Blizzard FY2019 total revenue, PP&E net value at end of FY2018 and FY2019 from consolidated financial statements",
+          "relevance_score": 0.0,
+          "is_passed": false,
+          "reason": "The question needs FY2019 revenue (from the income statement) and PP&E net for FY2018 and FY2019 (from the balance sheet). None of the passages contain the consolidated statement of income totals or the consolidated statement of financial position. Passage 15 and 19 show segment or platform revenue for 2019 and passages 3 and 8 mention 2019 segment figures, but no property and equipment, net balances for either year appear anywhere in the retrieved passages. The passages are about Activision Blizzard segment and revenue disclosures only, so the required PP&E inputs are missing entirely."
+        },
+        {
+          "attempt": 2,
+          "search_query": "Activision Blizzard consolidated statement of income FY2019 revenue and consolidated statement of financial position PP&E net values for FY2018 and FY2019",
+          "relevance_score": 0.0,
+          "is_passed": false,
+          "reason": "None of the passages contain Activision Blizzard's FY2019 net revenue from the consolidated statement of income (passage 6 and 10 only show segment/platform revenue breakdowns, passage 6 gives FY2019 total net revenues of $5,926M from external customers which is a partial hint but not the consolidated income statement figure) and none contain PP&E balances from the statement of financial position for FY2018 or FY2019. Passages 1-5, 8-9, 11-17 are auditor reports, table-of-contents, or unrelated filings. The needed FY2018 and FY2019 PP&E, net values are missing entirely, so the ratio cannot be computed."
+        }
+      ],
+      "answers": [],
+      "verifier_runs": [],
+      "total_seconds": 49.250954151153564,
+      "total_input_tokens": 33980,
+      "total_output_tokens": 941,
+      "total_cost_usd": 0.0043389
+    },
+    {
+      "question_id": "financebench_id_01981",
+      "question": "Was American Express able to retain card members during 2022?",
+      "output": "Yes, American Express stated that Card Member retention remained high during 2022 (Source: data/financebench-10k/AMERICANEXPRESS_2022_10K.pdf, page 45).",
+      "stop_reason": "verified",
+      "route": "vector_search",
+      "grade_failure_retry_count": 0,
+      "verify_failure_retry_count": 0,
+      "search_queries": [
+        "Was American Express able to retain card members during 2022?"
+      ],
+      "grader_runs": [
+        {
+          "attempt": 0,
+          "search_query": "Was American Express able to retain card members during 2022?",
+          "relevance_score": 0.7,
+          "is_passed": true,
+          "reason": "Passage [18] (the 2022 MD&A discussion) states that 'Card Member retention remained high' in 2022, which directly answers the question. Passage [4] and [6]/[11] (risk factors) mention retention as a strategic goal and Card Member attrition only as a risk, offering context but no 2022 result. Passages [1], [2], [3], [7], [8], [19] give card counts and business context without retention outcomes. The answer is present in rank 18, but only qualitatively; no specific retention metric (e.g., percentage) is provided, so minor detail is missing."
+        }
+      ],
+      "answers": [
+        {
+          "attempt": 0,
+          "answer": "Yes, American Express stated that Card Member retention remained high during 2022 (Source: data/financebench-10k/AMERICANEXPRESS_2022_10K.pdf, page 45)."
+        }
+      ],
+      "verifier_runs": [
+        {
+          "attempt": 0,
+          "groundedness_score": 1.0,
+          "relevance_score": 1.0,
+          "is_passed": true,
+          "reason": "The answer directly addresses the question by stating that American Express retained card members during 2022, supported by the passage on page 45 which explicitly mentions that Card Member retention remained high during 2022."
+        }
+      ],
+      "total_seconds": 18.023327827453613,
+      "total_input_tokens": 23107,
+      "total_output_tokens": 354,
+      "total_cost_usd": 0.0058712
+    }
+  ]
+}
