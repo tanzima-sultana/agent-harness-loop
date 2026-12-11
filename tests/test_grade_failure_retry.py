@@ -17,7 +17,7 @@ from src.nodes.router.output import RouterOutput
 from src.nodes.tool.output import ToolOutput
 from src.rag_stage import AnswerEvalBlock, QueryBlock, RetrieveBlock, RetrieveEvalBlock
 from src.nodes.verifier.output import VerifierOutput
-from src.state import AgentState
+from src.state import AgentState, HistoryEntry
 
 
 CONFIG_FILE_PATH = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "config", "config.yaml")
@@ -94,19 +94,31 @@ def is_ollama_running():
 # Prompt and schema
 # ---------------------------------------------------------------
 
-def test_messages_contain_question_last_query_and_grader_reason():
+def test_messages_contain_question_every_tried_query_and_grader_reason():
     """
-    Input: question, last query, grader reason.
-    Output: passes if the user message holds all three.
+    Input: question, two tried queries, grader reason.
+    Output: passes if the user message holds the question, both queries numbered in order, and the reason.
     """
-    messages = build_grade_failure_retry_messages(QUESTION, "acme revenue", GRADER_REASON)
+    messages = build_grade_failure_retry_messages(QUESTION, [QUESTION, "acme revenue"], GRADER_REASON)
 
     assert len(messages) == 2
     assert messages[0]["role"] == "system"
     user_message = messages[1]["content"]
-    assert QUESTION in user_message
-    assert "acme revenue" in user_message
+    assert "Question: " + QUESTION in user_message
+    assert "Queries already tried:\n0: " + QUESTION + "\n1: acme revenue" in user_message
     assert GRADER_REASON in user_message
+
+
+def test_system_prompt_has_new_rules():
+    """
+    Input: question, one tried query, grader reason.
+    Output: passes if the system prompt has the no-repeat, no-format and calculation rules.
+    """
+    system_message = build_grade_failure_retry_messages(QUESTION, [QUESTION], GRADER_REASON)[0]["content"]
+
+    assert "Do not repeat any query already tried." in system_message
+    assert "Leave out instructions about answer format, rounding or units" in system_message
+    assert "If the question asks for a calculation, search for the values it needs." in system_message
 
 
 def test_schema_requires_search_query_and_reason():
@@ -126,7 +138,7 @@ def test_schema_requires_search_query_and_reason():
 def test_first_retry_rewrites_from_question():
     """
     Input: a state after the first failed grade; call_llm mocked.
-    Output: passes if the question is sent as the last query and the output holds the new query.
+    Output: passes if only the question is listed as tried and the output holds the new query.
     """
     state = make_state_after_failed_grade()
 
@@ -139,25 +151,29 @@ def test_first_retry_rewrites_from_question():
     )
     assert usage == FAKE_USAGE
     user_message = fake_call_llm.call_args.kwargs["messages"][1]["content"]
-    assert "Last search query: " + QUESTION in user_message
+    assert "Queries already tried:\n0: " + QUESTION + "\n\n" in user_message
 
 
-def test_second_retry_rewrites_from_last_query():
+def test_second_retry_lists_every_tried_query():
     """
-    Input: a state where a query was already rewritten; call_llm mocked.
-    Output: passes if the last rewritten query is sent as the last query.
+    Input: a state whose history has one earlier rewrite; call_llm mocked.
+    Output: passes if the question and the earlier rewrite are both listed, in order.
     """
     state = make_state_after_failed_grade()
-    state.grade_failure_retry = GradeFailureRetryOutput(
+    first_rewrite = GradeFailureRetryOutput(
         query=QueryBlock(question_id=QUESTION_ID, question=QUESTION, search_query="first rewrite"),
         reason="first",
+    )
+    state.grade_failure_retry = first_rewrite
+    state.history.append(
+        HistoryEntry(node=GRADE_FAILURE_RETRY_NODE, attempt=0, output=first_rewrite, usage=FAKE_USAGE, elapsed_seconds=1.0)
     )
 
     with patch("src.nodes.grade_failure_retry.grade_failure_retry.call_llm", return_value=make_fake_llm_result("second rewrite")) as fake_call_llm:
         run_grade_failure_retry(state, make_test_config(), make_test_llm_settings())
 
     user_message = fake_call_llm.call_args.kwargs["messages"][1]["content"]
-    assert "Last search query: first rewrite" in user_message
+    assert "Queries already tried:\n0: " + QUESTION + "\n1: first rewrite" in user_message
 
 
 def test_without_grader_raises_clear_error():
@@ -267,6 +283,7 @@ def test_loop_stops_at_max_retries():
 # ---------------------------------------------------------------
 
 @pytest.mark.skipif(not is_ollama_running(), reason="Ollama is not running on localhost:11434")
+@pytest.mark.live
 def test_live_rewrites_query():
     """
     Input: a state after a failed grade and the real config.

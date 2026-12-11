@@ -1,3 +1,4 @@
+from src.common.constants import GRADE_FAILURE_RETRY_NODE
 from src.llm_client import call_llm
 from src.nodes.grade_failure_retry.llm_prompt import build_grade_failure_retry_messages
 from src.nodes.grade_failure_retry.llm_response import (
@@ -10,19 +11,20 @@ from src.rag_stage import QueryBlock
 
 def run_grade_failure_retry(state, grade_failure_retry_config, llm_settings):
     """
-    Input: AgentState (reads question_id, question, grader, last grade_failure_retry), config, LLMSettings.
+    Input: AgentState (reads question_id, question, grader, history), config, LLMSettings.
     Output: GradeFailureRetryOutput and LLMUsage.
-    Asks the LLM to rewrite the last search query using the grader's reason.
+    Asks the LLM for a new search query, given every query tried so far and the grader's reason.
     """
     if state.grader is None:
         raise ValueError("Grade failure retry needs the grader's result, but the grader has not run yet.")
 
-    if state.grade_failure_retry is None:
-        last_search_query = state.question
-    else:
-        last_search_query = state.grade_failure_retry.query.search_query
+    # Every query tried so far: the question first, then each earlier rewrite in order
+    tried_search_queries = [state.question]
+    for history_entry in state.history:
+        if history_entry.node == GRADE_FAILURE_RETRY_NODE:
+            tried_search_queries.append(history_entry.output.query.search_query)
 
-    messages = build_grade_failure_retry_messages(state.question, last_search_query, state.grader.reason)
+    messages = build_grade_failure_retry_messages(state.question, tried_search_queries, state.grader.reason)
     response_schema = build_grade_failure_retry_response_schema()
 
     llm_call_result = call_llm(

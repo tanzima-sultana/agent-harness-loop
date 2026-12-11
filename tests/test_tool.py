@@ -155,6 +155,7 @@ load_dotenv(ENV_FILE_PATH)
 
 
 @pytest.mark.skipif(os.environ.get("MCP_SERVER_SCRIPT_PATH", "") == "", reason="MCP_SERVER_SCRIPT_PATH is not set")
+@pytest.mark.live
 def test_live_tool_returns_chunks():
     """
     Input: a question and the real config and MCP server.

@@ -1,0 +1,17 @@
+{
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "\"$HOME/pyenv/bin/python\" \"$CLAUDE_PROJECT_DIR/.claude/hooks/paid_api_guard.py\"",
+            "timeout": 10,
+            "statusMessage": "Checking for paid API calls..."
+          }
+        ]
+      }
+    ]
+  }
+}

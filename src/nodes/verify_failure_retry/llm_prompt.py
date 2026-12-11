@@ -5,6 +5,8 @@ You rewrite the instructions so the next answer fixes the problem the checker fo
 Rules:
 - Keep the existing rules unless they caused the problem.
 - Add or change rules that target the checker's reason.
+- Never remove or weaken the rules to use only the passages and not to guess.
+- Do not tell the assistant to give a specific value unless the checker's reason names where it is in the passages.
 - The assistant will get the same question and the same passages as before.
 - Write the full revised instructions, not only the changes.
 - In "reason", say in one sentence what you changed and why.

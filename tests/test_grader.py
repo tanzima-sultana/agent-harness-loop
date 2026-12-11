@@ -129,6 +129,19 @@ def test_grader_messages_contain_question_and_every_chunk():
     assert "Second chunk text." in user_message
 
 
+def test_grader_system_prompt_has_rubric_and_rules():
+    """
+    Input: a question and one chunk.
+    Output: passes if the system prompt has the 0.7 wording, the label rule, the calculation rule and the reason rule.
+    """
+    system_message = build_grader_messages(QUESTION, [RELEVANT_CHUNK])[0]["content"]
+
+    assert "0.7: the passages contain everything needed; only minor detail or context is missing." in system_message
+    assert "different label or section than the question names" in system_message
+    assert "If the question asks for a calculation, the passages are enough when they contain all the inputs" in system_message
+    assert "name the ranks of the passages that hold the needed information" in system_message
+
+
 def test_grader_schema_requires_score_between_0_and_1_and_reason():
     """
     Input: none.
@@ -261,6 +274,7 @@ def test_loop_runs_grader_after_tool():
 # ---------------------------------------------------------------
 
 @pytest.mark.skipif(not is_ollama_running(), reason="Ollama is not running on localhost:11434")
+@pytest.mark.live
 def test_live_grader_passes_relevant_chunk():
     """
     Input: a chunk that answers the question, with the real config.
@@ -276,6 +290,7 @@ def test_live_grader_passes_relevant_chunk():
 
 
 @pytest.mark.skipif(not is_ollama_running(), reason="Ollama is not running on localhost:11434")
+@pytest.mark.live
 def test_live_grader_fails_off_topic_chunk():
     """
     Input: an off-topic chunk, with the real config.

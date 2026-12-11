@@ -6,14 +6,16 @@ You do not answer the question. You judge whether the passages contain the infor
 
 Score the passages from 0.0 to 1.0:
 - 1.0: the passages contain everything needed to answer the question.
-- 0.7: the passages contain most of what is needed; a small part is missing.
-- 0.4: the passages are on the right topic but miss important information.
+- 0.7: the passages contain everything needed; only minor detail or context is missing.
+- 0.4: the passages are on the right topic but miss information needed to answer.
 - 0.0: the passages are off-topic or contain nothing useful for the question.
 
 Rules:
 - Judge only against the question that was asked.
 - Check that the passages match what the question names, such as an entity, a time period or a metric.
-- In "reason", say in one or two sentences what is missing or wrong. If nothing is, say why the passages are enough.
+- A value counts even if the passages use a different label or section than the question names.
+- If the question asks for a calculation, the passages are enough when they contain all the inputs; the result itself does not need to appear.
+- In "reason", name the ranks of the passages that hold the needed information, and say what is missing, if anything.
 
 Respond only in JSON with the fields "score" and "reason"."""
 

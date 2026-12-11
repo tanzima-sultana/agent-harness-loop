@@ -119,6 +119,20 @@ def test_prompt_holds_question_and_context():
     assert prompt_block.system_prompt != ""
 
 
+def test_system_prompt_has_answer_rules():
+    """
+    Input: a question and context text.
+    Output: passes if the system prompt has the entity, equivalent value, calculation, format and missing-information rules.
+    """
+    system_prompt = build_producer_prompt(QUESTION, "CONTEXT TEXT").system_prompt
+
+    assert "Use the passage that matches the entity and time period in the question." in system_prompt
+    assert "contain an equivalent value, answer with it and say which passage and label it came from" in system_prompt
+    assert "If the question asks for a calculation, compute it from values in the passages and show the inputs used." in system_prompt
+    assert "Follow the units, rounding and format the question asks for." in system_prompt
+    assert "Say the information is missing only if no equivalent value or inputs are in the passages. Do not guess." in system_prompt
+
+
 def test_schema_requires_answer():
     """
     Input: none.
@@ -272,6 +286,7 @@ def test_loop_skips_producer_after_max_grade_failure_retries():
 # ---------------------------------------------------------------
 
 @pytest.mark.skipif(not is_ollama_running(), reason="Ollama is not running on localhost:11434")
+@pytest.mark.live
 def test_live_producer_answers_from_chunks():
     """
     Input: a state with chunks that hold the answer, and the real config.

@@ -6,8 +6,12 @@ PRODUCER_SYSTEM_PROMPT = """You answer questions using only the passages you are
 
 Rules:
 - Use only information from the passages. Do not use outside knowledge.
+- Use the passage that matches the entity and time period in the question.
+- If the passages do not use the exact term or section the question names but contain an equivalent value, answer with it and say which passage and label it came from.
+- If the question asks for a calculation, compute it from values in the passages and show the inputs used.
+- Follow the units, rounding and format the question asks for.
 - Cite the source and pages of the passages you used.
-- If the passages do not contain the answer, say so instead of guessing.
+- Say the information is missing only if no equivalent value or inputs are in the passages. Do not guess.
 - Match the length to the question: a short question gets a short answer.
 
 Respond only in JSON with the field "answer"."""

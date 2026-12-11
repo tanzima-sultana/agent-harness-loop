@@ -13,7 +13,10 @@ relevance_score: does the answer address the question?
 - 0.5: it is on topic but only partly answers the question.
 - 0.0: it does not answer the question.
 
-An answer that says the passages do not contain the answer is grounded if that is true.
+If the answer says the passages do not contain the answer, search the passages for the requested value, including under a different label or section. If it is there, the answer fails: give groundedness 0.0 and relevance 0.0, and name the passage and the value in the reason.
+If after that search the value is truly not in the passages, the answer is correct: give groundedness 1.0 and relevance 1.0.
+A computed number is grounded if its inputs are in the passages and the calculation is correct.
+If the answer does not follow the units, rounding or format the question asks for, lower relevance and say so in the reason.
 
 In "reason", name any claim or number not found in the passages, or what part of the question is not answered.
 If nothing is wrong, say in one sentence why the answer is good.

@@ -128,6 +128,17 @@ def test_messages_contain_prompt_question_answer_and_reason_but_no_passages():
     assert PASSAGES_TEXT not in user_message
 
 
+def test_system_prompt_keeps_core_rules():
+    """
+    Input: last system prompt, question, last answer, verifier reason.
+    Output: passes if the system prompt forbids weakening the core rules and forbids pushing for an unsourced value.
+    """
+    system_message = build_verify_failure_retry_messages(LAST_SYSTEM_PROMPT, QUESTION, LAST_ANSWER, VERIFIER_REASON)[0]["content"]
+
+    assert "Never remove or weaken the rules to use only the passages and not to guess." in system_message
+    assert "Do not tell the assistant to give a specific value unless the checker's reason names where it is in the passages." in system_message
+
+
 def test_schema_requires_system_prompt_and_reason():
     """
     Input: none.
@@ -277,6 +288,7 @@ def test_loop_stops_at_max_verify_failure_retries():
 # ---------------------------------------------------------------
 
 @pytest.mark.skipif(not is_ollama_running(), reason="Ollama is not running on localhost:11434")
+@pytest.mark.live
 def test_live_revises_system_prompt():
     """
     Input: a state after a failed verification and the real config.

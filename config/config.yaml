@@ -29,19 +29,17 @@ models:
     model: ollama_chat/llama3.1:8b
     temperature: 0
   grader:
-    model: ollama_chat/llama3.1:8b
-    temperature: 0
+    model: anthropic/claude-haiku-5-5     # key ANTHROPIC_API_KEY in .env; no temperature (model accepts only the default)
   grade_failure_retry:
-    model: ollama_chat/llama3.1:8b
+    model: openai/gpt-4.1-mini            # query rewrite; key OPENAI_API_KEY in .env
     temperature: 0
   producer:
     model: gemini/gemini-3.5-flash-lite   # same answer model the RAG used; key GEMINI_API_KEY in .env; no temperature (model does not accept it)
   verifier:
-    model: ollama_chat/llama3.1:8b  # later a different model (e.g. gemini/gemini-2.0-flash-lite) so no model checks its own work
+    model: openai/gpt-4.1-mini            # different from the producer's model, so no model checks its own work; key OPENAI_API_KEY in .env
     temperature: 0
   verify_failure_retry:
-    model: ollama_chat/llama3.1:8b
-    temperature: 0
+    model: anthropic/claude-haiku-5-5     # key ANTHROPIC_API_KEY in .env; no temperature (model accepts only the default)
 
 # Router: the paths the router can choose
 router:

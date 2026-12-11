@@ -206,6 +206,7 @@ def test_loop_vector_search_continues_without_output():
 # ---------------------------------------------------------------
 
 @pytest.mark.skipif(not is_ollama_running(), reason="Ollama is not running on localhost:11434")
+@pytest.mark.live
 def test_live_router_picks_direct_response_for_general_question():
     """
     Input: a general-knowledge question and the real config.
@@ -223,6 +224,7 @@ def test_live_router_picks_direct_response_for_general_question():
 
 
 @pytest.mark.skipif(not is_ollama_running(), reason="Ollama is not running on localhost:11434")
+@pytest.mark.live
 def test_live_router_picks_vector_search_for_document_question():
     """
     Input: a question that needs documents and the real config.

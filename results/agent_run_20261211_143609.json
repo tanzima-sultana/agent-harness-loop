@@ -1,0 +1,143 @@
+{
+  "metadata": {
+    "questions_file": "test_files/patronus_financebench_test_questions.json",
+    "build_hash": "db995c41da15",
+    "setup_hash": "a05606365d70",
+    "run_time": "2026-12-11T14:36:09",
+    "random_seed": 42,
+    "number_of_questions": 3,
+    "models": {
+      "router": "ollama_chat/llama3.1:8b",
+      "grader": "ollama_chat/llama3.1:8b",
+      "grade_failure_retry": "ollama_chat/llama3.1:8b",
+      "producer": "gemini/gemini-3.5-flash-lite",
+      "verifier": "ollama_chat/llama3.1:8b",
+      "verify_failure_retry": "ollama_chat/llama3.1:8b"
+    }
+  },
+  "questions": [
+    {
+      "question_id": "financebench_id_08286",
+      "question": "By drawing conclusions from the information stated only in the income statement, what is Amazon's FY2019 net income attributable to shareholders (in USD millions)?",
+      "output": "The provided passages do not contain Amazon's FY2019 income statement or the net income attributable to shareholders for that year.",
+      "stop_reason": "verified",
+      "route": "vector_search",
+      "grade_failure_retry_count": 0,
+      "verify_failure_retry_count": 0,
+      "search_queries": [
+        "By drawing conclusions from the information stated only in the income statement, what is Amazon's FY2019 net income attributable to shareholders (in USD millions)?"
+      ],
+      "grader_runs": [
+        {
+          "attempt": 0,
+          "search_query": "By drawing conclusions from the information stated only in the income statement, what is Amazon's FY2019 net income attributable to shareholders (in USD millions)?",
+          "relevance_score": 0.7,
+          "is_passed": true,
+          "reason": "Passages [5] and [1] contain the information needed to answer the question. Passage [5] contains the net income for FY2019, and passage [1] contains the net income for FY2018 and FY2020, which can be used to calculate the net income for FY2019. However, the passages do not contain the exact calculation for the net income for FY2019, so the score is 0.7."
+        }
+      ],
+      "answers": [
+        {
+          "attempt": 0,
+          "answer": "The provided passages do not contain Amazon's FY2019 income statement or the net income attributable to shareholders for that year."
+        }
+      ],
+      "verifier_runs": [
+        {
+          "attempt": 0,
+          "groundedness_score": 1.0,
+          "relevance_score": 1.0,
+          "is_passed": true,
+          "reason": "The answer correctly states that the passages do not contain Amazon's FY2019 income statement or the net income attributable to shareholders for that year."
+        }
+      ],
+      "total_seconds": 24.780661821365356,
+      "total_input_tokens": 22640,
+      "total_output_tokens": 226,
+      "total_cost_usd": 0.0026049
+    },
+    {
+      "question_id": "financebench_id_02987",
+      "question": "What is the FY2019 fixed asset turnover ratio for Activision Blizzard? Fixed asset turnover ratio is defined as: FY2019 revenue / (average PP&E between FY2018 and FY2019). Round your answer to two decimal places. Base your judgments on the information provided primarily in the statement of income and the statement of financial position.",
+      "output": "I could not produce a verified answer to this question.",
+      "stop_reason": "max_grade_failure_retries",
+      "route": "vector_search",
+      "grade_failure_retry_count": 2,
+      "verify_failure_retry_count": 0,
+      "search_queries": [
+        "What is the FY2019 fixed asset turnover ratio for Activision Blizzard? Fixed asset turnover ratio is defined as: FY2019 revenue / (average PP&E between FY2018 and FY2019). Round your answer to two decimal places. Base your judgments on the information provided primarily in the statement of income and the statement of financial position.",
+        "Activision Blizzard FY2019 revenue and PP&E for FY2018 and FY2019",
+        "Activision Blizzard FY2019 statement of financial position and statement of income"
+      ],
+      "grader_runs": [
+        {
+          "attempt": 0,
+          "search_query": "What is the FY2019 fixed asset turnover ratio for Activision Blizzard? Fixed asset turnover ratio is defined as: FY2019 revenue / (average PP&E between FY2018 and FY2019). Round your answer to two decimal places. Base your judgments on the information provided primarily in the statement of income and the statement of financial position.",
+          "relevance_score": 0.0,
+          "is_passed": false,
+          "reason": "Passages do not mention Activision Blizzard's FY2019 revenue or its property, plant, and equipment (PP&E) for FY2018 and FY2019."
+        },
+        {
+          "attempt": 1,
+          "search_query": "Activision Blizzard FY2019 revenue and PP&E for FY2018 and FY2019",
+          "relevance_score": 0.0,
+          "is_passed": false,
+          "reason": "The passages do not contain any information about the company's fixed assets (PP&E) or revenue for FY2019, which are necessary to calculate the fixed asset turnover ratio."
+        },
+        {
+          "attempt": 2,
+          "search_query": "Activision Blizzard FY2019 statement of financial position and statement of income",
+          "relevance_score": 0.4,
+          "is_passed": false,
+          "reason": "Passages [10] and [17] contain information about Activision Blizzard's revenue for FY2019, but do not contain information about the company's property, plant, and equipment (PP&E) for FY2018 and FY2019. Passages [10] and [17] also contain information about the company's PP&E for FY2018, but do not contain information about the company's PP&E for FY2019. Passages [11] and [12] contain information about the company's PP&E for FY2019, but do not contain information about the company's revenue for FY2019. Passage [18] contains information about the company's revenue for FY2019, but does not contain information about the company's PP&E for FY2018 and FY2019."
+        }
+      ],
+      "answers": [],
+      "verifier_runs": [],
+      "total_seconds": 57.101606130599976,
+      "total_input_tokens": 21437,
+      "total_output_tokens": 446,
+      "total_cost_usd": 0.0
+    },
+    {
+      "question_id": "financebench_id_01981",
+      "question": "Was American Express able to retain card members during 2022?",
+      "output": "Yes, Card Member retention remained high during 2022 (American Express 10-K, page 45).",
+      "stop_reason": "verified",
+      "route": "vector_search",
+      "grade_failure_retry_count": 0,
+      "verify_failure_retry_count": 0,
+      "search_queries": [
+        "Was American Express able to retain card members during 2022?"
+      ],
+      "grader_runs": [
+        {
+          "attempt": 0,
+          "search_query": "Was American Express able to retain card members during 2022?",
+          "relevance_score": 0.7,
+          "is_passed": true,
+          "reason": "Passages [1], [7], and [10] contain the information needed to answer the question. Passage [1] mentions the number of proprietary cards-in-force worldwide as of December 31, 2022, which is 76.7 million. Passage [7] mentions the number of worldwide billed business as of December 31, 2022, which is $1,338 billion. Passage [10] defines 'Cards-in-force' as the number of cards that are issued and outstanding by American Express (proprietary cards-in-force) and cards issued and outstanding under network partnership agreements with banks and other institutions. However, the passages do not mention the exact number of card members who retained their cards during 2022, only the total number of cards-in-force and billed business."
+        }
+      ],
+      "answers": [
+        {
+          "attempt": 0,
+          "answer": "Yes, Card Member retention remained high during 2022 (American Express 10-K, page 45)."
+        }
+      ],
+      "verifier_runs": [
+        {
+          "attempt": 0,
+          "groundedness_score": 1.0,
+          "relevance_score": 1.0,
+          "is_passed": true,
+          "reason": "The answer directly addresses the question and the claim that Card Member retention remained high during 2022 is found in the passage on page 45."
+        }
+      ],
+      "total_seconds": 25.49076247215271,
+      "total_input_tokens": 19102,
+      "total_output_tokens": 298,
+      "total_cost_usd": 0.002013
+    }
+  ]
+}

@@ -142,6 +142,21 @@ def test_messages_contain_question_passages_and_answer():
     assert GROUNDED_ANSWER in user_message
 
 
+def test_system_prompt_has_cross_check_calculation_and_format_rules():
+    """
+    Input: question, passages, answer.
+    Output: passes if the system prompt has the not-found cross-check, the truly-missing pass, the calculation and the format rules.
+    """
+    system_message = build_verifier_messages(QUESTION, CONTEXT_TEXT, GROUNDED_ANSWER)[0]["content"]
+
+    assert "search the passages for the requested value, including under a different label or section" in system_message
+    assert "If it is there, the answer fails: give groundedness 0.0 and relevance 0.0" in system_message
+    assert "If after that search the value is truly not in the passages, the answer is correct" in system_message
+    assert "A computed number is grounded if its inputs are in the passages and the calculation is correct." in system_message
+    assert "If the answer does not follow the units, rounding or format the question asks for, lower relevance" in system_message
+    assert "is grounded if that is true" not in system_message
+
+
 def test_schema_requires_both_scores_between_0_and_1_and_reason():
     """
     Input: none.
@@ -303,6 +318,7 @@ def test_loop_failed_verification_does_not_return_answer():
 # ---------------------------------------------------------------
 
 @pytest.mark.skipif(not is_ollama_running(), reason="Ollama is not running on localhost:11434")
+@pytest.mark.live
 def test_live_verifier_passes_grounded_answer():
     """
     Input: an answer supported by the passages, with the real config.
@@ -318,6 +334,7 @@ def test_live_verifier_passes_grounded_answer():
 
 
 @pytest.mark.skipif(not is_ollama_running(), reason="Ollama is not running on localhost:11434")
+@pytest.mark.live
 def test_live_verifier_fails_ungrounded_number():
     """
     Input: an answer with a number not in the passages, with the real config.
