@@ -108,7 +108,7 @@ def print_agent_block(agent_question):
     """
     print("[Agent]")
     print("  output: " + agent_question["output"])
-    print("  stop reason: " + agent_question["stop_reason"] + "   route: " + agent_question["route"])
+    print("  stop reason: " + agent_question["stop_reason"])
     print("  retries: grade " + str(agent_question["grade_failure_retry_count"])
           + ", verify " + str(agent_question["verify_failure_retry_count"]))
 

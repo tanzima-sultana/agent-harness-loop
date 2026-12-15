@@ -7,7 +7,7 @@ from src.rag_stage import AnswerBlock
 
 def run_producer(state, producer_config, llm_settings):
     """
-    Input: AgentState (reads question, tool, grader, verify_failure_retry), ProducerConfig, LLMSettings.
+    Input: AgentState (reads question, chat_history, tool, grader, verify_failure_retry), ProducerConfig, LLMSettings.
     Output: ProducerOutput and LLMUsage.
     Builds the context and prompt (or uses the revised prompt after a retry) and asks the LLM to answer.
     """
@@ -22,7 +22,7 @@ def run_producer(state, producer_config, llm_settings):
 
     # After a verify failure retry, use its revised prompt; otherwise build the first prompt
     if state.verify_failure_retry is None:
-        prompt_block = build_producer_prompt(state.question, context_block.context_text)
+        prompt_block = build_producer_prompt(state.question, context_block.context_text, state.chat_history)
     else:
         prompt_block = state.verify_failure_retry.prompt
 

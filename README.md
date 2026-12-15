@@ -1,6 +1,6 @@
 # agent-harness-loop
 
-An agent loop that answers financial questions from retrieved document chunks, checks the chunks and the answer with LLM judges, and retries or falls back when a check fails.
+An agent loop that answers questions from retrieved document chunks, checks the chunks and the answer with LLM judges, retries or falls back when a check fails, and reuses verified answers from a semantic cache.
 
 ## Overview
 
@@ -11,18 +11,20 @@ This project wraps retrieval in an agent loop:
 - A grader judges the retrieved chunks. If they fail, the search query is rewritten and retrieval runs again.
 - A verifier judges the answer against the chunks it was written from. If it fails, the answer prompt is revised and the answer is generated again.
 - When either retry limit is reached, the agent returns a fixed fallback message instead of an unverified answer.
+- Verified answers are stored in a semantic cache. A later question close enough to a cached one gets the cached answer with no retrieval, generation or evaluation.
 
 Both judges are label-free: they do not use the ground-truth answer.
 
-Retrieval comes from RAG-Eval, a separate RAG project, through its `retrieve` tool on an MCP server. The questions are from the FinanceBench test set (15 questions over company 10-K filings).
+Retrieval comes from RAG-Eval, a separate RAG project, through its `retrieve` tool on an MCP server. Two test sets have been run: the Jeep Gladiator 2023 owner's manual (25 questions, the current config) and FinanceBench (15 questions over company 10-K filings).
 
 ## Architecture
 
 ```mermaid
 flowchart TD
-    Q[Question] --> R[Router]
-    R -- direct_response --> OOS[Out-of-scope message]
-    R -- vector_search --> T[Tool: MCP retrieve]
+    Q[Question] --> QR[Question rewrite: only with earlier turns]
+    QR --> C[Cache lookup]
+    C -- hit --> CA[Cached answer]
+    C -- miss --> T[Tool: MCP retrieve]
     T --> G[Grader]
     G -- fail, retries left --> GFR[Grade failure retry: rewrite query]
     GFR --> T
@@ -33,21 +35,25 @@ flowchart TD
     VFR --> P
     V -- fail, no retries left --> F
     V -- pass --> A[Verified answer]
+    A --> CS[Cache store]
 ```
 
+- Every question goes to retrieval; there is no router. A router was tried and removed (see Example runs).
+- The cache lookup and store run only when `cache.enabled` is true. Only verified answers are stored.
 - Loop 1: tool → grader → grade_failure_retry → tool, up to `loop.max_grade_failure_retries` (2).
 - Loop 2: producer → verifier → verify_failure_retry → producer, up to `loop.max_verify_failure_retries` (1).
 - `src/loop.py` runs the nodes in order and is the only place that writes to state. Nodes read state and return their output and LLM usage.
 - `AgentState` holds the latest output of each node, the loop counters, the final output, the stop reason and a history of every node run.
-- Stop reasons: `verified`, `out_of_scope`, `max_grade_failure_retries`, `max_verify_failure_retries`.
+- Stop reasons: `verified`, `cache_hit`, `max_grade_failure_retries`, `max_verify_failure_retries`.
 
 ## Nodes
 
-Each node has its own folder in `src/nodes/<node>/` with four files: `<node>.py` (the node function), `llm_prompt.py` (prompt), `llm_response.py` (LLM response and JSON schema) and `output.py` (output dataclass).
+Each node has its own folder in `src/nodes/<node>/` with four files: `<node>.py` (the node function), `llm_prompt.py` (prompt), `llm_response.py` (LLM response and JSON schema) and `output.py` (output dataclass). The cache makes no chat LLM call, so its folder has only `cache.py` and `output.py`.
 
 | Node | Input | Output | What it does |
 |---|---|---|---|
-| router | question | route, reason | Picks `vector_search` (needs documents) or `direct_response` (out of scope; the loop stops with a fixed message). |
+| question_rewrite | question, last `chat_memory.max_turns` turns | standalone question, reason | Turns a follow-up into a standalone question. Runs only when there are earlier turns. |
+| cache | standalone question | hit/miss, similarity, closest cached question, cached answer | Embeds the question and finds the most similar cached question by cosine similarity. A hit needs `cache.similarity_threshold`; entries past `cache.ttl_days` or from another embedding model are skipped. After a verified answer, stores the question, its embedding and the answer. |
 | tool | question id, search query | retrieved chunks | Calls the RAG `retrieve` tool over MCP. No LLM call. |
 | grader | question, chunks | relevance score, pass/fail, reason | Scores whether the chunks contain what the question needs. Pass/fail is decided in code with `grader.pass_threshold`. |
 | grade_failure_retry | question, every query tried, grader reason | new search query | Rewrites the search query without repeating an earlier one. |
@@ -62,7 +68,8 @@ Each node's model is a LiteLLM string in `config/config.yaml`. The verifier uses
 
 | Node | Model | Temperature |
 |---|---|---|
-| router | ollama_chat/llama3.1:8b (local) | 0 |
+| question_rewrite | ollama_chat/llama3.1:8b (local) | 0 |
+| cache | openai/text-embedding-3-small (embedding) | not used |
 | grader | anthropic/claude-haiku-5-5 | not sent |
 | grade_failure_retry | openai/gpt-4.1-mini | 0 |
 | producer | gemini/gemini-3.5-flash-lite (same answer model as the RAG) | not sent |
@@ -71,9 +78,50 @@ Each node's model is a LiteLLM string in `config/config.yaml`. The verifier uses
 
 The tool and fallback make no LLM call. Temperature is left out for models that do not accept it.
 
-## Example run
+## Example runs
 
-Run file: `results/agent_run_20261211_145749.json`. It covers three questions (picked with `random_seed` 42), compared with the RAG's answers on the same questions. The RAG's scores are labeled (compared with the ground truth). The agent's scores are label-free. The total cost of the run was about $0.020.
+The RAG's scores are labeled (compared with the ground truth). The agent's scores are label-free (its own verifier). They come from different judges, so they are not the same measurement.
+
+### Jeep Gladiator 2023 owner's manual: all 25 test questions
+
+Index: RAG-Eval build `f037c4c3c573`, setup `7e6457d773a0`, the same index the RAG's answers came from.
+
+| Run | Results file | Stop reasons | Cost | Time |
+|---|---|---|---|---|
+| Run 1: full loop, cache empty | `results/agent_run_20261214_170631.json` | 25 `verified` | $0.1604 | 471.5 s |
+| Run 2: same questions, cache on | `results/agent_run_20261214_171427.json` | 25 `cache_hit` (similarity 0.9998 to 1.0) | $0.0000278 | 9.2 s |
+| RAG (for reference) | `test_files/jeep_test_answer_evals.json` | 25 answered | $0.0622 | 29.7 s |
+
+Run 1 compared with the RAG, question by question (agent groundedness against RAG faithfulness, agent relevance against RAG relevance):
+
+| | Questions |
+|---|---|
+| Agent improved | 1 (eval_qna_84) |
+| Agent worse | 0 |
+| Same (1.0 on both sides) | 24 |
+
+- Two questions needed one query rewrite before the grader passed (eval_qna_77, eval_qna_54). None needed a prompt revision.
+- Run 2 answered every question from the cache: about 50x faster than run 1 and almost no cost.
+
+#### eval_qna_84: the agent answered the whole question where the RAG answered part of it
+
+Question: *How do I activate Flash-To-Pass with the multifunction lever, what happens when I let go of the lever, and how is it different from the normal High/Low beam switch and the Automatic High Beam Headlamp Control, especially when the headlight switch is on AUTO?*
+
+| | RAG | Agent |
+|---|---|---|
+| Activate / release | Pull and hold the lever; it deactivates on release. | Pull and hold the lever toward you; it deactivates on release. |
+| vs. High/Low beam switch | "The context does not contain enough information to compare…" | High/Low is a toggle: push the lever toward the instrument panel for high beams, pull or push again for low beams. Flash-To-Pass is a temporary signal to another vehicle. |
+| vs. Automatic High Beam | not answered | Uses a camera to switch high and low beams automatically once set up in Uconnect, with the switch on AUTO and the lever in high beam; Flash-To-Pass is manual and on demand. |
+| Scores | correctness 0.33, faithfulness 0.5, relevance 0.5 | grader 0.93; verifier groundedness 1.0, relevance 1.0 |
+| Cost, time | $0.0022, 0.92 s | $0.0054, 17.71 s |
+
+#### Why there is no router
+
+An earlier run of the same 25 questions (`results/agent_run_20261214_162843.json`) had a router (`ollama_chat/llama3.1:8b`) that chose between retrieval and an out-of-scope message. It sent 7 of the 25 manual questions to out-of-scope, calling them "general knowledge", so the agent gave no answer where the RAG scored 1.0. The router's prompt did not say what the documents cover. The router was removed: every question now goes to retrieval, and all 7 were answered in run 1.
+
+### FinanceBench: 3 questions
+
+Run file: `results/agent_run_20261211_145749.json`. It covers three questions (picked with `random_seed` 42), compared with the RAG's answers on the same questions. This run had the router and no cache. The total cost of the run was about $0.020.
 
 | Question | Ground truth | RAG | Agent | Agent stop reason |
 |---|---|---|---|---|
@@ -81,7 +129,7 @@ Run file: `results/agent_run_20261211_145749.json`. It covers three questions (p
 | 02987: Activision Blizzard FY2019 fixed asset turnover ratio | 24.26 | "I do not know" | fallback message | max_grade_failure_retries |
 | 01981: American Express card member retention in 2022 | Yes | "Yes, Card Member retention remained high during 2022" | "Yes, ... Card Member retention remained high during 2022" | verified |
 
-### 08286: the agent answered where the RAG did not
+#### 08286: the agent answered where the RAG did not
 
 | Step | Search query | Grader score | Result |
 |---|---|---|---|
@@ -93,13 +141,13 @@ Run file: `results/agent_run_20261211_145749.json`. It covers three questions (p
 - The verifier scored groundedness 1.0 and relevance 1.0 and passed the answer.
 - Latency 59.62 s; tokens 46,751 in / 1,458 out; cost $0.0098.
 
-### 02987: both failed
+#### 02987: both failed
 
 - The grader scored 0.1, 0.0 and 0.0 over three search queries: no retrieved passage had PP&E net values for FY2018 or FY2019.
 - The producer did not run. The agent returned the fallback message: "I could not produce a verified answer to this question."
 - Latency 49.25 s; tokens 33,980 in / 941 out; cost $0.0043.
 
-### 01981: both answered
+#### 01981: both answered
 
 - The grader passed the first retrieval (0.7). The verifier scored groundedness 1.0 and relevance 1.0.
 - Latency 18.02 s; tokens 23,107 in / 354 out; cost $0.0059.
@@ -119,15 +167,16 @@ agent-harness-loop/
 │   ├── loop.py                   # runs the nodes in order; only place that writes to state
 │   ├── state.py                  # AgentState, LoopStatus, HistoryEntry
 │   ├── rag_stage.py              # RAG data blocks (query, retrieve, context, prompt, answer, evals)
-│   ├── llm_client.py             # one LLM call through LiteLLM, with tokens, cost and latency
+│   ├── llm_client.py             # one LLM or embedding call through LiteLLM, with tokens, cost and latency
 │   ├── mcp_client.py             # calls a tool on an MCP server over stdio
 │   ├── trial_loop.py             # earlier loop, kept for reference
 │   ├── common/
 │   │   ├── config_args.py        # loads config.yaml into typed dataclasses
-│   │   ├── constants.py          # node names, route names, stop reasons
+│   │   ├── constants.py          # node names, stop reasons
 │   │   └── format_chunks.py      # chunk format shared by the grader and the producer
 │   └── nodes/                    # one folder per node
-│       ├── router/
+│       ├── question_rewrite/
+│       ├── cache/
 │       ├── tool/
 │       ├── grader/
 │       ├── grade_failure_retry/
@@ -135,8 +184,9 @@ agent-harness-loop/
 │       ├── verifier/
 │       ├── verify_failure_retry/
 │       └── fallback/
-├── test_files/                   # FinanceBench test questions and the RAG's answer evals
+├── test_files/                   # Jeep and FinanceBench test questions and the RAG's answer evals
 ├── results/                      # one JSON file per agent run
+├── cache/                        # semantic cache file (gitignored, created on the first stored answer)
 ├── tests/                        # one test file per module
 ├── .claude/                      # Claude Code hook that asks before paid API calls
 ├── pytest.ini
@@ -148,9 +198,9 @@ agent-harness-loop/
 Requirements:
 
 - Python 3.10
-- Ollama running locally with `llama3.1:8b` (router)
+- Ollama running locally with `llama3.1:8b` (question_rewrite; it runs only when there are earlier turns, so `main.py` runs do not call it)
 - The RAG-Eval MCP server script (provides the `retrieve` tool)
-- API keys for Anthropic, OpenAI and Gemini
+- API keys for Anthropic, OpenAI (also used for the cache embeddings) and Gemini
 
 Install the dependencies:
 
@@ -185,12 +235,13 @@ export PYTHONPATH="$(pwd)"
 | `llm` | `timeout_seconds`, `num_retries` (connection retries, not loop retries) |
 | `providers` | `ollama_chat.api_base`, `ollama_chat.num_ctx` (32768) |
 | `models` | `model` and optional `temperature` per node |
-| `router` | `routes` (name and description), `out_of_scope_message` |
+| `chat_memory` | `max_turns` (3) |
+| `cache` | `enabled` (true), `similarity_threshold` (0.95), `ttl_days` (30), `file_path` (`cache/semantic_cache.json`), `embedding_model` |
 | `tool` | `mcp_server_command`, `mcp_server_script_env_var`, `mcp_tool_name` |
 | `grader` | `pass_threshold` (0.7) |
 | `verifier` | `groundedness_threshold` (0.7), `relevance_threshold` (0.7) |
 | `fallback` | `message` |
-| `eval_questions` | `questions_file_path`, `number_of_questions` (3), `random_seed` (42) |
+| `eval_questions` | `questions_file_path` (`test_files/jeep_test_questions.json`), `number_of_questions` (25), `random_seed` (42) |
 | `results` | `directory` |
 | `logging` | `level`, `directory` |
 
@@ -206,9 +257,11 @@ python main.py --config config/config.yaml
 
 - `main.py` picks `eval_questions.number_of_questions` questions with `random_seed` and runs each through the loop.
 - It prints each node's output and history.
-- It writes `results/agent_run_<YYYYMMDD_HHMMSS>.json` with, per question: output, stop reason, route, retry counts, every search query, grader run, answer and verifier run, total seconds, tokens and cost. The run metadata holds the model per node, the seed and the RAG build and setup hashes.
+- It writes `results/agent_run_<YYYYMMDD_HHMMSS>.json` with, per question: output, stop reason, cache hit, cache similarity and closest cached question, retry counts, every search query, grader run, answer and verifier run, total seconds, tokens and cost. The run metadata holds the model per node, the seed and the RAG build and setup hashes.
 
 This run makes paid API calls.
+
+With `cache.enabled` true, a second run of the same questions reads the answers from the cache. The usual practice is to keep the cache off for eval runs, so each run measures the full loop. Delete `cache/semantic_cache.json` to start with an empty cache.
 
 Compare an agent run with the RAG's results:
 
@@ -235,10 +288,12 @@ pytest tests/ -m "not live"
 
 ## Limitations and future work
 
-- The example run covers 3 of the 15 test questions.
+- The FinanceBench example covers 3 of its 15 test questions.
+- There is no router: every question is retrieved, including ones the documents do not cover.
+- The cache threshold has only been tried on identical questions, not on different wordings.
+- Cache entries are cleared by deleting the cache file, not automatically when the documents change.
 - Each tool call starts the MCP server again and takes about 12-13 s.
 - The grader, producer and verifier each read about 6,000-7,000 input tokens of chunks per call.
-- The router has two routes; out-of-scope questions get a fixed message.
 - `loop.request_time_limit_seconds` and the `logging` section are loaded from config but not used by the loop yet.
 - `src/trial_loop.py` imports names that no longer exist; it is kept for reference only.
 - Live tests have not been run with the current paid models.

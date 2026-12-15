@@ -3,7 +3,8 @@ import time
 from dataclasses import dataclass, field
 
 from src.llm_client import LLMUsage
-from src.nodes.router.output import RouterOutput
+from src.nodes.question_rewrite.output import QuestionRewriteOutput
+from src.nodes.cache.output import CacheOutput
 from src.nodes.tool.output import ToolOutput
 from src.nodes.grader.output import GraderOutput
 from src.nodes.grade_failure_retry.output import GradeFailureRetryOutput
@@ -11,6 +12,36 @@ from src.nodes.producer.output import ProducerOutput
 from src.nodes.verifier.output import VerifierOutput
 from src.nodes.verify_failure_retry.output import VerifyFailureRetryOutput
 from src.nodes.fallback.output import FallbackOutput
+
+
+# ---------------------------------------------------------------
+# Chat turn: one earlier question and its final output in a conversation
+# ---------------------------------------------------------------
+
+@dataclass(frozen=True)
+class ChatTurn:
+    """
+    Input: built by the caller from a finished AgentState (question, standalone_question, output, loop.stop_reason).
+    Output: one earlier turn of the conversation, passed to run_loop for the next question.
+    Every turn is kept, whatever its stop reason.
+    """
+    question: str               # what the user asked
+    standalone_question: str    # the question after question_rewrite (same as question on the first turn)
+    output: str                 # what the user got: answer, cached answer or fallback message
+    stop_reason: str
+
+
+def format_chat_turns(chat_turns):
+    """
+    Input: a list of ChatTurn.
+    Output: the turns as text, one "User:" and one "Assistant:" line per turn.
+    Shared by the question_rewrite and producer prompts.
+    """
+    lines = []
+    for chat_turn in chat_turns:
+        lines.append("User: " + chat_turn.question)
+        lines.append("Assistant: " + chat_turn.output)
+    return "\n".join(lines)
 
 
 # ---------------------------------------------------------------
@@ -48,7 +79,7 @@ class LoopStatus:
     next_node: str = ""
     start_time: float = field(default_factory=time.time)
     finished: bool = False
-    stop_reason: str = ""                # "verified", "out_of_scope", "max_grade_failure_retries", "max_verify_failure_retries", "time_limit", "error"
+    stop_reason: str = ""                # "verified", "cache_hit","max_grade_failure_retries", "max_verify_failure_retries", "time_limit", "error"
 
 
 # ---------------------------------------------------------------
@@ -64,10 +95,13 @@ class AgentState:
     """
     question_id: str
     question: str
+    standalone_question: str = ""            # the question the nodes use; set to question when left empty
+    chat_history: list[ChatTurn] = field(default_factory=list)   # earlier turns (already cut to the last N); read-only for nodes
 
     loop: LoopStatus = field(default_factory=LoopStatus)
 
-    router: RouterOutput | None = None       # latest output of each node; None = not run yet
+    question_rewrite: QuestionRewriteOutput | None = None   # latest output of each node; None = not run yet
+    cache: CacheOutput | None = None
     tool: ToolOutput | None = None
     grader: GraderOutput | None = None
     grade_failure_retry: GradeFailureRetryOutput | None = None
@@ -78,3 +112,12 @@ class AgentState:
 
     output: str = ""                         # what the user finally gets
     history: list[HistoryEntry] = field(default_factory=list)
+
+    def __post_init__(self):
+        """
+        Input: the fields given when the state is created.
+        Output: none; sets standalone_question to the question when it was left empty.
+        So a state with no chat history works the same as before.
+        """
+        if self.standalone_question == "":
+            self.standalone_question = self.question

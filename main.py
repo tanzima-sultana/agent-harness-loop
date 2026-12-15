@@ -2,17 +2,19 @@ import argparse
 import json
 import os
 import random
+import uuid
 from dataclasses import fields
 from datetime import datetime
 
 from dotenv import load_dotenv
 
 from src.common.constants import (
+    CACHE_NODE,
     FALLBACK_NODE,
     GRADE_FAILURE_RETRY_NODE,
     GRADER_NODE,
     PRODUCER_NODE,
-    ROUTER_NODE,
+    QUESTION_REWRITE_NODE,
     TOOL_NODE,
     VERIFIER_NODE,
     VERIFY_FAILURE_RETRY_NODE,
@@ -60,10 +62,10 @@ def pick_eval_questions(questions, number_of_questions, random_seed):
 def build_question_result(state):
     """
     Input: the AgentState after run_loop.
-    Output: a dict with the question's output, stop reason, every query, grader run, answer and verifier run, and totals.
-    Built from state.history so every retry is kept.
+    Output: a dict with the question, its standalone question and earlier turns, output, stop reason,
+    every query, grader run, answer and verifier run, and totals. Built from state.history so every retry is kept.
     """
-    search_queries = [state.question]
+    search_queries = [state.standalone_question]
     grader_runs = []
     answers = []
     verifier_runs = []
@@ -106,16 +108,34 @@ def build_question_result(state):
                 "reason": history_entry.output.reason,
             })
 
-    route = ""
-    if state.router is not None:
-        route = state.router.route
+    # Cache lookup result; None and "" when the cache is off
+    cache_hit = False
+    cache_similarity = None
+    cache_matched_question = ""
+    if state.cache is not None:
+        cache_hit = state.cache.is_hit
+        cache_similarity = state.cache.similarity
+        cache_matched_question = state.cache.matched_question
+
+    chat_history = []
+    for chat_turn in state.chat_history:
+        chat_history.append({
+            "question": chat_turn.question,
+            "standalone_question": chat_turn.standalone_question,
+            "output": chat_turn.output,
+            "stop_reason": chat_turn.stop_reason,
+        })
 
     question_result = {
         "question_id": state.question_id,
         "question": state.question,
+        "standalone_question": state.standalone_question,
+        "chat_history": chat_history,
         "output": state.output,
         "stop_reason": state.loop.stop_reason,
-        "route": route,
+        "cache_hit": cache_hit,
+        "cache_similarity": cache_similarity,
+        "cache_matched_question": cache_matched_question,
         "grade_failure_retry_count": state.loop.grade_failure_retry_count,
         "verify_failure_retry_count": state.loop.verify_failure_retry_count,
         "search_queries": search_queries,
@@ -132,27 +152,35 @@ def build_question_result(state):
 
 def main():
     """
-    Input: --config path, e.g. python main.py --config config/config.yaml
-    Output: none; prints each picked question's node outputs and history, and writes a results JSON file.
-    Picks eval questions and runs each through the loop.
+    Input: --config path, and optionally --question, e.g. python main.py --config config/config.yaml --question "..."
+    Output: none; prints each question's node outputs and history, and writes a results JSON file.
+    With --question, runs only that question under a random id; without it, picks eval questions and runs each.
     """
-    argument_parser = argparse.ArgumentParser(description="Run eval questions through the agent loop.")
+    argument_parser = argparse.ArgumentParser(description="Run eval questions, or one given question, through the agent loop.")
     argument_parser.add_argument("--config", required=True, help="path to the config YAML file")
+    argument_parser.add_argument("--question", default="", help="one question to ask instead of the eval questions")
     arguments = argument_parser.parse_args()
 
     load_dotenv()
     app_config = load_config(arguments.config)
 
-    metadata, questions = read_eval_questions_file(app_config.eval_questions.questions_file_path)
-    picked_questions = pick_eval_questions(
-        questions,
-        app_config.eval_questions.number_of_questions,
-        app_config.eval_questions.random_seed,
-    )
+    is_single_question_run = arguments.question != ""
 
-    print("Eval questions file: " + app_config.eval_questions.questions_file_path)
-    print("Metadata: " + str(metadata))
-    print("Picked " + str(len(picked_questions)) + " of " + str(len(questions)) + " questions")
+    if is_single_question_run:
+        single_question_id = "q_" + uuid.uuid4().hex[:8]
+        picked_questions = [{"question_id": single_question_id, "question": arguments.question}]
+        print("Single question run, question id: " + single_question_id)
+    else:
+        metadata, questions = read_eval_questions_file(app_config.eval_questions.questions_file_path)
+        picked_questions = pick_eval_questions(
+            questions,
+            app_config.eval_questions.number_of_questions,
+            app_config.eval_questions.random_seed,
+        )
+
+        print("Eval questions file: " + app_config.eval_questions.questions_file_path)
+        print("Metadata: " + str(metadata))
+        print("Picked " + str(len(picked_questions)) + " of " + str(len(questions)) + " questions")
 
     run_time = datetime.now()
     question_results = []
@@ -168,7 +196,8 @@ def main():
 
         # Each node's name paired with its output field in state, in loop order
         node_outputs = [
-            (ROUTER_NODE, state.router),
+            (QUESTION_REWRITE_NODE, state.question_rewrite),
+            (CACHE_NODE, state.cache),
             (TOOL_NODE, state.tool),
             (GRADER_NODE, state.grader),
             (GRADE_FAILURE_RETRY_NODE, state.grade_failure_retry),
@@ -192,6 +221,13 @@ def main():
                     print("    " + str(chunk.rank) + ". " + chunk.chunk_id
                           + " | " + chunk.source
                           + " | pages " + str(chunk.page_numbers))
+                continue
+
+            # Cache: print hit or miss and the closest cached question, not the embedding
+            if node_name == CACHE_NODE:
+                print("  is_hit: " + str(node_output.is_hit))
+                print("  similarity: " + str(round(node_output.similarity, 4)))
+                print("  matched_question: " + node_output.matched_question)
                 continue
 
             # Producer: print the answer and which chunks it used, not the full context and prompt
@@ -236,15 +272,24 @@ def main():
 
     # --- Results file: one per run ---
     models = {
-        ROUTER_NODE: app_config.router.model.model,
+        QUESTION_REWRITE_NODE: app_config.question_rewrite.model.model,
+        CACHE_NODE: app_config.cache.embedding_model,
         GRADER_NODE: app_config.grader.model.model,
         GRADE_FAILURE_RETRY_NODE: app_config.grade_failure_retry.model.model,
         PRODUCER_NODE: app_config.producer.model.model,
         VERIFIER_NODE: app_config.verifier.model.model,
         VERIFY_FAILURE_RETRY_NODE: app_config.verify_failure_retry.model.model,
     }
-    run_result = {
-        "metadata": {
+    if is_single_question_run:
+        run_metadata = {
+            "run_type": "single_question",
+            "run_time": run_time.isoformat(timespec="seconds"),
+            "models": models,
+        }
+        results_file_name = ("agent_run_" + single_question_id + "_"
+                             + run_time.strftime("%Y%m%d_%H%M%S") + ".json")
+    else:
+        run_metadata = {
             "questions_file": app_config.eval_questions.questions_file_path,
             "build_hash": metadata.get("build_hash", ""),
             "setup_hash": metadata.get("setup_hash", ""),
@@ -252,12 +297,15 @@ def main():
             "random_seed": app_config.eval_questions.random_seed,
             "number_of_questions": app_config.eval_questions.number_of_questions,
             "models": models,
-        },
+        }
+        results_file_name = "agent_run_" + run_time.strftime("%Y%m%d_%H%M%S") + ".json"
+
+    run_result = {
+        "metadata": run_metadata,
         "questions": question_results,
     }
 
     os.makedirs(app_config.results.directory, exist_ok=True)
-    results_file_name = "agent_run_" + run_time.strftime("%Y%m%d_%H%M%S") + ".json"
     results_file_path = os.path.join(app_config.results.directory, results_file_name)
     with open(results_file_path, "w", encoding="utf-8") as results_file:
         json.dump(run_result, results_file, indent=2)

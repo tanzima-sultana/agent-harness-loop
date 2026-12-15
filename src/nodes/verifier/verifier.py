@@ -7,7 +7,7 @@ from src.rag_stage import AnswerEvalBlock
 
 def run_verifier(state, verifier_config, llm_settings):
     """
-    Input: AgentState (reads question, producer), VerifierConfig, LLMSettings.
+    Input: AgentState (reads standalone_question, producer), VerifierConfig, LLMSettings.
     Output: VerifierOutput and LLMUsage.
     Scores the answer against its passages; passes only if both scores reach their config thresholds.
     """
@@ -15,7 +15,7 @@ def run_verifier(state, verifier_config, llm_settings):
         raise ValueError("Verifier needs the producer's answer, but the producer has not run yet.")
 
     messages = build_verifier_messages(
-        question=state.question,
+        question=state.standalone_question,
         context_text=state.producer.context.context_text,
         answer_text=state.producer.answer.answer_text,
     )

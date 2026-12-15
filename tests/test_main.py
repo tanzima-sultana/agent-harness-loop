@@ -1,3 +1,4 @@
+import dataclasses
 import json
 import os
 import sys
@@ -10,10 +11,10 @@ import main as main_module
 from main import build_question_result, pick_eval_questions, read_eval_questions_file
 from src.common.config_args import load_config
 from src.common.constants import (
+    CACHE_NODE,
     GRADE_FAILURE_RETRY_NODE,
     GRADER_NODE,
     PRODUCER_NODE,
-    ROUTER_NODE,
     STOP_REASON_VERIFIED,
     VERIFIER_NODE,
 )
@@ -22,7 +23,7 @@ from src.loop import run_loop
 from src.nodes.grade_failure_retry.output import GradeFailureRetryOutput
 from src.nodes.grader.output import GraderOutput
 from src.nodes.producer.output import ProducerOutput
-from src.nodes.router.output import RouterOutput
+from src.nodes.cache.output import CacheOutput
 from src.nodes.verifier.output import VerifierOutput
 from src.rag_stage import AnswerBlock, AnswerEvalBlock, ContextBlock, PromptBlock, QueryBlock, RetrieveEvalBlock
 from src.state import AgentState, HistoryEntry
@@ -129,15 +130,18 @@ def test_pick_eval_questions_too_many_raises_clear_error():
 # Loop: creates the state
 # ---------------------------------------------------------------
 
-def test_run_loop_creates_state_with_question_id_and_question():
+def test_run_loop_creates_state_with_question_id_and_question(tmp_path):
     """
-    Input: a question id and question; the router mocked to stop as out of scope.
+    Input: a question id and question; the cache on and its lookup mocked as a hit, so the loop stops right after it.
     Output: passes if the state holds the question id and question.
     """
     app_config = load_config(CONFIG_FILE_PATH)
-    fake_router_output = RouterOutput(route="direct_response", reason="general question")
+    cache_config = dataclasses.replace(app_config.cache, enabled=True, file_path=str(tmp_path / "cache.json"))
+    app_config = dataclasses.replace(app_config, cache=cache_config)
+    fake_cache_output = CacheOutput(is_hit=True, similarity=0.99, matched_question="question one",
+                                    answer="cached answer", question_embedding=[1.0, 0.0])
 
-    with patch("src.loop.run_router", return_value=(fake_router_output, None)):
+    with patch("src.loop.run_cache_lookup", return_value=(fake_cache_output, None)):
         state = run_loop("id_1", "question one", app_config)
 
     assert state.question_id == "id_1"
@@ -154,12 +158,13 @@ FAKE_USAGE = LLMUsage(model="ollama_chat/llama3.1:8b", input_tokens=100, output_
 def make_finished_state():
     """
     Input: none.
-    Output: an AgentState whose history has router, failed grader, query rewrite, passed grader, producer, verifier.
+    Output: an AgentState whose history has a cache miss, failed grader, query rewrite, passed grader, producer, verifier.
     """
     state = AgentState(question_id="id_1", question="question one")
-    state.router = RouterOutput(route="vector_search", reason="needs documents")
+    state.cache = CacheOutput(is_hit=False, similarity=0.5, matched_question="an older question",
+                              answer="", question_embedding=[1.0, 0.0])
     history_items = [
-        (ROUTER_NODE, 0, state.router, FAKE_USAGE, 1.0),
+        (CACHE_NODE, 0, state.cache, FAKE_USAGE, 1.0),
         (GRADER_NODE, 0, GraderOutput(retrieve_eval=RetrieveEvalBlock(relevance_score=0.2), is_passed=False, reason="off topic"), FAKE_USAGE, 2.0),
         (GRADE_FAILURE_RETRY_NODE, 0, GradeFailureRetryOutput(query=QueryBlock(question_id="id_1", question="question one", search_query="rewritten query"), reason="retry"), FAKE_USAGE, 3.0),
         (GRADER_NODE, 1, GraderOutput(retrieve_eval=RetrieveEvalBlock(relevance_score=0.9), is_passed=True, reason="good"), FAKE_USAGE, 4.0),
@@ -184,7 +189,9 @@ def test_build_question_result_keeps_every_retry():
     assert question_result["question_id"] == "id_1"
     assert question_result["output"] == "the answer"
     assert question_result["stop_reason"] == STOP_REASON_VERIFIED
-    assert question_result["route"] == "vector_search"
+    assert question_result["cache_hit"] is False
+    assert question_result["cache_similarity"] == 0.5
+    assert question_result["cache_matched_question"] == "an older question"
     assert question_result["search_queries"] == ["question one", "rewritten query"]
     assert question_result["grader_runs"][0]["search_query"] == "question one"
     assert question_result["grader_runs"][0]["is_passed"] is False
@@ -198,10 +205,10 @@ def test_build_question_result_keeps_every_retry():
     assert question_result["total_cost_usd"] == 3.0
 
 
-def test_main_writes_results_file(tmp_path):
+def write_test_config(tmp_path):
     """
-    Input: main() with run_loop mocked and results.directory pointed at a temp folder.
-    Output: passes if one results file is written with metadata and one entry per picked question.
+    Input: pytest's temp folder.
+    Output: the raw config dict and the path of a copy of config.yaml whose results.directory is in the temp folder.
     """
     with open(CONFIG_FILE_PATH, "r", encoding="utf-8") as config_file:
         raw_config = yaml.safe_load(config_file)
@@ -209,6 +216,15 @@ def test_main_writes_results_file(tmp_path):
     test_config_file_path = tmp_path / "config.yaml"
     with open(test_config_file_path, "w", encoding="utf-8") as test_config_file:
         yaml.safe_dump(raw_config, test_config_file)
+    return raw_config, test_config_file_path
+
+
+def test_main_writes_results_file(tmp_path):
+    """
+    Input: main() with run_loop mocked and results.directory pointed at a temp folder.
+    Output: passes if one results file is written with metadata and one entry per picked question.
+    """
+    raw_config, test_config_file_path = write_test_config(tmp_path)
 
     with patch.object(sys, "argv", ["main.py", "--config", str(test_config_file_path)]):
         with patch("main.run_loop", return_value=make_finished_state()):
@@ -222,3 +238,49 @@ def test_main_writes_results_file(tmp_path):
     assert run_result["metadata"]["random_seed"] == raw_config["eval_questions"]["random_seed"]
     assert "producer" in run_result["metadata"]["models"]
     assert len(run_result["questions"]) == raw_config["eval_questions"]["number_of_questions"]
+
+
+def test_main_single_question_runs_only_that_question(tmp_path):
+    """
+    Input: main() with --question, run_loop mocked and results.directory pointed at a temp folder.
+    Output: passes if run_loop gets the question with a random id, and one results file named with that id is written.
+    """
+    raw_config, test_config_file_path = write_test_config(tmp_path)
+    command_line = ["main.py", "--config", str(test_config_file_path), "--question", "What is the capital of France?"]
+
+    with patch.object(sys, "argv", command_line):
+        with patch("main.run_loop", return_value=make_finished_state()) as mocked_run_loop:
+            main_module.main()
+
+    assert mocked_run_loop.call_count == 1
+    called_question_id = mocked_run_loop.call_args[0][0]
+    called_question = mocked_run_loop.call_args[0][1]
+    assert called_question_id.startswith("q_")
+    assert called_question == "What is the capital of France?"
+
+    results_file_names = os.listdir(tmp_path / "results")
+    assert len(results_file_names) == 1
+    assert results_file_names[0].startswith("agent_run_" + called_question_id + "_")
+    with open(tmp_path / "results" / results_file_names[0], "r", encoding="utf-8") as results_file:
+        run_result = json.load(results_file)
+    assert run_result["metadata"]["run_type"] == "single_question"
+    assert "producer" in run_result["metadata"]["models"]
+    assert len(run_result["questions"]) == 1
+
+
+def test_main_single_question_ids_differ_between_runs(tmp_path):
+    """
+    Input: main() run twice with the same --question, run_loop mocked.
+    Output: passes if the two runs get different question ids.
+    """
+    raw_config, test_config_file_path = write_test_config(tmp_path)
+    command_line = ["main.py", "--config", str(test_config_file_path), "--question", "same question"]
+
+    called_question_ids = []
+    for run_number in range(2):
+        with patch.object(sys, "argv", command_line):
+            with patch("main.run_loop", return_value=make_finished_state()) as mocked_run_loop:
+                main_module.main()
+        called_question_ids.append(mocked_run_loop.call_args[0][0])
+
+    assert called_question_ids[0] != called_question_ids[1]

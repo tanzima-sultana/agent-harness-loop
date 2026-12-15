@@ -8,7 +8,7 @@ from src.common.constants import (
     GRADER_NODE,
     NODES_WITH_MODEL_CONFIG,
     PRODUCER_NODE,
-    ROUTER_NODE,
+    QUESTION_REWRITE_NODE,
     VERIFIER_NODE,
     VERIFY_FAILURE_RETRY_NODE,
 )
@@ -21,7 +21,7 @@ from src.common.constants import (
 @dataclass(frozen=True)
 class ModelConfig:
     """
-    Input: one entry under config models (e.g. models.router).
+    Input: one entry under config models (e.g. models.grader).
     Output: the LiteLLM model string and temperature (None when left out of config) for one node.
     """
     model: str                # "<litellm provider prefix>/<actual model name>", e.g. "ollama_chat/llama3.1:8b"
@@ -50,6 +50,16 @@ class LoopConfig:
     max_grade_failure_retries: int
     max_verify_failure_retries: int
     request_time_limit_seconds: int
+
+
+@dataclass(frozen=True)
+class ChatMemoryConfig:
+    """
+    Input: config section chat_memory.
+    Output: how many earlier turns of a conversation are kept.
+    loop.py keeps only the last max_turns turns; 0 keeps none.
+    """
+    max_turns: int
 
 
 @dataclass(frozen=True)
@@ -88,14 +98,26 @@ class LoggingConfig:
 # ---------------------------------------------------------------
 
 @dataclass(frozen=True)
-class RouterConfig:
+class QuestionRewriteConfig:
     """
-    Input: config models.router and router section.
-    Output: the router's model, its routes, and the out-of-scope message.
+    Input: config models.question_rewrite.
+    Output: the model that turns a follow-up into a standalone question.
     """
     model: ModelConfig
-    routes: dict              # route name -> {"description": "..."}
-    out_of_scope_message: str # returned when the route is direct_response
+
+
+@dataclass(frozen=True)
+class CacheConfig:
+    """
+    Input: config section cache.
+    Output: whether the semantic cache is on, its similarity threshold, entry lifetime, file and embedding model.
+    loop.py looks up the cache first and stores only verified answers.
+    """
+    enabled: bool
+    similarity_threshold: float   # cosine similarity a cached question must reach to count as a hit
+    ttl_days: float               # entries older than this are ignored
+    file_path: str                # relative to the repo root
+    embedding_model: str          # "<litellm provider prefix>/<actual model name>", e.g. "openai/text-embedding-3-small"
 
 
 @dataclass(frozen=True)
@@ -179,7 +201,9 @@ class AppConfig:
     """
     loop: LoopConfig
     llm: LLMSettings
-    router: RouterConfig
+    chat_memory: ChatMemoryConfig
+    question_rewrite: QuestionRewriteConfig
+    cache: CacheConfig
     tool: ToolConfig
     grader: GraderConfig
     grade_failure_retry: GradeFailureRetryConfig
@@ -198,7 +222,7 @@ class AppConfig:
 
 def get_required_value(section, key, section_path):
     """
-    Input: a dict from the YAML, the key to read, and the section's path (e.g. "models.router") for error messages.
+    Input: a dict from the YAML, the key to read, and the section's path (e.g. "models.grader") for error messages.
     Output: the value stored under that key.
     Stops with a clear error naming the missing setting, so config mistakes are caught at startup.
     """
@@ -228,7 +252,8 @@ def load_config(config_file_path):
     llm_section = get_required_value(raw_config, "llm", "config")
     providers_section = get_required_value(raw_config, "providers", "config")
     models_section = get_required_value(raw_config, "models", "config")
-    router_section = get_required_value(raw_config, "router", "config")
+    chat_memory_section = get_required_value(raw_config, "chat_memory", "config")
+    cache_section = get_required_value(raw_config, "cache", "config")
     tool_section = get_required_value(raw_config, "tool", "config")
     grader_section = get_required_value(raw_config, "grader", "config")
     verifier_section = get_required_value(raw_config, "verifier", "config")
@@ -261,10 +286,12 @@ def load_config(config_file_path):
         providers=providers_section,
     )
 
-    router_config = RouterConfig(
-        model=model_configs[ROUTER_NODE],
-        routes=get_required_value(router_section, "routes", "router"),
-        out_of_scope_message=get_required_value(router_section, "out_of_scope_message", "router"),
+    cache_config = CacheConfig(
+        enabled=get_required_value(cache_section, "enabled", "cache"),
+        similarity_threshold=get_required_value(cache_section, "similarity_threshold", "cache"),
+        ttl_days=get_required_value(cache_section, "ttl_days", "cache"),
+        file_path=get_required_value(cache_section, "file_path", "cache"),
+        embedding_model=get_required_value(cache_section, "embedding_model", "cache"),
     )
 
     tool_config = ToolConfig(
@@ -302,7 +329,9 @@ def load_config(config_file_path):
     app_config = AppConfig(
         loop=loop_config,
         llm=llm_settings,
-        router=router_config,
+        chat_memory=ChatMemoryConfig(max_turns=get_required_value(chat_memory_section, "max_turns", "chat_memory")),
+        question_rewrite=QuestionRewriteConfig(model=model_configs[QUESTION_REWRITE_NODE]),
+        cache=cache_config,
         tool=tool_config,
         grader=grader_config,
         grade_failure_retry=GradeFailureRetryConfig(model=model_configs[GRADE_FAILURE_RETRY_NODE]),

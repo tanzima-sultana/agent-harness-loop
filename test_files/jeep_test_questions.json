@@ -1,0 +1,108 @@
+{
+  "metadata": {
+    "build_hash": "f037c4c3c573",
+    "setup_hash": "7e6457d773a0"
+  },
+  "questions": [
+    {
+      "question_id": "eval_qna_89",
+      "question": "As a new 2023 Jeep Gladiator owner, I have been reading the Safety chapter of my owner manual. It first covers tire pressure features such as the Tire Fill Alert system and TPMS deactivation, and then moves on to occupant restraint systems. Focusing on the Air Bags, how does the manual classify the Supplemental Restraint Systems (SRS) Air Bags among the restraint features, what should I do if I am unsure whether a particular safety feature is installed on my vehicle, and what simple precaution does it give about children to minimize the risk of harm from a deploying air bag?"
+    },
+    {
+      "question_id": "eval_qna_25",
+      "question": "2023 Jeep Gladiator Automatic Headlight System how to turn on and off, how long do headlights stay on after ignition off, does engine need to be running"
+    },
+    {
+      "question_id": "eval_qna_71",
+      "question": "i just got my Gladiator and want to know how do i turn on the rear camera by myself using the Controls on the screen, and what happen when camera delay is on or off after i shift out of reverse? also if i take the tailgate off for offroad, does the camera still work?"
+    },
+    {
+      "question_id": "eval_qna_84",
+      "question": "Hey, I just got my 2023 Jeep Gladiator and Im confused about the Flash-To-Pass thing. How do I activate it with the multifunction lever, what happens when I let go of the lever, and how is it differnt from the normal High/Low beam switch and the Automatic High Beam Headlamp Control, espcially when I have the headlight switch on AUTO?"
+    },
+    {
+      "question_id": "eval_qna_77",
+      "question": "What does the 4WD Auto indicator light mean, and how does the Off Road menu in the instrument cluster display show the Transfer Case Lock Status when the vehicle is in 4WD Auto?"
+    },
+    {
+      "question_id": "eval_qna_64",
+      "question": "Selec-Speed Control SSC indicator light page and enabling conditions 4WD Low"
+    },
+    {
+      "question_id": "eval_qna_29",
+      "question": "Jeep Gladiator Uconnect Settings change temperature display U.S. or Metric climate control"
+    },
+    {
+      "question_id": "eval_qna_27",
+      "question": "2023 Jeep Gladiator climate control AUTO button what does it do, how to turn on AUTO mode, does A/C run in AUTO, and what happens when I toggle it or adjust the blower"
+    },
+    {
+      "question_id": "eval_qna_88",
+      "question": "I am a new 2023 Jeep Gladiator owner who wants to use Apple Maps through Apple CarPlay on my Uconnect touchscreen. What do I need to set up before I can use it (iPhone model, Siri setting, cable, USB port, and cellular data), and once it is running, what are the two ways I can get Apple Maps to guide me to a destination? Also, why does briefly pressing the VR button on the steering wheel fail to start a Siri session?"
+    },
+    {
+      "question_id": "eval_qna_97",
+      "question": "Im new Gladiator owner and wanna know how front fog lights work, like where they at on the truck and how I turn them on and off, and also do I need to have the headlights or parking lights on first? Also the automatic headlights thing, if I got that setup, do the fog lights still need the low beams or parking lights on, and what happen with the engine and the headlights in auto mode?"
+    },
+    {
+      "question_id": "eval_qna_4",
+      "question": "Im a new Gladiator owner and I wanna learn about the Stop/Start Sistem in my truck. Can you tell me what topics the manual covers for it, like autostop mode, why the engine might not autostop, how to restart the engine in autostop, turning the sistem off and on by hand, and what happens if there is a malfunction? Also does it have seperate sections for automatic and manual transmision?"
+    },
+    {
+      "question_id": "eval_qna_54",
+      "question": "ok so i just got my 2023 Gladiator and i look in the manual table of contents and see ParkVIEW Rear Back Up Camera is listed right after the ParkSense front/rear park assist stuff, and TrailCam come after that. i dont get how ParkVIEW work for real. when the camera image come on and im going over 8 mph how long it stay on, and what if im going slower then 8 mph? also what the colored zones mean, can i use Zoom View, and what the manual say about not just trusting the camera when i back up to hitch my trailer?"
+    },
+    {
+      "question_id": "eval_qna_75",
+      "question": "hi i am new owner of jeep gladiator and i dont understand good how the Seat Belt Reminder Warning Light work, so can you tell me what happen when i first turn ignition to ON/RUN or ACC/ON/RUN and my seat belt is not buckled, and then also what is different when im driving and front passenger belt stay unbuckled, and also if my truck have the base instrument cluster, how the rear seat belt reminder light for second row is act different, like where it show up and what change if somebody unbuckle after the trip start?"
+    },
+    {
+      "question_id": "eval_qna_11",
+      "question": "Im a new Gladiator owner and reading the GETTING TO KNOW YOUR VEHICLE secton of my manual, and I want to understand Remote Start. Wat conditions must all be met before the engine will remote start, and how long will the engine run and how meny times can it be used in a row?"
+    },
+    {
+      "question_id": "eval_qna_69",
+      "question": "As a new Gladiator owner, when is FIRST gear specified in the manual transmission, both when parking and when starting from a standing position, and when crossing water?"
+    },
+    {
+      "question_id": "eval_qna_86",
+      "question": "As a new Gladiator owner, I want to understand how the Automatic High Beam Headlamp Control works. How do I enable it using the Uconnect Settings, the headlight switch, and the multifunction lever? Which conditions on other vehicles or on my own windshield and camera could make it perform poorly?"
+    },
+    {
+      "question_id": "eval_qna_13",
+      "question": "i got Jeep Gladiator and see KEYLESS ENTER N GO™ Passive Entry in manual, what it do exactly and can i turn it off??"
+    },
+    {
+      "question_id": "eval_qna_17",
+      "question": "i want take off rear doors on my gladiator, what I do with the hinge pin nut and what tool need for it?"
+    },
+    {
+      "question_id": "eval_qna_28",
+      "question": "In the GETTING TO KNOW YOUR VEHICLE section of my Gladiator's manual, what does it say about using the Recirculation button with the manual climate controls, and why is it not allowed in Defrost mode?"
+    },
+    {
+      "question_id": "eval_qna_31",
+      "question": "whats ports are in the Media Hub on my Gladiator and where is it?"
+    },
+    {
+      "question_id": "eval_qna_35",
+      "question": "Marcus Delgado, who owns a 2023 JT Gladiator, is reinstalling the rear window and quarter panel cover assemblies on his soft top after removing them for a weekend trip. In what order should he install them, and what important notes and cautions in the manual should he keep in mind so he does not damage the soft top or vehicle?"
+    },
+    {
+      "question_id": "eval_qna_94",
+      "question": "I got new Gladiator and wanna know about USB, how it work for playing music and charging? Like Auto Play thing when I plug in USB device, and where the USB ports at, which one can play media and which one only charge?"
+    },
+    {
+      "question_id": "eval_qna_3",
+      "question": "Where can I find information about the Keyless Enter \"n Go Ignition in the owner manual?"
+    },
+    {
+      "question_id": "eval_qna_14",
+      "question": "Wat happens when I use Pasive Entry Unlock on my Gladiator, like what lites come on and how long dose it stay on, and will it relock if I dont open a door?"
+    },
+    {
+      "question_id": "eval_qna_81",
+      "question": "As a Jeep Gladiator owner with a Four-Wheel Drive model, how do I prepare my vehicle for recreational towing, and what does the Off Road+ display show for each four-wheel drive mode?"
+    }
+  ]
+}

@@ -31,6 +31,56 @@ class LLMCallResult:
     usage: LLMUsage
 
 
+@dataclass(frozen=True)
+class EmbeddingCallResult:
+    """
+    Input: built by call_embedding after the embedding model answers.
+    Output: the embedding vector of the text and the usage.
+    """
+    embedding: list           # list of floats
+    usage: LLMUsage
+
+
+def call_embedding(model_name, text, llm_settings):
+    """
+    Input: the embedding model string (e.g. "openai/text-embedding-3-small"), the text to embed, and the shared LLMSettings.
+    Output: EmbeddingCallResult with the text's embedding vector and the usage (output tokens are always 0).
+    Used by the semantic cache to compare questions.
+    """
+    request_arguments = {
+        "model": model_name,
+        "input": [text],
+        "timeout": llm_settings.timeout_seconds,
+    }
+
+    provider_name = model_name.split("/")[0]
+    if provider_name in llm_settings.providers:
+        provider_settings = llm_settings.providers[provider_name]
+        if "api_base" in provider_settings:
+            request_arguments["api_base"] = provider_settings["api_base"]
+
+    start_time = time.time()
+    response = litellm.embedding(**request_arguments)
+    latency_seconds = time.time() - start_time
+
+    embedding = response.data[0]["embedding"]
+
+    try:
+        cost_usd = litellm.completion_cost(completion_response=response, call_type="embedding")
+    except Exception:
+        cost_usd = 0.0          # local models have no price entry
+
+    usage = LLMUsage(
+        model=model_name,
+        input_tokens=response.usage.prompt_tokens,
+        output_tokens=0,
+        cost_usd=cost_usd,
+        latency_seconds=latency_seconds,
+    )
+
+    return EmbeddingCallResult(embedding=embedding, usage=usage)
+
+
 def call_llm(model_config, messages, json_schema, llm_settings):
     """
     Input: the node's ModelConfig (model string + temperature), chat messages,

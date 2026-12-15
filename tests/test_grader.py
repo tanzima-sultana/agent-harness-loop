@@ -1,3 +1,4 @@
+import dataclasses
 import os
 import urllib.request
 from unittest.mock import patch
@@ -11,7 +12,6 @@ from src.loop import run_loop
 from src.nodes.grader.grader import run_grader
 from src.nodes.grader.llm_prompt import build_grader_messages
 from src.nodes.grader.llm_response import build_grader_response_schema
-from src.nodes.router.output import RouterOutput
 from src.nodes.producer.output import ProducerOutput
 from src.nodes.tool.output import ToolOutput
 from src.nodes.verifier.output import VerifierOutput
@@ -243,30 +243,30 @@ def test_run_grader_does_not_change_state():
 
 
 # ---------------------------------------------------------------
-# Loop (router, tool and grader mocked)
+# Loop (tool and grader mocked)
 # ---------------------------------------------------------------
 
 def test_loop_runs_grader_after_tool():
     """
-    Input: run_loop with router, tool and grader mocked; producer and verifier mocked too (no real LLM call).
-    Output: passes if the grader ran after the tool and is recorded in state and history.
+    Input: run_loop with tool and grader mocked; producer and verifier mocked too (no real LLM call).
+    Output: passes if the tool ran first, the grader ran after it, and the grader is recorded in state and history.
     """
     app_config = load_config(CONFIG_FILE_PATH)
-    fake_router_output = RouterOutput(route="vector_search", reason="needs documents")
+    # Cache off, so the test makes no embedding call and writes no cache file
+    app_config = dataclasses.replace(app_config, cache=dataclasses.replace(app_config.cache, enabled=False))
     fake_tool_output = ToolOutput(retrieve=RetrieveBlock(status_state="successful", status_message="", chunks=[RELEVANT_CHUNK]))
     fake_grader_output = run_grader_with_fake_score(0.9)
 
-    with patch("src.loop.run_router", return_value=(fake_router_output, FAKE_USAGE)):
-        with patch("src.loop.run_tool", return_value=(fake_tool_output, None)):
-            with patch("src.loop.run_grader", return_value=(fake_grader_output, FAKE_USAGE)):
-                with patch("src.loop.run_producer", return_value=(FAKE_PRODUCER_OUTPUT, FAKE_USAGE)):
-                    with patch("src.loop.run_verifier", return_value=(PASSING_VERIFICATION, FAKE_USAGE)):
-                        state = run_loop(QUESTION_ID, QUESTION, app_config)
+    with patch("src.loop.run_tool", return_value=(fake_tool_output, None)):
+        with patch("src.loop.run_grader", return_value=(fake_grader_output, FAKE_USAGE)):
+            with patch("src.loop.run_producer", return_value=(FAKE_PRODUCER_OUTPUT, FAKE_USAGE)):
+                with patch("src.loop.run_verifier", return_value=(PASSING_VERIFICATION, FAKE_USAGE)):
+                    state = run_loop(QUESTION_ID, QUESTION, app_config)
 
     assert state.grader == fake_grader_output
-    assert state.history[1].node == TOOL_NODE
-    assert state.history[2].node == GRADER_NODE
-    assert state.history[2].usage == FAKE_USAGE
+    assert state.history[0].node == TOOL_NODE
+    assert state.history[1].node == GRADER_NODE
+    assert state.history[1].usage == FAKE_USAGE
 
 
 # ---------------------------------------------------------------

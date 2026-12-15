@@ -119,6 +119,21 @@ def test_run_tool_uses_rewritten_query_after_retry():
     assert fake_call_mcp_tool.call_args.kwargs["arguments"]["question"] == "rewritten query"
 
 
+def test_run_tool_sends_standalone_question_first():
+    """
+    Input: a state whose standalone question differs from the raw follow-up question.
+    Output: passes if the tool sends the standalone question.
+    """
+    fake_result = MCPToolResult(structured_content=SUCCESSFUL_RESPONSE, text_content="", is_error=False)
+    state = AgentState(question_id=QUESTION_ID, question="And in 2020?", standalone_question="What was Amazon's net income in 2020?")
+
+    with patch.dict(os.environ, {SCRIPT_ENV_VAR: "/fake/server.sh"}):
+        with patch("src.nodes.tool.tool.call_mcp_tool", return_value=fake_result) as fake_call_mcp_tool:
+            run_tool(state, make_test_tool_config())
+
+    assert fake_call_mcp_tool.call_args.kwargs["arguments"]["question"] == "What was Amazon's net income in 2020?"
+
+
 def test_run_tool_without_env_variable_raises_clear_error():
     """
     Input: a state; the script path env variable is not set.

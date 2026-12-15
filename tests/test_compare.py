@@ -12,7 +12,7 @@ from compare import match_questions, read_compare_config, read_questions_json_fi
 AGENT_QUESTIONS = [
     {
         "question_id": "id_2", "question": "question two", "output": "agent answer two",
-        "stop_reason": "verified", "route": "vector_search",
+        "stop_reason": "verified",
         "grade_failure_retry_count": 0, "verify_failure_retry_count": 0,
         "search_queries": ["question two"],
         "grader_runs": [{"attempt": 0, "search_query": "question two", "relevance_score": 0.7, "is_passed": True, "reason": "good"}],

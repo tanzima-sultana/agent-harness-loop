@@ -1,3 +1,4 @@
+import dataclasses
 import os
 import urllib.request
 from unittest.mock import patch
@@ -13,12 +14,11 @@ from src.nodes.grader.output import GraderOutput
 from src.nodes.producer.llm_prompt import build_producer_context, build_producer_prompt
 from src.nodes.producer.llm_response import build_producer_response_schema
 from src.nodes.producer.producer import run_producer
-from src.nodes.router.output import RouterOutput
 from src.nodes.tool.output import ToolOutput
 from src.rag_stage import AnswerEvalBlock, PromptBlock, RetrieveBlock, RetrieveEvalBlock, RetrievedChunk
 from src.nodes.verifier.output import VerifierOutput
 from src.nodes.verify_failure_retry.output import VerifyFailureRetryOutput
-from src.state import AgentState
+from src.state import AgentState, ChatTurn
 
 
 CONFIG_FILE_PATH = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "config", "config.yaml")
@@ -45,7 +45,6 @@ SECOND_CHUNK = RetrievedChunk(
 PASSING_GRADE = GraderOutput(retrieve_eval=RetrieveEvalBlock(relevance_score=0.9), is_passed=True, reason="good")
 FAILING_GRADE = GraderOutput(retrieve_eval=RetrieveEvalBlock(relevance_score=0.2), is_passed=False, reason="off topic")
 
-FAKE_ROUTER_OUTPUT = RouterOutput(route="vector_search", reason="needs documents")
 FAKE_TOOL_OUTPUT = ToolOutput(retrieve=RetrieveBlock(status_state="successful", status_message="", chunks=[FIRST_CHUNK, SECOND_CHUNK]))
 
 
@@ -112,11 +111,42 @@ def test_prompt_holds_question_and_context():
     Input: a question and context text.
     Output: passes if the user prompt holds both and the system prompt is set.
     """
-    prompt_block = build_producer_prompt(QUESTION, "CONTEXT TEXT")
+    prompt_block = build_producer_prompt(QUESTION, "CONTEXT TEXT", [])
 
     assert QUESTION in prompt_block.user_prompt
     assert "CONTEXT TEXT" in prompt_block.user_prompt
     assert prompt_block.system_prompt != ""
+
+
+def test_prompt_without_turns_has_no_conversation_section():
+    """
+    Input: a question, context text and no earlier turns.
+    Output: passes if the user prompt starts with the question and has no conversation section.
+    """
+    prompt_block = build_producer_prompt(QUESTION, "CONTEXT TEXT", [])
+
+    assert prompt_block.user_prompt.startswith("Question: ")
+    assert "Conversation so far" not in prompt_block.user_prompt
+
+
+def test_prompt_with_turns_starts_with_conversation_section():
+    """
+    Input: a follow-up question, context text and one earlier turn.
+    Output: passes if the user prompt starts with the conversation, then holds the question and context.
+    """
+    earlier_turn = ChatTurn(
+        question="What was Acme's revenue in 2023?",
+        standalone_question="What was Acme's revenue in 2023?",
+        output="$5.2 million",
+        stop_reason="verified",
+    )
+
+    prompt_block = build_producer_prompt("And in 2022?", "CONTEXT TEXT", [earlier_turn])
+
+    assert prompt_block.user_prompt.startswith("Conversation so far:\nUser: What was Acme's revenue in 2023?\nAssistant: $5.2 million")
+    assert "Question: And in 2022?" in prompt_block.user_prompt
+    assert "CONTEXT TEXT" in prompt_block.user_prompt
+    assert "use it only to understand what the question refers to" in prompt_block.system_prompt
 
 
 def test_system_prompt_has_answer_rules():
@@ -124,7 +154,7 @@ def test_system_prompt_has_answer_rules():
     Input: a question and context text.
     Output: passes if the system prompt has the entity, equivalent value, calculation, format and missing-information rules.
     """
-    system_prompt = build_producer_prompt(QUESTION, "CONTEXT TEXT").system_prompt
+    system_prompt = build_producer_prompt(QUESTION, "CONTEXT TEXT", []).system_prompt
 
     assert "Use the passage that matches the entity and time period in the question." in system_prompt
     assert "contain an equivalent value, answer with it and say which passage and label it came from" in system_prompt
@@ -238,27 +268,28 @@ def test_run_producer_does_not_change_state():
 
 def test_loop_runs_producer_after_grader_passes():
     """
-    Input: run_loop with router, tool, grader (passing) and producer mocked.
+    Input: run_loop with tool, grader (passing) and producer mocked.
     Output: passes if the producer ran right after the grader.
     """
     app_config = load_config(CONFIG_FILE_PATH)
+    # Cache off, so the test makes no embedding call and writes no cache file
+    app_config = dataclasses.replace(app_config, cache=dataclasses.replace(app_config.cache, enabled=False))
     fake_result = LLMCallResult(text="", parsed={"answer": "answer"}, usage=FAKE_USAGE)
     with patch("src.nodes.producer.producer.call_llm", return_value=fake_result):
         fake_producer_output, fake_producer_usage = run_producer(
             make_state_after_grade(PASSING_GRADE), make_test_producer_config(), make_test_llm_settings()
         )
 
-    with patch("src.loop.run_router", return_value=(FAKE_ROUTER_OUTPUT, FAKE_USAGE)):
-        with patch("src.loop.run_tool", return_value=(FAKE_TOOL_OUTPUT, None)):
-            with patch("src.loop.run_grader", return_value=(PASSING_GRADE, FAKE_USAGE)):
-                with patch("src.loop.run_producer", return_value=(fake_producer_output, FAKE_USAGE)):
-                    with patch("src.loop.run_verifier", return_value=(FAKE_VERIFIER_OUTPUT, FAKE_USAGE)):
-                        with patch("src.loop.run_verify_failure_retry", return_value=(None, FAKE_USAGE)):
-                            state = run_loop(QUESTION_ID, QUESTION, app_config)
+    with patch("src.loop.run_tool", return_value=(FAKE_TOOL_OUTPUT, None)):
+        with patch("src.loop.run_grader", return_value=(PASSING_GRADE, FAKE_USAGE)):
+            with patch("src.loop.run_producer", return_value=(fake_producer_output, FAKE_USAGE)):
+                with patch("src.loop.run_verifier", return_value=(FAKE_VERIFIER_OUTPUT, FAKE_USAGE)):
+                    with patch("src.loop.run_verify_failure_retry", return_value=(None, FAKE_USAGE)):
+                        state = run_loop(QUESTION_ID, QUESTION, app_config)
 
     assert state.producer == fake_producer_output
-    assert state.history[2].node == GRADER_NODE
-    assert state.history[3].node == PRODUCER_NODE
+    assert state.history[1].node == GRADER_NODE
+    assert state.history[2].node == PRODUCER_NODE
 
 
 def test_loop_skips_producer_after_max_grade_failure_retries():
@@ -267,14 +298,15 @@ def test_loop_skips_producer_after_max_grade_failure_retries():
     Output: passes if the producer never runs and the stop reason is max_grade_failure_retries.
     """
     app_config = load_config(CONFIG_FILE_PATH)
+    # Cache off, so the test makes no embedding call and writes no cache file
+    app_config = dataclasses.replace(app_config, cache=dataclasses.replace(app_config.cache, enabled=False))
 
-    with patch("src.loop.run_router", return_value=(FAKE_ROUTER_OUTPUT, FAKE_USAGE)):
-        with patch("src.loop.run_tool", return_value=(FAKE_TOOL_OUTPUT, None)):
-            with patch("src.loop.run_grader", return_value=(FAILING_GRADE, FAKE_USAGE)):
-                with patch("src.loop.run_grade_failure_retry") as fake_retry:
-                    fake_retry.return_value = (None, FAKE_USAGE)
-                    with patch("src.loop.run_producer") as fake_run_producer:
-                        state = run_loop(QUESTION_ID, QUESTION, app_config)
+    with patch("src.loop.run_tool", return_value=(FAKE_TOOL_OUTPUT, None)):
+        with patch("src.loop.run_grader", return_value=(FAILING_GRADE, FAKE_USAGE)):
+            with patch("src.loop.run_grade_failure_retry") as fake_retry:
+                fake_retry.return_value = (None, FAKE_USAGE)
+                with patch("src.loop.run_producer") as fake_run_producer:
+                    state = run_loop(QUESTION_ID, QUESTION, app_config)
 
     fake_run_producer.assert_not_called()
     assert state.producer is None

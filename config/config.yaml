@@ -25,8 +25,8 @@ providers:
 # The prefix must match a key under providers if that provider needs extra settings (e.g. api_base).
 # temperature: 0 = same answer every time (routing/judging), higher = more varied (writing answers); leave it out if the model does not accept it
 models:
-  router:
-    model: ollama_chat/llama3.1:8b
+  question_rewrite:
+    model: ollama_chat/llama3.1:8b        # turns a follow-up into a standalone question; runs only when there are earlier turns
     temperature: 0
   grader:
     model: anthropic/claude-haiku-5-5     # key ANTHROPIC_API_KEY in .env; no temperature (model accepts only the default)
@@ -41,14 +41,18 @@ models:
   verify_failure_retry:
     model: anthropic/claude-haiku-5-5     # key ANTHROPIC_API_KEY in .env; no temperature (model accepts only the default)
 
-# Router: the paths the router can choose
-router:
-  routes:
-    direct_response:
-      description: "General knowledge, coding or conversation that needs no documents."
-    vector_search:
-      description: "Questions that need information from the documents the retrieval tool searches."
-  out_of_scope_message: "This question is outside what this agent can answer."   # returned when the route is direct_response
+# Chat memory: earlier turns of a conversation
+chat_memory:
+  max_turns: 3                      # only the last N turns are given to question_rewrite and the producer; 0 = no memory
+
+# Semantic answer cache: a question close enough to an earlier verified question gets that answer,
+# with no retrieval, generation or evaluation. Only verified answers are stored.
+cache:
+  enabled: true                     # usual practice: off for eval runs, so each run measures the full pipeline
+  similarity_threshold: 0.95        # cosine similarity from 0 to 1; kept strict so a different question does not get a cached answer
+  ttl_days: 30                      # entries older than this are ignored; delete the cache file when the documents change
+  file_path: cache/semantic_cache.json   # relative to the repo root
+  embedding_model: openai/text-embedding-3-small   # key OPENAI_API_KEY in .env
 
 # Tool: an MCP server tool, started over stdio on every call
 tool:
@@ -71,8 +75,8 @@ fallback:
 
 # Eval questions the agent answers
 eval_questions:
-  questions_file_path: test_files/patronus_financebench_test_questions.json   # relative to the repo root
-  number_of_questions: 3        # how many to pick at random (less than 5)
+  questions_file_path: test_files/jeep_test_questions.json   # relative to the repo root
+  number_of_questions: 25       # how many to pick at random (less than 5)
   random_seed: 42               # same seed -> same questions every run
 
 # Results: main.py writes one JSON file per run here

@@ -7,7 +7,7 @@ from src.rag_stage import RetrieveEvalBlock
 
 def run_grader(state, grader_config, llm_settings):
     """
-    Input: AgentState (reads question, tool), GraderConfig, LLMSettings.
+    Input: AgentState (reads standalone_question, tool), GraderConfig, LLMSettings.
     Output: GraderOutput and LLMUsage (None when no LLM call was needed).
     Scores the tool's chunks against the question; pass/fail comes from config pass_threshold.
     """
@@ -34,7 +34,7 @@ def run_grader(state, grader_config, llm_settings):
         )
         return grader_output, None
 
-    messages = build_grader_messages(state.question, retrieve_block.chunks)
+    messages = build_grader_messages(state.standalone_question, retrieve_block.chunks)
     response_schema = build_grader_response_schema()
 
     llm_call_result = call_llm(

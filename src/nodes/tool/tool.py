@@ -7,12 +7,12 @@ from src.rag_stage import RetrieveBlock, RetrievedChunk
 
 def run_tool(state, tool_config):
     """
-    Input: AgentState (reads question_id, question, latest grade_failure_retry), ToolConfig.
+    Input: AgentState (reads question_id, standalone_question, latest grade_failure_retry), ToolConfig.
     Output: ToolOutput and None for usage (no LLM call).
     Calls the MCP tool with the latest search query; a failed call returns a failed status and no chunks.
     """
     if state.grade_failure_retry is None:
-        search_query = state.question
+        search_query = state.standalone_question
     else:
         search_query = state.grade_failure_retry.query.search_query
 

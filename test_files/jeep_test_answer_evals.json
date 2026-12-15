@@ -1,0 +1,858 @@
+{
+  "metadata": {
+    "build_hash": "f037c4c3c573",
+    "setup_hash": "7e6457d773a0"
+  },
+  "questions": [
+    {
+      "question_id": "eval_qna_89",
+      "question": "As a new 2023 Jeep Gladiator owner, I have been reading the Safety chapter of my owner manual. It first covers tire pressure features such as the Tire Fill Alert system and TPMS deactivation, and then moves on to occupant restraint systems. Focusing on the Air Bags, how does the manual classify the Supplemental Restraint Systems (SRS) Air Bags among the restraint features, what should I do if I am unsure whether a particular safety feature is installed on my vehicle, and what simple precaution does it give about children to minimize the risk of harm from a deploying air bag?",
+      "ground_truth_answer": "The manual lists the Supplemental Restraint Systems (SRS) Air Bags as one of the occupant restraint system features. The others are the Seat Belt Systems and the Child Restraints. It calls these some of the most important safety features in the vehicle. It also says some of the safety features described may be standard equipment on some models and optional on others. If you are not sure whether your vehicle has a particular feature, you should ask an authorized dealer. In the Important Safety Precautions, the manual asks you to pay close attention so that you use the restraint system properly and keep yourself and your passengers as safe as possible. Its first simple step to minimize the risk of harm from a deploying air bag is that children 12 years old and under should always ride buckled up in the rear seat.",
+      "generated_answer": "Based on the provided context:\n\n* **Classification of SRS Air Bags:** The manual notes that the front air bags are a \"supplement to the seat belt restraint systems\" [14].\n* **If you are unsure about feature installation:** If you are not sure whether certain safety features are standard equipment or optional equipment on your model, you should ask an authorized dealer [8].\n* **Simple precaution regarding children:** Children 12 years old and under should always ride buckled up in the rear seat of a vehicle with a rear seat [20].",
+      "answer_eval": {
+        "correctness": 1.0,
+        "faithfulness": 1.0,
+        "relevance": 1.0
+      },
+      "latency": {
+        "total_seconds": 1.4805753559994628,
+        "query_seconds": 0.00019057600002270192,
+        "retrieval_seconds": 0.027524065000761766,
+        "context_seconds": 7.821999861334916e-05,
+        "prompt_seconds": 1.3958999261376448e-05,
+        "answer_seconds": 1.4526387860005343
+      },
+      "query_model": {
+        "llm_model": "ollama_chat/llama3.1:8b",
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "cost_usd": 0.0,
+        "cache_hit": true
+      },
+      "answer_model": {
+        "llm_model": "gemini/gemini-3.5-flash-lite",
+        "input_tokens": 7118,
+        "output_tokens": 114,
+        "cost_usd": 0.0024204,
+        "cache_hit": false
+      },
+      "cost_usd": 0.0024204
+    },
+    {
+      "question_id": "eval_qna_25",
+      "question": "2023 Jeep Gladiator Automatic Headlight System how to turn on and off, how long do headlights stay on after ignition off, does engine need to be running",
+      "ground_truth_answer": "To turn on the Automatic Headlight System, rotate the headlight switch clockwise to the last detent for automatic headlight operation. The system then turns the headlights on or off according to ambient light levels. When the system is on, the headlight time delay feature is also on, so the headlights stay on for up to 90 seconds after you place the ignition into the OFF position. This delay is programmable through the Uconnect Settings. To turn the automatic system off, move the headlight switch out of the AUTO position. The engine must be running before the headlights will come on in automatic mode. Also, if the headlights or parking lights are left on after the ignition is placed in the OFF position, the vehicle will chime when the driver’s door is opened.",
+      "generated_answer": "To turn on the Automatic Headlight System, rotate the headlight switch clockwise to the last detent for automatic headlight operation [20]. To turn the automatic system off, move the headlight switch out of the AUTO position [20].\n\nWhen the system is on, the headlights will stay on for up to 90 seconds after you place the ignition into the OFF position (this time delay is programmable through the Uconnect Settings) [20].\n\nYes, the engine must be running before the headlights will come on in the automatic mode [20].",
+      "answer_eval": {
+        "correctness": 1.0,
+        "faithfulness": 1.0,
+        "relevance": 1.0
+      },
+      "latency": {
+        "total_seconds": 1.0236873529993318,
+        "query_seconds": 0.00010517800001252908,
+        "retrieval_seconds": 0.013832472999638412,
+        "context_seconds": 6.753100024070591e-05,
+        "prompt_seconds": 6.954000127734616e-06,
+        "answer_seconds": 1.0096152879996225
+      },
+      "query_model": {
+        "llm_model": "ollama_chat/llama3.1:8b",
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "cost_usd": 0.0,
+        "cache_hit": true
+      },
+      "answer_model": {
+        "llm_model": "gemini/gemini-3.5-flash-lite",
+        "input_tokens": 6431,
+        "output_tokens": 113,
+        "cost_usd": 0.0022117999999999994,
+        "cache_hit": false
+      },
+      "cost_usd": 0.0022117999999999994
+    },
+    {
+      "question_id": "eval_qna_71",
+      "question": "i just got my Gladiator and want to know how do i turn on the rear camera by myself using the Controls on the screen, and what happen when camera delay is on or off after i shift out of reverse? also if i take the tailgate off for offroad, does the camera still work?",
+      "ground_truth_answer": "To turn on the rear view camera manually, go to the Controls screen by pressing the Controls button at the bottom of the Uconnect display. Then press Back Up Camera, and press the Back Up Camera button to turn the system on. With Camera delay turned off, shifting out of REVERSE exits the rear camera mode and the previous screen comes back. With Camera delay turned on, the rear camera image stays up for up to 10 seconds after you shift out of REVERSE. It ends sooner if vehicle speed goes over 8 mph (13 km/h), the transmission is shifted into PARK, the ignition is put in the OFF position, or you press the X button on the touchscreen to close the image. Also, if the image was turned on through the Back Up Camera button in the Controls menu and speed is 8 mph (13 km/h) or more, a display timer starts and the image keeps showing until the timer goes past 10 seconds. About the tailgate: the ParkView camera is mounted on the tailgate above the license plate, and the manual notes that removing the tailgate will disable the rearview camera function. So the camera will not work with the tailgate off.",
+      "generated_answer": "To manually turn on the Rear View Camera using the Controls on the screen:\n1. Go to the Controls screen by pressing the Controls button located on the bottom of the Uconnect display [1].\n2. Press \"Back Up Camera\" [1].\n\nWhat happens when you shift out of REVERSE depends on the camera delay setting:\n* **With Camera Delay turned off:** The rear camera mode is exited and the previous screen appears again [20].\n* **With Camera Delay turned on:** The rear camera image will be displayed for up to 10 seconds unless the vehicle speed exceeds 8 mph (13 km/h), the transmission is shifted into PARK, the ignition is placed in the OFF position, or you press the touchscreen X button to disable the display [20].\n\nRegarding removing the tailgate:\n* No, removing the tailgate will disable the rearview camera function [1].",
+      "answer_eval": {
+        "correctness": 1.0,
+        "faithfulness": 1.0,
+        "relevance": 1.0
+      },
+      "latency": {
+        "total_seconds": 1.2426011340012337,
+        "query_seconds": 0.0005140609991940437,
+        "retrieval_seconds": 0.020689393999418826,
+        "context_seconds": 6.818900146754459e-05,
+        "prompt_seconds": 6.2609997257823125e-06,
+        "answer_seconds": 1.2212026939996576
+      },
+      "query_model": {
+        "llm_model": "ollama_chat/llama3.1:8b",
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "cost_usd": 0.0,
+        "cache_hit": true
+      },
+      "answer_model": {
+        "llm_model": "gemini/gemini-3.5-flash-lite",
+        "input_tokens": 7050,
+        "output_tokens": 185,
+        "cost_usd": 0.0025775,
+        "cache_hit": false
+      },
+      "cost_usd": 0.0025775
+    },
+    {
+      "question_id": "eval_qna_84",
+      "question": "Hey, I just got my 2023 Jeep Gladiator and Im confused about the Flash-To-Pass thing. How do I activate it with the multifunction lever, what happens when I let go of the lever, and how is it differnt from the normal High/Low beam switch and the Automatic High Beam Headlamp Control, espcially when I have the headlight switch on AUTO?",
+      "ground_truth_answer": "According to the manual, the Flash-To-Pass feature temporarily illuminates the high beam headlights to signal another vehicle of a passing occurrence. To activate it, you pull and hold the multifunction lever. When you release the lever, Flash-To-Pass deactivates. This differs from the High/Low Beam switch, which is also in the multifunction lever on the left side of the steering wheel. With the headlight switch activated, you push the lever toward the instrument panel to switch to high beams, and the lever returns to the centered position. To go back to low beams, you pull the lever toward the steering wheel or push it toward the instrument panel again. High beams are meant for low-lit areas with no oncoming traffic; otherwise low beams are recommended to reduce glare. The Automatic High Beam Headlamp Control (if equipped) is different again. It uses a camera mounted on the vehicle header to detect vehicle-specific light and automatically switch from high beams to low beams until the approaching vehicle is out of view. It can be turned on by selecting ON under Auto Dim High Beams in the Uconnect Settings, turning the headlight switch to AUTO, and placing the multifunction lever in the high beam position. So Flash-To-Pass is a temporary, manual signal that lasts only while you hold the lever, the High/Low Beam switch is a manual toggle, and the Automatic High Beam Headlamp Control manages the beams automatically.",
+      "generated_answer": "To activate the Flash-To-Pass feature, you pull and hold the multifunction lever [20]. When you release the lever, the Flash-To-Pass feature deactivates [20]. \n\nThe context does not contain enough information to compare this with the normal High/Low beam switch and the Automatic High Beam Headlamp Control when the headlight switch is on AUTO.",
+      "answer_eval": {
+        "correctness": 0.33,
+        "faithfulness": 0.5,
+        "relevance": 0.5
+      },
+      "latency": {
+        "total_seconds": 0.9215164570014167,
+        "query_seconds": 0.0003902179996657651,
+        "retrieval_seconds": 0.01952082399839128,
+        "context_seconds": 8.609399992565159e-05,
+        "prompt_seconds": 5.972999133518897e-06,
+        "answer_seconds": 0.9014436709985603
+      },
+      "query_model": {
+        "llm_model": "ollama_chat/llama3.1:8b",
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "cost_usd": 0.0,
+        "cache_hit": true
+      },
+      "answer_model": {
+        "llm_model": "gemini/gemini-3.5-flash-lite",
+        "input_tokens": 6770,
+        "output_tokens": 77,
+        "cost_usd": 0.0022234999999999998,
+        "cache_hit": false
+      },
+      "cost_usd": 0.0022234999999999998
+    },
+    {
+      "question_id": "eval_qna_77",
+      "question": "What does the 4WD Auto indicator light mean, and how does the Off Road menu in the instrument cluster display show the Transfer Case Lock Status when the vehicle is in 4WD Auto?",
+      "ground_truth_answer": "The green 4WD Auto indicator light alerts the driver that the vehicle is in four-wheel drive auto mode. In this mode, the system provides power to all four wheels and shifts power between the front and rear axles as needed, giving maximum traction in dry and slippery conditions. In the Off Road menu of the instrument cluster display (if equipped), the Drivetrain submenu includes Transfer Case Lock Status, which displays the \"Lock\" graphic only during 4WD High, 4WD Auto, or 4WD Low status.",
+      "generated_answer": "The 4WD Auto indicator light alerts the driver that the vehicle is in the four-wheel drive auto mode, meaning the system will provide power to all four wheels and shift the power between the front and rear axles as needed to provide maximum traction in dry and slippery conditions [8]. \n\nWhen the vehicle is in 4WD Auto, the Off Road menu in the instrument cluster display shows the Transfer Case Lock Status by displaying a “Lock” graphic [20].",
+      "answer_eval": {
+        "correctness": 1.0,
+        "faithfulness": 1.0,
+        "relevance": 1.0
+      },
+      "latency": {
+        "total_seconds": 0.8190127990001201,
+        "query_seconds": 0.00033716099824232515,
+        "retrieval_seconds": 0.022041760999854887,
+        "context_seconds": 6.883300011395477e-05,
+        "prompt_seconds": 7.105998520273715e-06,
+        "answer_seconds": 0.7964931669994257
+      },
+      "query_model": {
+        "llm_model": "ollama_chat/llama3.1:8b",
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "cost_usd": 0.0,
+        "cache_hit": true
+      },
+      "answer_model": {
+        "llm_model": "gemini/gemini-3.5-flash-lite",
+        "input_tokens": 7149,
+        "output_tokens": 95,
+        "cost_usd": 0.0023821999999999992,
+        "cache_hit": false
+      },
+      "cost_usd": 0.0023821999999999992
+    },
+    {
+      "question_id": "eval_qna_64",
+      "question": "Selec-Speed Control SSC indicator light page and enabling conditions 4WD Low",
+      "ground_truth_answer": "The Selec-Speed Control (SSC) Indicator Light is listed among the white indicator lights and is described on page 131 of the manual. SSC is an if-equipped feature intended for off-road driving in 4WD Low only. It maintains vehicle speed by actively controlling engine torque and brakes. To enable it, push the SSC switch. The following conditions must also be met: the driveline is in 4WD Low, vehicle speed is below 5 mph (8 km/h), the parking brake is released, the driver seat belt is buckled, the driver is not applying throttle, and the driver door is closed (if doors are attached, the door must be closed; if doors are detached, the driver seat belt must be buckled). Once enabled, SSC activates automatically when the driver releases the throttle and the brake, the transmission is in any position other than PARK, and vehicle speed is below 20 mph (32 km/h).",
+      "generated_answer": "Based on the provided documents:\n\n* **Selec-Speed Control (SSC) Indicator Light page:** Information and the indicator light for Selec-Speed Control (SSC) can be found on page 131 (within the context of page 133) and page 13 of the manual [2][6]. \n* **Enabling Conditions (including 4WD Low):** To enable SSC, the following conditions must be met:\n  * The driveline is in 4WD Low [20].\n  * The vehicle speed is below 5 mph (8 km/h) [20].\n  * The parking brake is released [20].\n  * The driver seat belt is buckled [20].\n  * The driver is not applying throttle [20].\n  * The driver door is closed (if doors are attached, the door must be closed; if doors are detached, the driver seat belt must be buckled) [20].",
+      "answer_eval": {
+        "correctness": 1.0,
+        "faithfulness": 1.0,
+        "relevance": 1.0
+      },
+      "latency": {
+        "total_seconds": 1.1233547210013057,
+        "query_seconds": 0.00023010899894870818,
+        "retrieval_seconds": 0.019684315000631614,
+        "context_seconds": 9.639400013838895e-05,
+        "prompt_seconds": 6.574000508408062e-06,
+        "answer_seconds": 1.1032649659991876
+      },
+      "query_model": {
+        "llm_model": "ollama_chat/llama3.1:8b",
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "cost_usd": 0.0,
+        "cache_hit": true
+      },
+      "answer_model": {
+        "llm_model": "gemini/gemini-3.5-flash-lite",
+        "input_tokens": 7021,
+        "output_tokens": 209,
+        "cost_usd": 0.0026288000000000006,
+        "cache_hit": false
+      },
+      "cost_usd": 0.0026288000000000006
+    },
+    {
+      "question_id": "eval_qna_29",
+      "question": "Jeep Gladiator Uconnect Settings change temperature display U.S. or Metric climate control",
+      "ground_truth_answer": "In the Automatic Temperature Control (ATC) system, the temperature can be displayed in U.S. or Metric units by selecting the U.S./Metric customer-programmable feature within Uconnect Settings (the manual refers to page 199 for this).",
+      "generated_answer": "The temperature can be displayed in U.S. or Metric units by selecting the U.S./Metric customer-programmable feature within Uconnect Settings [20].",
+      "answer_eval": {
+        "correctness": 1.0,
+        "faithfulness": 1.0,
+        "relevance": 1.0
+      },
+      "latency": {
+        "total_seconds": 0.7091023670000141,
+        "query_seconds": 0.000278041999990819,
+        "retrieval_seconds": 0.018422798000756302,
+        "context_seconds": 7.385099888779223e-05,
+        "prompt_seconds": 7.239001206471585e-06,
+        "answer_seconds": 0.6902868380002474
+      },
+      "query_model": {
+        "llm_model": "ollama_chat/llama3.1:8b",
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "cost_usd": 0.0,
+        "cache_hit": true
+      },
+      "answer_model": {
+        "llm_model": "gemini/gemini-3.5-flash-lite",
+        "input_tokens": 6816,
+        "output_tokens": 34,
+        "cost_usd": 0.0021297999999999994,
+        "cache_hit": false
+      },
+      "cost_usd": 0.0021297999999999994
+    },
+    {
+      "question_id": "eval_qna_27",
+      "question": "2023 Jeep Gladiator climate control AUTO button what does it do, how to turn on AUTO mode, does A/C run in AUTO, and what happens when I toggle it or adjust the blower",
+      "ground_truth_answer": "To use AUTO, press and release the AUTO button on the touchscreen, or push the button on the faceplate, to change the current setting. The AUTO indicator illuminates when AUTO is on. The feature automatically controls the interior cabin temperature by adjusting air distribution and blower speed. Air conditioning (A/C) may be active during AUTO operation to improve performance, and AUTO Mode is highly recommended for efficiency. Toggling this function makes the system switch between manual mode and automatic mode. Adjusting the blower control also causes automatic mode to switch to manual operation.",
+      "generated_answer": "Based on the provided context, here are the answers regarding the climate control AUTO function:\n\n* **What the AUTO button does:** It automatically controls the interior cabin temperature by adjusting distribution and blower speed [1]. \n* **How to turn on AUTO mode:** Press and release the AUTO button on the touchscreen, or push the button on the faceplate [1]. For Automatic Temperature Control (ATC) systems, you push the AUTO button on the faceplate or touchscreen, and then adjust the temperature using the driver and passenger temperature control buttons to have the system achieve and maintain that comfort level [3].\n* **Does A/C run in AUTO:** Yes, air conditioning (A/C) may be active during AUTO operation to improve performance [1].\n* **What happens when you toggle it:** Toggling the AUTO function will cause the system to switch between manual mode and automatic mode [1].\n* **What happens when you adjust the blower:** Adjusting the blower will cause the automatic mode to switch to manual operation [19].",
+      "answer_eval": {
+        "correctness": 1.0,
+        "faithfulness": 1.0,
+        "relevance": 1.0
+      },
+      "latency": {
+        "total_seconds": 1.2316869019996375,
+        "query_seconds": 0.00010051100070995744,
+        "retrieval_seconds": 0.018810184999892954,
+        "context_seconds": 7.077599912008736e-05,
+        "prompt_seconds": 7.0570004027104005e-06,
+        "answer_seconds": 1.212670438000714
+      },
+      "query_model": {
+        "llm_model": "ollama_chat/llama3.1:8b",
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "cost_usd": 0.0,
+        "cache_hit": true
+      },
+      "answer_model": {
+        "llm_model": "gemini/gemini-3.5-flash-lite",
+        "input_tokens": 6656,
+        "output_tokens": 212,
+        "cost_usd": 0.002526799999999999,
+        "cache_hit": false
+      },
+      "cost_usd": 0.002526799999999999
+    },
+    {
+      "question_id": "eval_qna_88",
+      "question": "I am a new 2023 Jeep Gladiator owner who wants to use Apple Maps through Apple CarPlay on my Uconnect touchscreen. What do I need to set up before I can use it (iPhone model, Siri setting, cable, USB port, and cellular data), and once it is running, what are the two ways I can get Apple Maps to guide me to a destination? Also, why does briefly pressing the VR button on the steering wheel fail to start a Siri session?",
+      "ground_truth_answer": "To use Apple Maps through Apple CarPlay, you need an iPhone 5 or later with Siri enabled in Settings. The iPhone must be unlocked for the very first connection only. Connect it to one of the vehicle's media USB ports with the factory-provided Lightning cable, because aftermarket cables may not work. Cellular data must be turned on, and you must be in an area with cellular coverage. Your data and cellular coverage is shown on the left side of the radio screen, and data plan rates apply. Once the device is connected and recognized, the Phone icon on the drag & drop menu bar changes to the Apple CarPlay icon. Apple CarPlay is set to launch immediately, or you can launch it by pressing its icon on the touchscreen. Maps is one of the features that uses your iPhone data plan. There are two ways to get guidance to a destination. The first is by voice: push and hold the VR button on the steering wheel until the beep, or tap the Microphone icon, and ask Apple Siri to take you to the destination. The second is to touch the Navigation icon in Apple CarPlay to access Apple Maps. Only temporarily pushing the VR button launches a built-in Uconnect VR session, not a Siri session, and that session will not function with Apple CarPlay. You must push and hold the VR button, or press and hold the Home button within Apple CarPlay, to start talking to Siri. Feature availability also depends on your carrier and mobile phone manufacturer, and some features may not be available in every region or language.",
+      "generated_answer": "To use Apple Maps through Apple CarPlay on your Uconnect touchscreen, here is what you need to set up:\n\n* **iPhone model:** iPhone 5 or later [1][2].\n* **Siri setting:** Siri must be enabled in your Settings [2].\n* **Cable:** The factory-provided Lightning cable that came with your phone (as aftermarket cables may not work) [2][18].\n* **USB port:** One of the media USB ports in your vehicle (specifically, Apple CarPlay can only be launched from the front and center console USB ports) [2][17][18].\n* **Cellular data:** Cellular data must be turned on, and you must be in an area with cellular coverage [18].\n\nOnce Apple CarPlay is up and running, the two ways you can get Apple Maps to guide you to a destination are:\n1. Push and hold the VR button on the steering wheel until the beep to ask Apple Siri to take you to a desired destination by voice [20].\n2. Tap the Microphone icon to ask Apple Siri by voice, or touch the Navigation icon in Apple CarPlay to access Apple Maps [20].\n\nBriefly pressing the VR button on the steering wheel fails to start a Siri session because only *temporarily* pushing the VR button launches a built-in Uconnect VR session instead of a Siri session [19]. To activate Siri using the VR button, you must **push and hold** it [1][19].",
+      "answer_eval": {
+        "correctness": 1.0,
+        "faithfulness": 1.0,
+        "relevance": 1.0
+      },
+      "latency": {
+        "total_seconds": 1.4364570200013986,
+        "query_seconds": 8.689499918546062e-05,
+        "retrieval_seconds": 0.020060980999915046,
+        "context_seconds": 6.525299977511168e-05,
+        "prompt_seconds": 6.4659998315619305e-06,
+        "answer_seconds": 1.416163518999383
+      },
+      "query_model": {
+        "llm_model": "ollama_chat/llama3.1:8b",
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "cost_usd": 0.0,
+        "cache_hit": true
+      },
+      "answer_model": {
+        "llm_model": "gemini/gemini-3.5-flash-lite",
+        "input_tokens": 6989,
+        "output_tokens": 310,
+        "cost_usd": 0.0028717000000000013,
+        "cache_hit": false
+      },
+      "cost_usd": 0.0028717000000000013
+    },
+    {
+      "question_id": "eval_qna_97",
+      "question": "Im new Gladiator owner and wanna know how front fog lights work, like where they at on the truck and how I turn them on and off, and also do I need to have the headlights or parking lights on first? Also the automatic headlights thing, if I got that setup, do the fog lights still need the low beams or parking lights on, and what happen with the engine and the headlights in auto mode?",
+      "ground_truth_answer": "According to the manual, the Front Fog Lights (if equipped) are on the front of the vehicle below the headlights. When on, they add light aimed at the driving surface to help in poor visibility. To turn them on, first turn on the parking lights or the low beam headlights, then push the fog light switch. Pushing the switch a second time turns them off. So yes, the parking lights or low beams must be on first. For the Automatic Headlight System (if equipped), the headlights turn on or off based on ambient light. To turn it on, rotate the headlight switch clockwise to the last detent. The engine must be running before the headlights will come on in automatic mode. With the system on, the headlight time delay is also on, so the headlights stay on for up to 90 seconds (programmable in Uconnect Settings) after the ignition is placed in the OFF position. The manual does not say outright that the fog lights come on with the automatic headlights. It only says the fog lights need the parking lights or low beams on before the fog light switch is pushed.",
+      "generated_answer": "Based on the provided context, here is how the front fog lights and automatic headlights work on your vehicle:\n\n* **Location of the front fog lights:** The front fog lights are located on the front of the vehicle below the headlights [20].\n* **How to turn them on and off:** To activate the front fog lights, turn on the parking lights or low beam headlights and push the fog light switch [20]. Pushing the fog light switch a second time will turn them off [20].\n* **Are headlights or parking lights required first?** Yes, you must turn on either the parking lights or low beam headlights before you can activate the front fog lights [20].\n* **Fog lights with automatic headlights:** Even with the automatic headlight setup, you still need to have the parking lights or low beam headlights on (and push the fog light switch) to activate the front fog lights [20]. \n* **Engine and headlights in auto mode:** For the automatic headlights to come on when using the automatic mode, the engine must be running [16].",
+      "answer_eval": {
+        "correctness": 1.0,
+        "faithfulness": 1.0,
+        "relevance": 1.0
+      },
+      "latency": {
+        "total_seconds": 1.432486551000693,
+        "query_seconds": 0.0002509829992050072,
+        "retrieval_seconds": 0.018452501000865595,
+        "context_seconds": 6.83979997120332e-05,
+        "prompt_seconds": 6.480000593001023e-06,
+        "answer_seconds": 1.4136505989990837
+      },
+      "query_model": {
+        "llm_model": "ollama_chat/llama3.1:8b",
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "cost_usd": 0.0,
+        "cache_hit": true
+      },
+      "answer_model": {
+        "llm_model": "gemini/gemini-3.5-flash-lite",
+        "input_tokens": 6787,
+        "output_tokens": 222,
+        "cost_usd": 0.002591099999999999,
+        "cache_hit": false
+      },
+      "cost_usd": 0.002591099999999999
+    },
+    {
+      "question_id": "eval_qna_4",
+      "question": "Im a new Gladiator owner and I wanna learn about the Stop/Start Sistem in my truck. Can you tell me what topics the manual covers for it, like autostop mode, why the engine might not autostop, how to restart the engine in autostop, turning the sistem off and on by hand, and what happens if there is a malfunction? Also does it have seperate sections for automatic and manual transmision?",
+      "ground_truth_answer": "Yes, the manual has two separate Stop/Start System sections, one for the automatic transmission (if equipped) starting on page 156, and one for the manual transmission (if equipped) starting on page 158. Each section covers the same topics: Autostop Mode, Possible Reasons The Engine Does Not Autostop, To Start The Engine While In Autostop Mode, To Manually Turn Off The Stop/Start System, To Manually Turn On The Stop/Start System, and System Malfunction. In the automatic transmission section, these topics are listed on pages 156 to 158. In the manual transmission section, they are listed on pages 159 to 160.",
+      "generated_answer": "Based on the manual, here are the topics covered regarding the Stop/Start system:\n\n* **Autostop Mode:** Covered for both automatic transmission [15] and manual transmission [10] vehicles.\n* **Why the Engine Might Not Autostop:** Covered in sections detailing the possible reasons the engine does not autostop [15][10].\n* **How to Restart the Engine in Autostop:** Covered under sections on starting the engine while in Autostop mode [7].\n* **Turning the System Off and On by Hand:** Covered as manually turning off and manually turning on the Stop/Start system [7][10].\n* **What Happens if There is a Malfunction:** Covered under the \"System Malfunction\" sections [7][10].\n* **Separate Sections for Automatic and Manual Transmission:** Yes, the manual contains separate sections for the **Stop/Start System — Automatic Transmission** and the **Stop/Start System — Manual Transmission** [15][10].",
+      "answer_eval": {
+        "correctness": 1.0,
+        "faithfulness": 1.0,
+        "relevance": 1.0
+      },
+      "latency": {
+        "total_seconds": 1.4403060570002708,
+        "query_seconds": 0.00022277999960351735,
+        "retrieval_seconds": 0.019474107000860386,
+        "context_seconds": 6.893000136187766e-05,
+        "prompt_seconds": 6.748001396772452e-06,
+        "answer_seconds": 1.4204972600000474
+      },
+      "query_model": {
+        "llm_model": "ollama_chat/llama3.1:8b",
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "cost_usd": 0.0,
+        "cache_hit": true
+      },
+      "answer_model": {
+        "llm_model": "gemini/gemini-3.5-flash-lite",
+        "input_tokens": 6410,
+        "output_tokens": 211,
+        "cost_usd": 0.0024505000000000013,
+        "cache_hit": false
+      },
+      "cost_usd": 0.0024505000000000013
+    },
+    {
+      "question_id": "eval_qna_54",
+      "question": "ok so i just got my 2023 Gladiator and i look in the manual table of contents and see ParkVIEW Rear Back Up Camera is listed right after the ParkSense front/rear park assist stuff, and TrailCam come after that. i dont get how ParkVIEW work for real. when the camera image come on and im going over 8 mph how long it stay on, and what if im going slower then 8 mph? also what the colored zones mean, can i use Zoom View, and what the manual say about not just trusting the camera when i back up to hitch my trailer?",
+      "ground_truth_answer": "The table of contents lists the ParkVIEW Rear Back Up Camera (page 174) right after the ParkSense Front/Rear Park Assist System section and before the TrailCam System (if equipped). Display timing: if the Rear View Camera image is activated through the Back Up Camera button in the Controls menu and the vehicle speed is 8 mph (13 km/h) or more, a display timer starts and the image stays on until the timer exceeds 10 seconds. If the speed stays below 8 mph, the image is shown continuously until it is deactivated with the touchscreen X button, the transmission is shifted into PARK, or the ignition is placed in OFF. The X button is available only when the vehicle is not in REVERSE. Guidelines and zones: active guidelines are overlaid to show the width of the vehicle and its projected back up path based on steering wheel position. A dashed center line marks the center of the vehicle to help with parking or aligning to a hitch/receiver. The colored zones show the distance to the rear: Red is 0 - 1 ft (0 - 30 cm), Yellow is 1 ft - 6.5 ft (30 cm - 2 m), and Green is 6.5 ft or greater (2 m or greater). Zoom View: when the image is displayed and speed is below 8 mph in any gear, you can press the magnifying glass icon in the upper left of the screen to zoom to four times the standard view. Pressing it again returns to the standard view. At 8 mph or more in DRIVE, NEUTRAL, or REVERSE, Zoom View is unavailable and the icon is gray. The guidelines are not visible while in Zoom View. Safety: the manual warns that drivers must be careful when backing up even with ParkView. Always check carefully behind the vehicle for pedestrians, animals, other vehicles, obstructions, or blind spots. You are responsible for the safety of your surroundings, and failure to pay attention can result in serious injury or death. ParkView should only be used as a parking aid because the camera cannot see every obstacle or object in your path. Drive slowly so you can stop in time, and look frequently over your shoulder. The manual also says that if snow, ice, mud, or other foreign substance builds up on the lens, you should clean it, rinse it with water, and dry it with a soft cloth, and not cover the lens.",
+      "generated_answer": "Based on the provided manual excerpts, here is how the ParkView Rear Back Up Camera works and what the manual states regarding your questions:\n\n* **When going over 8 mph:** If the Rear View Camera image is activated through the Back Up Camera button in the Controls menu and the vehicle speed is greater than or equal to 8 mph (13 km/h), a display timer is initiated, and the image will continue to be displayed until the timer exceeds 10 seconds [20]. Furthermore, if the vehicle is in DRIVE, NEUTRAL, or REVERSE and the speed is greater than or equal to 8 mph (13 km/h), Zoom View is unavailable [6].\n* **When going slower than 8 mph:** If the vehicle speed remains below 8 mph (13 km/h), the Rear View Camera image will be displayed continuously until it is deactivated via the touchscreen X button, the transmission is shifted into PARK, or the ignition is placed in the OFF position [19]. \n* **What the colored zones mean:** Different colored zones on the display indicate the approximate distance to the rear of the vehicle as follows [19]:\n  * **Red:** 0–1 ft (0–30 cm) [16]\n  * **Yellow:** 1 ft–6.5 ft (30 cm–2 m) [16]\n  * **Green:** 6.5 ft or greater (2 m or greater) [16]\n* **Can you use Zoom View?** Yes, Zoom View is available when the Rear View Camera image is being displayed and the vehicle speed is below 8 mph (13 km/h) in any gear [6]. You can access it by pressing the \"magnifying glass\" icon in the upper left of the display screen to zoom in to four times the standard view (pressing it a second time returns it to standard view) [6]. \n* **Trusting the camera/hitching a trailer:** The manual provides important warnings regarding safety and trailer equipment:\n  * Drivers must always be careful when backing up, check carefully behind the vehicle, look behind you, and check for pedestrians, animals, other vehicles, obstructions, and blind spots [1]. You are responsible for safety and must continue to pay attention to your surroundings [1]. \n  * ParkView should only be used as a parking aid because it is unable to view every obstacle or object in your drive path [16]. You must drive slowly to be able to stop in time, and it is recommended that you look frequently over your shoulder [16].\n  * Regarding trailer hitches, it is strongly recommended that the ball mount and hitch ball assembly be disconnected from the vehicle when not towing [1]. Failing to do so can result in injury or damage because the hitch ball will be much closer to an obstacle than the rear fascia/bumper when the system sounds a continuous tone, and the sensors could detect the ball mount/hitch ball assembly and give a false indication that an obstacle is behind the vehicle [1, 20].",
+      "answer_eval": {
+        "correctness": 1.0,
+        "faithfulness": 1.0,
+        "relevance": 1.0
+      },
+      "latency": {
+        "total_seconds": 2.3547446529992158,
+        "query_seconds": 9.284299994760659e-05,
+        "retrieval_seconds": 0.018257227000503917,
+        "context_seconds": 9.794400102691725e-05,
+        "prompt_seconds": 8.364999303012155e-06,
+        "answer_seconds": 2.3361971529993752
+      },
+      "query_model": {
+        "llm_model": "ollama_chat/llama3.1:8b",
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "cost_usd": 0.0,
+        "cache_hit": true
+      },
+      "answer_model": {
+        "llm_model": "gemini/gemini-3.5-flash-lite",
+        "input_tokens": 6923,
+        "output_tokens": 642,
+        "cost_usd": 0.0036818999999999984,
+        "cache_hit": false
+      },
+      "cost_usd": 0.0036818999999999984
+    },
+    {
+      "question_id": "eval_qna_75",
+      "question": "hi i am new owner of jeep gladiator and i dont understand good how the Seat Belt Reminder Warning Light work, so can you tell me what happen when i first turn ignition to ON/RUN or ACC/ON/RUN and my seat belt is not buckled, and then also what is different when im driving and front passenger belt stay unbuckled, and also if my truck have the base instrument cluster, how the rear seat belt reminder light for second row is act different, like where it show up and what change if somebody unbuckle after the trip start?",
+      "ground_truth_answer": "The Seat Belt Reminder Warning Light tells you when the driver or passenger seat belt is unbuckled. When the ignition is first placed in the ON/RUN or ACC/ON/RUN position and the driver's seat belt is unbuckled, a chime sounds and the light turns on. While driving, if the driver or front passenger seat belt stays unbuckled, the Seat Belt Reminder Light will flash or stay on continuously and a chime will sound (the manual refers to page 277 for more). If your Gladiator has the base instrument cluster, there is also a Rear Seat Belt Reminder Indicator Light for the second row. When the ignition is first placed in ON/RUN or ACC/ON/RUN and a second row seat belt is unbuckled, a light for that specific seat turns on in the upper right portion of the instrument cluster display. It momentarily replaces the configurable corner information. If a second row belt that was buckled at the start of the trip is later unbuckled, the Rear Seat Belt Reminder Light changes from the buckled symbol to the unbuckled symbol and a chime sounds.",
+      "generated_answer": "Based on the provided context, here is how the seat belt reminder and indicator systems work:\n\n* **When you first place the ignition in the ON/RUN or ACC/ON/RUN position with your driver’s seat belt unbuckled:** A chime will sound and the Seat Belt Reminder Warning Light will turn on [1].\n* **When driving and the front passenger seat belt remains unbuckled:** The Seat Belt Reminder Light will flash or remain on continuously, and a chime will sound [1].\n* **If your truck has the base instrument cluster and a second row rear seat belt is unbuckled:** \n  * When the ignition is first placed in the ON/RUN or ACC/ON/RUN position, a light corresponding to the specific unbuckled seat will turn on in the upper right portion of the instrument cluster display momentarily (replacing the configurable corner information) [1][2].\n  * If a second-row seat belt that was originally buckled at the start of the trip is unbuckled while driving, the Rear Seat Belt Reminder Light will change from the buckled symbol to the unbuckled symbol, and a chime will sound [2][20].",
+      "answer_eval": {
+        "correctness": 1.0,
+        "faithfulness": 1.0,
+        "relevance": 1.0
+      },
+      "latency": {
+        "total_seconds": 1.327166290000605,
+        "query_seconds": 0.0003183819990226766,
+        "retrieval_seconds": 0.023386364000543836,
+        "context_seconds": 6.97899995429907e-05,
+        "prompt_seconds": 6.312000550678931e-06,
+        "answer_seconds": 1.3033285829988017
+      },
+      "query_model": {
+        "llm_model": "ollama_chat/llama3.1:8b",
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "cost_usd": 0.0,
+        "cache_hit": true
+      },
+      "answer_model": {
+        "llm_model": "gemini/gemini-3.5-flash-lite",
+        "input_tokens": 7049,
+        "output_tokens": 245,
+        "cost_usd": 0.0027272000000000025,
+        "cache_hit": false
+      },
+      "cost_usd": 0.0027272000000000025
+    },
+    {
+      "question_id": "eval_qna_11",
+      "question": "Im a new Gladiator owner and reading the GETTING TO KNOW YOUR VEHICLE secton of my manual, and I want to understand Remote Start. Wat conditions must all be met before the engine will remote start, and how long will the engine run and how meny times can it be used in a row?",
+      "ground_truth_answer": "According to the GETTING TO KNOW YOUR VEHICLE section, the engine will only run for 15 minutes with Remote Start, and Remote Start can only be used twice. The ignition must be placed in the ON/RUN position before the Remote Start sequence can be repeated for a third cycle. All of the following conditions must be met before the engine will remote start: the gear selector is in PARK; the doors are closed; the hood is closed; the hazard switch is off; the brake switch is inactive (brake pedal not pressed); the battery is at an acceptable charge level; the panic button is not pushed; the system is not disabled from a previous Remote Start event; the Vehicle Security system indicator is flashing; the ignition is in the OFF position; the fuel level meets the minimum requirement; all removable doors are not removed; and the Malfunction Indicator Light is not illuminated. If an engine fault is present or the fuel level is low, the vehicle will start and then shut down in 10 seconds.",
+      "generated_answer": "Before the engine will remote start, all of the following conditions must be met:\n* Gear selector in PARK [1][19]\n* Doors closed [1][19]\n* Hood closed [1][19]\n* Hazard switch off [1][19]\n* Brake switch inactive (brake pedal not pressed) [1][19]\n* Battery at an acceptable charge level [11][19]\n* Panic button not pushed [11][19]\n* Fuel meets minimum requirement (or fuel level meets minimum requirement) [11][19]\n* System not disabled from previous Remote Start event [11][19]\n* Vehicle Security system indicator flashing (or Vehicle Security system not active) [11][19]\n* Ignition in OFF position [19]\n* All removable doors must not be removed [11][19]\n* Malfunction Indicator/Check Engine telltale is not illuminated (or Malfunction Indicator Light not illuminated) [11][19]\n* Water In Fuel telltale is not illuminated [11]\n* Wait To Start telltale is not illuminated [11]\n\nAdditionally, with Remote Start, the engine will only run for **15 minutes**, and Remote Start can only be used **twice** before the ignition must be placed in the ON/RUN position to repeat the sequence for a third cycle [1][19].",
+      "answer_eval": {
+        "correctness": 1.0,
+        "faithfulness": 1.0,
+        "relevance": 1.0
+      },
+      "latency": {
+        "total_seconds": 1.2243132010007685,
+        "query_seconds": 0.00016055199921538588,
+        "retrieval_seconds": 0.01508032300080231,
+        "context_seconds": 7.023200123512652e-05,
+        "prompt_seconds": 6.597998435609043e-06,
+        "answer_seconds": 1.2089570669995737
+      },
+      "query_model": {
+        "llm_model": "ollama_chat/llama3.1:8b",
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "cost_usd": 0.0,
+        "cache_hit": true
+      },
+      "answer_model": {
+        "llm_model": "gemini/gemini-3.5-flash-lite",
+        "input_tokens": 7105,
+        "output_tokens": 301,
+        "cost_usd": 0.0028840000000000046,
+        "cache_hit": false
+      },
+      "cost_usd": 0.0028840000000000046
+    },
+    {
+      "question_id": "eval_qna_69",
+      "question": "As a new Gladiator owner, when is FIRST gear specified in the manual transmission, both when parking and when starting from a standing position, and when crossing water?",
+      "ground_truth_answer": "According to the manual, FIRST gear is used in three situations. When parking, a manual transmission should be left in REVERSE or FIRST gear with the parking brake fully applied. You should also always use FIRST gear when starting from a standing position, after fully pressing the clutch pedal and lightly pressing the accelerator as you release it. When driving through water, shift into FIRST gear (manual transmission), or DRIVE (automatic transmission), with the transfer case in 4L, and proceed very slowly at a constant speed of 3 to 5 mph (5 to 8 km/h) maximum with light throttle, following the low and slow method.",
+      "generated_answer": "Based on the provided context:\n\n* **Starting from a standing position:** You should always use FIRST gear when starting from a standing position [17].\n* **Parking:** When leaving your vehicle, be certain to leave a manual transmission in REVERSE or FIRST gear [2]. \n* **Crossing water:** The provided context does not contain information about crossing water.",
+      "answer_eval": {
+        "correctness": 1.0,
+        "faithfulness": 1.0,
+        "relevance": 1.0
+      },
+      "latency": {
+        "total_seconds": 0.9201612199994997,
+        "query_seconds": 0.00010262099931424018,
+        "retrieval_seconds": 0.014613019000535132,
+        "context_seconds": 7.145900053728838e-05,
+        "prompt_seconds": 6.276000931393355e-06,
+        "answer_seconds": 0.9053249259995937
+      },
+      "query_model": {
+        "llm_model": "ollama_chat/llama3.1:8b",
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "cost_usd": 0.0,
+        "cache_hit": true
+      },
+      "answer_model": {
+        "llm_model": "gemini/gemini-3.5-flash-lite",
+        "input_tokens": 7167,
+        "output_tokens": 75,
+        "cost_usd": 0.002337600000000002,
+        "cache_hit": false
+      },
+      "cost_usd": 0.002337600000000002
+    },
+    {
+      "question_id": "eval_qna_86",
+      "question": "As a new Gladiator owner, I want to understand how the Automatic High Beam Headlamp Control works. How do I enable it using the Uconnect Settings, the headlight switch, and the multifunction lever? Which conditions on other vehicles or on my own windshield and camera could make it perform poorly?",
+      "ground_truth_answer": "The Automatic High Beam Headlamp Control (if equipped) uses a camera mounted on the vehicle's header to detect vehicle-specific light. It automatically switches from high beams to low beams until the approaching vehicle is out of view. To enable it, select \"ON\" under \"Auto Dim High Beams\" in the Uconnect Settings. Then turn the headlight switch to the AUTO position and place the multifunction lever in the high beam position. The headlight switch is on the left side of the instrument panel, and the High/Low Beam function is in the multifunction lever on the left side of the steering wheel. Pushing the lever toward the instrument panel switches to high beams. Performance can be affected in two ways. Broken, muddy, or obstructed headlights and taillights on vehicles in the field of view will cause your headlights to stay on high longer, closer to the other vehicle. Dirt, film, or other obstructions on the windshield or camera lens will cause the system to function improperly.",
+      "generated_answer": "To enable the Automatic High Beam Headlamp Control, you need to:\n* Select “ON” under “Auto Dim High Beams” within your Uconnect Settings [20].\n* Turn the headlight switch to the AUTO position [20].\n* Place the multifunction lever in the high beam position [20].\n\nThe system may perform poorly under the following conditions regarding other vehicles, your windshield, or the camera:\n* Broken, muddy, or obstructed headlights and taillights of vehicles in the field of view (which will cause the headlights to remain on longer, closer to the vehicle) [19, 20].\n* Dirt, film, and other obstructions on the windshield or camera lens [19, 20].",
+      "answer_eval": {
+        "correctness": 1.0,
+        "faithfulness": 1.0,
+        "relevance": 1.0
+      },
+      "latency": {
+        "total_seconds": 1.1395485350003582,
+        "query_seconds": 0.00016431800031568855,
+        "retrieval_seconds": 0.018466502999217482,
+        "context_seconds": 6.774099892936647e-05,
+        "prompt_seconds": 5.998001142870635e-06,
+        "answer_seconds": 1.1208000159986113
+      },
+      "query_model": {
+        "llm_model": "ollama_chat/llama3.1:8b",
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "cost_usd": 0.0,
+        "cache_hit": true
+      },
+      "answer_model": {
+        "llm_model": "gemini/gemini-3.5-flash-lite",
+        "input_tokens": 6000,
+        "output_tokens": 153,
+        "cost_usd": 0.002182500000000004,
+        "cache_hit": false
+      },
+      "cost_usd": 0.002182500000000004
+    },
+    {
+      "question_id": "eval_qna_13",
+      "question": "i got Jeep Gladiator and see KEYLESS ENTER N GO™ Passive Entry in manual, what it do exactly and can i turn it off??",
+      "ground_truth_answer": "According to the manual, the KEYLESS ENTER ‘N GO™ Passive Entry system (if equipped) is a feature that lets you lock and unlock the vehicle’s door(s) and tailgate without having to push the lock or unlock buttons on the key fob. The manual also notes that Passive Entry may be programmed on or off through Uconnect Settings (see page 199).",
+      "generated_answer": "The Passive Entry system is a feature that allows you to lock and unlock the vehicle’s doors and tailgate without having to push the key fob lock or unlock buttons [19]. \n\nYes, you can turn it off; the Passive Entry feature can be enabled or turned off through the Uconnect Settings [2][19].",
+      "answer_eval": {
+        "correctness": 1.0,
+        "faithfulness": 1.0,
+        "relevance": 1.0
+      },
+      "latency": {
+        "total_seconds": 0.8139819770003669,
+        "query_seconds": 0.00016569800027355086,
+        "retrieval_seconds": 0.01525362200118252,
+        "context_seconds": 7.082900083332788e-05,
+        "prompt_seconds": 6.969999958528206e-06,
+        "answer_seconds": 0.7984453490007581
+      },
+      "query_model": {
+        "llm_model": "ollama_chat/llama3.1:8b",
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "cost_usd": 0.0,
+        "cache_hit": true
+      },
+      "answer_model": {
+        "llm_model": "gemini/gemini-3.5-flash-lite",
+        "input_tokens": 6940,
+        "output_tokens": 67,
+        "cost_usd": 0.0022495000000000015,
+        "cache_hit": false
+      },
+      "cost_usd": 0.0022495000000000015
+    },
+    {
+      "question_id": "eval_qna_17",
+      "question": "i want take off rear doors on my gladiator, what I do with the hinge pin nut and what tool need for it?",
+      "ground_truth_answer": "To remove the rear doors, you take the hinge pin nuts off the upper and lower outside hinges using a #T50 Torx head driver. The hinge pin nuts can be stowed in the Fastener Bin under the rear seat. Also, when you reinstall the door, do not overtighten, because hinge pins can break if overtightened during door reinstall (Max Torque: 5.88 ft·lb / 8 N·m).",
+      "generated_answer": "To remove the rear doors, you need to remove the hinge pin nuts from the upper and lower outside hinges using a #T50 Torx head driver [5]. \n\nThe hinge pin nuts can be stowed in the Fastener Bin located under the rear seat [2][5].",
+      "answer_eval": {
+        "correctness": 1.0,
+        "faithfulness": 1.0,
+        "relevance": 1.0
+      },
+      "latency": {
+        "total_seconds": 0.8605874560016673,
+        "query_seconds": 0.00016227800006163307,
+        "retrieval_seconds": 0.01567157200042857,
+        "context_seconds": 8.385700130020268e-05,
+        "prompt_seconds": 6.235999535419978e-06,
+        "answer_seconds": 0.844625294999787
+      },
+      "query_model": {
+        "llm_model": "ollama_chat/llama3.1:8b",
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "cost_usd": 0.0,
+        "cache_hit": true
+      },
+      "answer_model": {
+        "llm_model": "gemini/gemini-3.5-flash-lite",
+        "input_tokens": 6620,
+        "output_tokens": 59,
+        "cost_usd": 0.0021335000000000034,
+        "cache_hit": false
+      },
+      "cost_usd": 0.0021335000000000034
+    },
+    {
+      "question_id": "eval_qna_28",
+      "question": "In the GETTING TO KNOW YOUR VEHICLE section of my Gladiator's manual, what does it say about using the Recirculation button with the manual climate controls, and why is it not allowed in Defrost mode?",
+      "ground_truth_answer": "The manual says that pushing the Recirculation button on the faceplate switches the system between recirculation mode and outside air mode. The Recirculation indicator and the A/C indicator (if equipped) illuminate when the button is pressed. Recirculation can be used when outside conditions such as smoke, odors, dust, or high humidity are present, and it can be used in all modes except Defrost. It may be unavailable if conditions exist that could cause fogging on the inside of the windshield. The A/C can be deselected manually without disturbing the mode control selection. Continuous use may make the inside air stuffy and cause window fogging, so extended use is not recommended. On systems with Manual Climate Controls, Recirculation is not allowed in Defrost mode in order to improve window clearing operation. It is disabled automatically if Defrost is selected. If you try to use Recirculation in this mode, the LED on the control button blinks and then turns off.",
+      "generated_answer": "On systems with Manual Climate Controls, the Recirculation mode is not allowed in Defrost mode to improve window clearing operation [1][20].",
+      "answer_eval": {
+        "correctness": 1.0,
+        "faithfulness": 1.0,
+        "relevance": 1.0
+      },
+      "latency": {
+        "total_seconds": 0.7762889679997897,
+        "query_seconds": 0.00015645200073777232,
+        "retrieval_seconds": 0.014867519999825163,
+        "context_seconds": 6.92489993525669e-05,
+        "prompt_seconds": 6.30699832981918e-06,
+        "answer_seconds": 0.7611126359988702
+      },
+      "query_model": {
+        "llm_model": "ollama_chat/llama3.1:8b",
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "cost_usd": 0.0,
+        "cache_hit": true
+      },
+      "answer_model": {
+        "llm_model": "gemini/gemini-3.5-flash-lite",
+        "input_tokens": 6824,
+        "output_tokens": 30,
+        "cost_usd": 0.0021221999999999977,
+        "cache_hit": false
+      },
+      "cost_usd": 0.0021221999999999977
+    },
+    {
+      "question_id": "eval_qna_31",
+      "question": "whats ports are in the Media Hub on my Gladiator and where is it?",
+      "ground_truth_answer": "The Media Hub is located on the instrument panel, below the climate controls. Behind the media hub access door, it contains one AUX port, a Type C USB port, and one standard (Type A) USB port. Both USB ports allow you to play music from smartphones or USB devices through the vehicle’s sound system.",
+      "generated_answer": "The Media Hub contains one AUX port, a Type C USB port, and one standard USB port [1]. \n\nThe Media Hub is located on the instrument panel, below the climate controls, behind the media hub access door [1].",
+      "answer_eval": {
+        "correctness": 1.0,
+        "faithfulness": 1.0,
+        "relevance": 1.0
+      },
+      "latency": {
+        "total_seconds": 0.9284694329999184,
+        "query_seconds": 0.0004120879984839121,
+        "retrieval_seconds": 0.023386512000797666,
+        "context_seconds": 8.158899981935974e-05,
+        "prompt_seconds": 1.0655001460690983e-05,
+        "answer_seconds": 0.9045063630001096
+      },
+      "query_model": {
+        "llm_model": "ollama_chat/llama3.1:8b",
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "cost_usd": 0.0,
+        "cache_hit": true
+      },
+      "answer_model": {
+        "llm_model": "gemini/gemini-3.5-flash-lite",
+        "input_tokens": 6449,
+        "output_tokens": 48,
+        "cost_usd": 0.0020546999999999996,
+        "cache_hit": false
+      },
+      "cost_usd": 0.0020546999999999996
+    },
+    {
+      "question_id": "eval_qna_35",
+      "question": "Marcus Delgado, who owns a 2023 JT Gladiator, is reinstalling the rear window and quarter panel cover assemblies on his soft top after removing them for a weekend trip. In what order should he install them, and what important notes and cautions in the manual should he keep in mind so he does not damage the soft top or vehicle?",
+      "ground_truth_answer": "The manual says that both quarter panel cover assemblies and the rear window must ALL be removed together or installed together. The cautions say that failing to follow all of the install steps could damage the soft top or vehicle, and that the quarter panel cover assemblies and rear window must be either all in or all out. To install them after they were previously removed: 1) Guide the top of the quarter panel cover assembly up into the retainer. 2) Engage the plastic retainers on the front of the cover assembly (toward the front of the vehicle), starting at the top and working downward. The manual notes it is critical that these retainers are fully engaged before the vehicle resumes motion. 3) Secure the hook-and-loop fastener at the upper front corner of each quarter panel cover assembly by pressing firmly. 4) From either side, guide the rear window into the retainer while keeping the window level. 5) Engage the retainer along the bottom of the rear window, beginning on the left side of the vehicle and working toward the center. Then move to the right side and continue from the center to the right until the window is secured in the lower retainer. 6) Engage the vertical retainers up the right and left sides of the rear window. 7) Tuck the rear window under the soft top fabric and press firmly. 8) Engage the rear window retainers in the lower right and left corners.",
+      "generated_answer": "Based on the provided manual, Marcus Delgado should keep the following instructions, notes, and cautions in mind:\n\n**Installation Order:**\nBoth quarter panel cover assemblies and the rear window must be **installed together** [1]. If they were previously removed, the installation steps are:\n1. **Quarter Panel Cover Assemblies:**\n   - Guide the top of the quarter panel cover assembly up into the retainer [1].\n   - Engage the plastic retainers on the front of the cover assembly (toward the front of the vehicle) starting at the top and working downward [1].\n   - Secure the hook-and-loop fastener at the upper front corner of each quarter panel cover assembly by pressing firmly [2].\n2. **Rear Window:**\n   - Guide the rear window into the retainer from either side while keeping the window level [2].\n   - Engage the retainer along the bottom of the rear window beginning on the left side and working toward the center, then from the center to the right side until secured in the lower retainer [2].\n   - Engage the vertical retainers up the right and left side of the rear window [2].\n   - Tuck the rear window under the soft top fabric and press firmly [2][3].\n   - Engage the rear window retainers in the lower right and left corners [3].\n\n**Important Notes and Cautions:**\n* **All In or All Out:** Both quarter panel cover assemblies and the rear window must *all* be removed together or installed together (they must be either all in or all out) [1][3].\n* **Retainer Engagement:** It is critical that the retainers are fully engaged before the vehicle resumes motion [2].\n* **Caution:** Failure to follow all quarter panel cover assembly and rear window installation steps could result in damage to the soft top or vehicle [2].",
+      "answer_eval": {
+        "correctness": 1.0,
+        "faithfulness": 1.0,
+        "relevance": 1.0
+      },
+      "latency": {
+        "total_seconds": 1.5341895440014923,
+        "query_seconds": 0.0002917929996328894,
+        "retrieval_seconds": 0.0288591649987211,
+        "context_seconds": 7.424199975503143e-05,
+        "prompt_seconds": 6.445001417887397e-06,
+        "answer_seconds": 1.5049060769997595
+      },
+      "query_model": {
+        "llm_model": "ollama_chat/llama3.1:8b",
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "cost_usd": 0.0,
+        "cache_hit": true
+      },
+      "answer_model": {
+        "llm_model": "gemini/gemini-3.5-flash-lite",
+        "input_tokens": 6836,
+        "output_tokens": 383,
+        "cost_usd": 0.0030082999999999985,
+        "cache_hit": false
+      },
+      "cost_usd": 0.0030082999999999985
+    },
+    {
+      "question_id": "eval_qna_94",
+      "question": "I got new Gladiator and wanna know about USB, how it work for playing music and charging? Like Auto Play thing when I plug in USB device, and where the USB ports at, which one can play media and which one only charge?",
+      "ground_truth_answer": "According to the manual, the Auto Play feature starts playing music as soon as a USB Media device is connected to one of the vehicle's Media USB ports, when the feature is turned on (you can press \"Off\" to turn it off). USB Mode is also entered by inserting a USB device into the USB port, by pressing the USB button on the left side of the touchscreen, or by choosing Source Select and then USB 1 or 2 (if equipped). As for the ports, the Media Hub is on the instrument panel below the climate controls. Behind its access door it has one AUX port, a Type C USB port and one standard USB port. Both of these USB ports let you play music from smartphones or USB devices through the vehicle's sound system, and plugging in a smartphone may activate Android Auto or Apple CarPlay, if equipped. The Smart Charging USB ports power your device for up to an hour after the vehicle is turned off. Both ports share a single data connection, so you cannot switch between Type A and Type C. If a device is in each port, a message appears so you can pick which device to use. The Type C and Type A charge-only ports can be used at the same time but not while playing media, and when both are in use they charge at a reduced rate. Inside the center console, a second USB port is for charging only, though depending on the vehicle's specifications it may have playback capabilities. A third and fourth USB port, behind the center console above the power inverter, are charge only.",
+      "generated_answer": "Based on the provided documents, here is how the USB ports and music/charging features work:\n\n* **Where the USB ports are located and their functions:**\n  * **Media Hub:** Located on the instrument panel below the climate controls (behind the access door), it contains a Type C USB port and a standard USB port that allow you to play music from smartphones or USB devices through the vehicle's sound system, as well as charge your devices [1]. \n  * **Center Console / Second USB Port:** Located inside the center console, there is a second USB port that allows you to charge USB devices, and depending on your vehicle's specifications, may also contain playback capabilities to play music [20]. \n  * **Back of the Center Console (Third and Fourth Ports):** Located behind the center console above the power inverter, these two ports are **charge only** [19]. \n\n* **How playing music and Auto Play/Plug-in work:**\n  * Plugging a device or smartphone into a media USB port lets you play music through the sound system [1] and can activate Android Auto™ or Apple CarPlay® features (if equipped) [1]. \n  * USB Mode is entered by inserting a USB device into the USB port, selecting the USB button on the touchscreen, or selecting the Source Select/Select Source button and choosing USB 1 or 2 [18].\n  * Once connected to a USB port, a device begins charging and is ready for use with the system [20]. \n\n* **Charging details and restrictions:**\n  * Smart Charging USB ports supply power to devices for up to an hour after the vehicle is turned off [1, 20].\n  * Charge-only USB ports should be used for unsupported devices [19].\n  * Type C and Type A charge-only ports can be used at the same time, but cannot be used simultaneously while playing media; when used together, they charge at a reduced rate [20].",
+      "answer_eval": {
+        "correctness": 1.0,
+        "faithfulness": 1.0,
+        "relevance": 1.0
+      },
+      "latency": {
+        "total_seconds": 1.7461680899996281,
+        "query_seconds": 0.00015529300071648322,
+        "retrieval_seconds": 0.016375402001358452,
+        "context_seconds": 7.275499956449494e-05,
+        "prompt_seconds": 5.978999979561195e-06,
+        "answer_seconds": 1.7295121099996322
+      },
+      "query_model": {
+        "llm_model": "ollama_chat/llama3.1:8b",
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "cost_usd": 0.0,
+        "cache_hit": true
+      },
+      "answer_model": {
+        "llm_model": "gemini/gemini-3.5-flash-lite",
+        "input_tokens": 6208,
+        "output_tokens": 416,
+        "cost_usd": 0.0029023999999999994,
+        "cache_hit": false
+      },
+      "cost_usd": 0.0029023999999999994
+    },
+    {
+      "question_id": "eval_qna_3",
+      "question": "Where can I find information about the Keyless Enter \"n Go Ignition in the owner manual?",
+      "ground_truth_answer": "The Keyless Enter \"n Go™ Ignition is listed under the Ignition Switch section, on page 17 of the manual. This section comes after the Keys and Sentry Key sections and before the Remote Start sections.",
+      "generated_answer": "Information about the Keyless Enter 'n Go™ Ignition can be found on page 17 [14].",
+      "answer_eval": {
+        "correctness": 1.0,
+        "faithfulness": 1.0,
+        "relevance": 1.0
+      },
+      "latency": {
+        "total_seconds": 0.8116003019986238,
+        "query_seconds": 0.00010375900092185475,
+        "retrieval_seconds": 0.015719437998996,
+        "context_seconds": 7.321100019908044e-05,
+        "prompt_seconds": 6.920001396792941e-06,
+        "answer_seconds": 0.7956683159991371
+      },
+      "query_model": {
+        "llm_model": "ollama_chat/llama3.1:8b",
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "cost_usd": 0.0,
+        "cache_hit": true
+      },
+      "answer_model": {
+        "llm_model": "gemini/gemini-3.5-flash-lite",
+        "input_tokens": 6244,
+        "output_tokens": 23,
+        "cost_usd": 0.0019307000000000005,
+        "cache_hit": false
+      },
+      "cost_usd": 0.0019307000000000005
+    },
+    {
+      "question_id": "eval_qna_14",
+      "question": "Wat happens when I use Pasive Entry Unlock on my Gladiator, like what lites come on and how long dose it stay on, and will it relock if I dont open a door?",
+      "ground_truth_answer": "Passive Entry Unlock starts Headlight Illumination On Approach, which turns on the low beams, license plate lamp, and parking lights. The duration is set in the Uconnect Settings to 0, 30, 60, or 90 seconds. It also makes the turn signal lights flash twice. If the vehicle is unlocked by Passive Entry and no door is opened within 60 seconds, the vehicle will relock and, if equipped, will arm the Vehicle Security system.",
+      "generated_answer": "When you use Passive Entry Unlock, it initiates Headlight Illumination On Approach (low beams, license plate lamp, and parking lights) for whichever duration is set within the Uconnect Settings, which can be 0, 30, 60, or 90 seconds [20]. It also initiates two flashes of the turn signal lights [20]. \n\nAdditionally, if the vehicle is unlocked by Passive Entry and no door is opened within 60 seconds, the vehicle will relock and, if equipped, will arm the Vehicle Security system [20].",
+      "answer_eval": {
+        "correctness": 1.0,
+        "faithfulness": 1.0,
+        "relevance": 1.0
+      },
+      "latency": {
+        "total_seconds": 1.0250834790003864,
+        "query_seconds": 0.00010304000170435756,
+        "retrieval_seconds": 0.01583610200032126,
+        "context_seconds": 7.500000174331944e-05,
+        "prompt_seconds": 7.721000656601973e-06,
+        "answer_seconds": 1.0090319409991935
+      },
+      "query_model": {
+        "llm_model": "ollama_chat/llama3.1:8b",
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "cost_usd": 0.0,
+        "cache_hit": true
+      },
+      "answer_model": {
+        "llm_model": "gemini/gemini-3.5-flash-lite",
+        "input_tokens": 6915,
+        "output_tokens": 118,
+        "cost_usd": 0.0023694999999999966,
+        "cache_hit": false
+      },
+      "cost_usd": 0.0023694999999999966
+    },
+    {
+      "question_id": "eval_qna_81",
+      "question": "As a Jeep Gladiator owner with a Four-Wheel Drive model, how do I prepare my vehicle for recreational towing, and what does the Off Road+ display show for each four-wheel drive mode?",
+      "ground_truth_answer": "For recreational towing of a Four-Wheel Drive model, the transfer case must be shifted into N (Neutral). The automatic transmission must be in PARK, or a manual transmission must be in gear (NOT in NEUTRAL). To shift into N, bring the vehicle to a complete stop on level ground, press and hold the brake pedal, shift the automatic transmission into NEUTRAL or press the clutch pedal on a manual transmission, turn the engine off, shift the transfer case lever into N (Neutral), start the engine, and then shift the transmission into DRIVE or the next step of the procedure. Flat towing is done in the forward direction, while dolly towing (front or rear) is not allowed. Towing on a trailer is fine. On the Off Road+ display, which appears when the Off Road+ button is pushed, the messages depend on the Four-Wheel Drive mode. In 2H the message is Off Road+ Unavailable, Shift to 4WD. In 4H it is 4WD High Off Road+ Active. In 4L it is 4WD Low Off Road+ Active. All messages clear from the display after five seconds.",
+      "generated_answer": "To prepare your Four-Wheel Drive vehicle for recreational towing, follow this procedure:\n\n1. Bring the vehicle to a complete stop on level ground [1].\n2. Press and hold the brake pedal [1].\n3. Shift the automatic transmission into NEUTRAL or press the clutch pedal on a manual transmission [1].\n4. Turn the engine off [1].\n5. Shift the transfer case lever into N (Neutral) [1].\n6. Start the engine [1].\n7. Shift the transmission into DRIVE or REVERSE [1].\n8. Release the brake pedal (and clutch pedal on manual transmissions) for five seconds and ensure that there is no vehicle movement [1].\n9. Repeat steps 7 and 8 with the automatic transmission in DRIVE or the manual transmission in first gear [1].\n10. Turn the engine off [1].\n11. Firmly apply the parking brake [1].\n12. Shift the transmission into PARK or place the manual transmission in gear (NOT in NEUTRAL) [1].\n\nAdditionally, ensure you tow only in the forward direction [1]. \n\nRegarding the **Off Road+** display, when active, the following features will display:\n* The OFF ROAD+ telltale will illuminate in the Instrument Cluster Display [10].\n* A mode specific message will display in the Instrument Cluster Display [10].\n* Off Road pages will launch on the radio head-unit (if equipped) [10].\n* The Off Road Camera will launch (if equipped) [10].",
+      "answer_eval": {
+        "correctness": 1.0,
+        "faithfulness": 1.0,
+        "relevance": 1.0
+      },
+      "latency": {
+        "total_seconds": 1.3428519330009294,
+        "query_seconds": 0.0001229739991686074,
+        "retrieval_seconds": 0.015569074999802979,
+        "context_seconds": 7.42150004953146e-05,
+        "prompt_seconds": 5.871999746887013e-06,
+        "answer_seconds": 1.3270369470010337
+      },
+      "query_model": {
+        "llm_model": "ollama_chat/llama3.1:8b",
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "cost_usd": 0.0,
+        "cache_hit": true
+      },
+      "answer_model": {
+        "llm_model": "gemini/gemini-3.5-flash-lite",
+        "input_tokens": 6096,
+        "output_tokens": 326,
+        "cost_usd": 0.0026438000000000017,
+        "cache_hit": false
+      },
+      "cost_usd": 0.0026438000000000017
+    }
+  ]
+}

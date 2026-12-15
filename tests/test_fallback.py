@@ -1,3 +1,4 @@
+import dataclasses
 import os
 from unittest.mock import patch
 
@@ -16,7 +17,6 @@ from src.nodes.fallback.fallback import run_fallback
 from src.nodes.fallback.output import FallbackOutput
 from src.nodes.grader.output import GraderOutput
 from src.nodes.producer.output import ProducerOutput
-from src.nodes.router.output import RouterOutput
 from src.nodes.tool.output import ToolOutput
 from src.nodes.verifier.output import VerifierOutput
 from src.rag_stage import AnswerBlock, AnswerEvalBlock, ContextBlock, PromptBlock, RetrieveBlock, RetrieveEvalBlock
@@ -41,7 +41,6 @@ FAILING_VERIFICATION = VerifierOutput(
     answer_eval=AnswerEvalBlock(groundedness_score=0.0, relevance_score=1.0), is_passed=False, reason="not grounded",
 )
 
-FAKE_ROUTER_OUTPUT = RouterOutput(route="vector_search", reason="needs documents")
 FAKE_TOOL_OUTPUT = ToolOutput(retrieve=RetrieveBlock(status_state="successful", status_message=""))
 FAKE_PRODUCER_OUTPUT = ProducerOutput(
     context=ContextBlock(context_text="passages", chunk_ids=["acme_1"]),
@@ -129,15 +128,16 @@ def run_loop_with(grade, verification):
     Output: the AgentState from run_loop with every LLM node and the tool mocked.
     """
     app_config = load_config(CONFIG_FILE_PATH)
+    # Cache off, so the test makes no embedding call and writes no cache file
+    app_config = dataclasses.replace(app_config, cache=dataclasses.replace(app_config.cache, enabled=False))
 
-    with patch("src.loop.run_router", return_value=(FAKE_ROUTER_OUTPUT, FAKE_USAGE)):
-        with patch("src.loop.run_tool", return_value=(FAKE_TOOL_OUTPUT, None)):
-            with patch("src.loop.run_grader", return_value=(grade, FAKE_USAGE)):
-                with patch("src.loop.run_grade_failure_retry", return_value=(None, FAKE_USAGE)):
-                    with patch("src.loop.run_producer", return_value=(FAKE_PRODUCER_OUTPUT, FAKE_USAGE)):
-                        with patch("src.loop.run_verifier", return_value=(verification, FAKE_USAGE)):
-                            with patch("src.loop.run_verify_failure_retry", return_value=(None, FAKE_USAGE)):
-                                state = run_loop(QUESTION_ID, QUESTION, app_config)
+    with patch("src.loop.run_tool", return_value=(FAKE_TOOL_OUTPUT, None)):
+        with patch("src.loop.run_grader", return_value=(grade, FAKE_USAGE)):
+            with patch("src.loop.run_grade_failure_retry", return_value=(None, FAKE_USAGE)):
+                with patch("src.loop.run_producer", return_value=(FAKE_PRODUCER_OUTPUT, FAKE_USAGE)):
+                    with patch("src.loop.run_verifier", return_value=(verification, FAKE_USAGE)):
+                        with patch("src.loop.run_verify_failure_retry", return_value=(None, FAKE_USAGE)):
+                            state = run_loop(QUESTION_ID, QUESTION, app_config)
 
     return state, app_config
 
