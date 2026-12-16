@@ -1,0 +1,883 @@
+{
+  "metadata": {
+    "questions_file": "test_files/finance_10k_test_questions.json",
+    "build_hash": "21359dfb8c34",
+    "setup_hash": "01b00d1f8ca0",
+    "run_time": "2026-12-15T19:55:44",
+    "random_seed": 42,
+    "number_of_questions": 26,
+    "models": {
+      "question_rewrite": "ollama_chat/llama3.1:8b",
+      "cache": "openai/text-embedding-3-small",
+      "grader": "anthropic/claude-haiku-5-5",
+      "grade_failure_retry": "openai/gpt-4.1-mini",
+      "producer": "gemini/gemini-3.5-flash-lite",
+      "verifier": "openai/gpt-4.1-mini",
+      "verify_failure_retry": "anthropic/claude-haiku-5-5"
+    }
+  },
+  "questions": [
+    {
+      "question_id": "eval_qna_31",
+      "question": "Im reviewing Amazons 2019 10-K and tryng to understand how AWS shows up in the companys cost structure. Can you explane which expense categories, like technology and content and marketing, mention AWS and what kinds of costs are inclded in each of them?",
+      "standalone_question": "Im reviewing Amazons 2019 10-K and tryng to understand how AWS shows up in the companys cost structure. Can you explane which expense categories, like technology and content and marketing, mention AWS and what kinds of costs are inclded in each of them?",
+      "chat_history": [],
+      "output": "AWS is mentioned in the following expense categories: Technology and Content, which includes infrastructure costs necessary to support AWS and other Amazon businesses (such as servers, networking equipment, and data center related depreciation and amortization, rent, utilities, and other expenses), and Marketing, which includes sales commissions related to AWS. Source: data/financebench-10k/AMAZON_2019_10K.pdf, page 44.",
+      "stop_reason": "cache_hit",
+      "cache_hit": true,
+      "cache_similarity": 0.9999996641332435,
+      "cache_matched_question": "Im reviewing Amazons 2019 10-K and tryng to understand how AWS shows up in the companys cost structure. Can you explane which expense categories, like technology and content and marketing, mention AWS and what kinds of costs are inclded in each of them?",
+      "grade_failure_retry_count": 0,
+      "verify_failure_retry_count": 0,
+      "search_queries": [
+        "Im reviewing Amazons 2019 10-K and tryng to understand how AWS shows up in the companys cost structure. Can you explane which expense categories, like technology and content and marketing, mention AWS and what kinds of costs are inclded in each of them?"
+      ],
+      "grader_runs": [],
+      "answers": [],
+      "verifier_runs": [],
+      "total_seconds": 0.49639225006103516,
+      "total_input_tokens": 58,
+      "total_output_tokens": 0,
+      "total_cost_usd": 1.1600000000000001e-06
+    },
+    {
+      "question_id": "eval_qna_71",
+      "question": "Hi, i am looking at this Adobe notes to financial statement (not AES one, but i compare for my utility coverage) and i am confuse about fiscal 2014. Can you tell me what the filing say about intangible asset impairment in fiscal 2014 and also the goodwill test they done in fiscal 2015, like what method they use for fair value and did they find any goodwill impairment? Also how the intangible assets get amortize and what the weighted average useful lifes is for things like purchased technology and customer contracts, so i can see if fiscal 2014 had any impairment risk to the capital allocation view?",
+      "standalone_question": "Hi, i am looking at this Adobe notes to financial statement (not AES one, but i compare for my utility coverage) and i am confuse about fiscal 2014. Can you tell me what the filing say about intangible asset impairment in fiscal 2014 and also the goodwill test they done in fiscal 2015, like what method they use for fair value and did they find any goodwill impairment? Also how the intangible assets get amortize and what the weighted average useful lifes is for things like purchased technology and customer contracts, so i can see if fiscal 2014 had any impairment risk to the capital allocation view?",
+      "chat_history": [],
+      "output": "According to Adobe's filing (ADOBE_2015_10K.pdf, pages [67, 68]), Adobe did not recognize any intangible asset impairment charges in fiscal 2014. For the goodwill test done in fiscal 2015, Adobe evaluated goodwill for impairment by comparing the fair value of each reporting segment to its carrying value using the equal weighting of the market approach (based on comparable publicly traded companies) and the income approach (based on estimated discounted future cash flows), and they determined there was no impairment of goodwill. Intangible assets with finite lives are amortized based on the pattern in which economic benefits will be consumed or on a straight-line basis when the consumption pattern is not apparent, over estimated useful lives ranging from 1 to 14 years in fiscal 2015.",
+      "stop_reason": "cache_hit",
+      "cache_hit": true,
+      "cache_similarity": 0.9999991160277129,
+      "cache_matched_question": "Hi, i am looking at this Adobe notes to financial statement (not AES one, but i compare for my utility coverage) and i am confuse about fiscal 2014. Can you tell me what the filing say about intangible asset impairment in fiscal 2014 and also the goodwill test they done in fiscal 2015, like what method they use for fair value and did they find any goodwill impairment? Also how the intangible assets get amortize and what the weighted average useful lifes is for things like purchased technology and customer contracts, so i can see if fiscal 2014 had any impairment risk to the capital allocation view?",
+      "grade_failure_retry_count": 0,
+      "verify_failure_retry_count": 0,
+      "search_queries": [
+        "Hi, i am looking at this Adobe notes to financial statement (not AES one, but i compare for my utility coverage) and i am confuse about fiscal 2014. Can you tell me what the filing say about intangible asset impairment in fiscal 2014 and also the goodwill test they done in fiscal 2015, like what method they use for fair value and did they find any goodwill impairment? Also how the intangible assets get amortize and what the weighted average useful lifes is for things like purchased technology and customer contracts, so i can see if fiscal 2014 had any impairment risk to the capital allocation view?"
+      ],
+      "grader_runs": [],
+      "answers": [],
+      "verifier_runs": [],
+      "total_seconds": 0.38381218910217285,
+      "total_input_tokens": 127,
+      "total_output_tokens": 0,
+      "total_cost_usd": 2.5400000000000002e-06
+    },
+    {
+      "question_id": "eval_qna_53",
+      "question": "Adobe business combinations purchase price allocation: how does Adobe estimate fair value of deferred revenue and equity awards in purchase accounting, and how was the Marketo $4.73 billion purchase price split between goodwill, identifiable intangibles, and net liabilities, compared with Fotolia and Neolane allocations?",
+      "standalone_question": "Adobe business combinations purchase price allocation: how does Adobe estimate fair value of deferred revenue and equity awards in purchase accounting, and how was the Marketo $4.73 billion purchase price split between goodwill, identifiable intangibles, and net liabilities, compared with Fotolia and Neolane allocations?",
+      "chat_history": [],
+      "output": "I could not produce a verified answer to this question.",
+      "stop_reason": "max_grade_failure_retries",
+      "cache_hit": false,
+      "cache_similarity": 0.5274202622891923,
+      "cache_matched_question": "Hi, i am looking at this Adobe notes to financial statement (not AES one, but i compare for my utility coverage) and i am confuse about fiscal 2014. Can you tell me what the filing say about intangible asset impairment in fiscal 2014 and also the goodwill test they done in fiscal 2015, like what method they use for fair value and did they find any goodwill impairment? Also how the intangible assets get amortize and what the weighted average useful lifes is for things like purchased technology and customer contracts, so i can see if fiscal 2014 had any impairment risk to the capital allocation view?",
+      "grade_failure_retry_count": 2,
+      "verify_failure_retry_count": 0,
+      "search_queries": [
+        "Adobe business combinations purchase price allocation: how does Adobe estimate fair value of deferred revenue and equity awards in purchase accounting, and how was the Marketo $4.73 billion purchase price split between goodwill, identifiable intangibles, and net liabilities, compared with Fotolia and Neolane allocations?",
+        "Adobe purchase price allocation deferred revenue fair value estimation equity awards valuation Marketo Fotolia Neolane goodwill identifiable intangibles net liabilities",
+        "Adobe Neolane purchase price allocation goodwill identifiable intangibles net liabilities deferred revenue fair value equity awards valuation methodology"
+      ],
+      "grader_runs": [
+        {
+          "attempt": 0,
+          "search_query": "Adobe business combinations purchase price allocation: how does Adobe estimate fair value of deferred revenue and equity awards in purchase accounting, and how was the Marketo $4.73 billion purchase price split between goodwill, identifiable intangibles, and net liabilities, compared with Fotolia and Neolane allocations?",
+          "relevance_score": 0.3,
+          "is_passed": false,
+          "reason": "Passage 2 (rank 2) gives the final Marketo split: goodwill $3,459M, identifiable intangibles $1,468M, net liabilities $194M, total $4,733M. Passages 3 and 5 (ranks 3 and 5) give the Fotolia split: goodwill $745.1M, intangibles $204.4M, net liabilities $142.0M. Missing: no passage explains how Adobe estimates fair value of deferred revenue or equity awards, and the Neolane allocation is cut off before any figures appear. Passage 1 (rank 1) only notes that deferred revenue valuation was pending."
+        },
+        {
+          "attempt": 1,
+          "search_query": "Adobe purchase price allocation deferred revenue fair value estimation equity awards valuation Marketo Fotolia Neolane goodwill identifiable intangibles net liabilities",
+          "relevance_score": 0.4,
+          "is_passed": false,
+          "reason": "Passage 3 (ranked 3) gives the final Marketo allocation: intangibles $1,468M, net liabilities $(194)M, goodwill $3,459M, total $4,733M, matching the $4.73B purchase price. Passages 1 and 4/5 give Fotolia's split ($745.1M goodwill, $204.4M intangibles, $142.0M net liabilities) and Passage 2 gives the same Fotolia figures, but Neolane's allocation appears only as a truncated lead-in with no numbers. Nothing in any passage describes how Adobe estimates fair value of deferred revenue or equity awards in purchase accounting; passages only mention those items as subject to valuation or adjustment. Key pieces are missing: the Neolane allocation and the deferred revenue and equity award valuation methodology."
+        },
+        {
+          "attempt": 2,
+          "search_query": "Adobe Neolane purchase price allocation goodwill identifiable intangibles net liabilities deferred revenue fair value equity awards valuation methodology",
+          "relevance_score": 0.4,
+          "is_passed": false,
+          "reason": "Passages [1], [2] and [5] give the Marketo split (about $4,733M total, $1,468M intangibles, $194M net liabilities, $3,459M goodwill in [2]). Passage [3] gives Fotolia ($807.5M: $745.1M goodwill, $204.4M intangibles, $142.0M net liabilities) and passage [4] gives Neolane ($616.7M: $515.2M goodwill, $115.0M intangibles, $13.5M net liabilities). Missing: no passage explains how Adobe estimates fair value of deferred revenue or equity awards in purchase accounting. Passage [1] mentions only that deferred revenue valuation was pending finalization, and passage [3] mentions equity awards only as an adjustment area."
+        }
+      ],
+      "answers": [],
+      "verifier_runs": [],
+      "total_seconds": 66.24816226959229,
+      "total_input_tokens": 10648,
+      "total_output_tokens": 1458,
+      "total_cost_usd": 0.00226118
+    },
+    {
+      "question_id": "eval_qna_27",
+      "question": "In the auditor's report for Amazon's 2019 10-K, waht does the critical audit matter on uncertan tax positions say about the company beeing subject to income taxes in the U.S. and foregin jurisdictions, and how much did Amazon accrue for tax contingencies as of December 31, 2019?",
+      "standalone_question": "In the auditor's report for Amazon's 2019 10-K, waht does the critical audit matter on uncertan tax positions say about the company beeing subject to income taxes in the U.S. and foregin jurisdictions, and how much did Amazon accrue for tax contingencies as of December 31, 2019?",
+      "chat_history": [],
+      "output": "The critical audit matter on uncertain tax positions states that the Company is subject to income taxes in the U.S. and numerous foreign jurisdictions and, as discussed in Note 9 of the consolidated financial statements, during the ordinary course of business, there are many tax positions for which the ultimate tax determination is uncertain (Passage [4], pages 35-36). As of December 31, 2019, the Company accrued liabilities of $3.9 billion for various tax contingencies (Passage [4], page 35).",
+      "stop_reason": "cache_hit",
+      "cache_hit": true,
+      "cache_similarity": 1.0,
+      "cache_matched_question": "In the auditor's report for Amazon's 2019 10-K, waht does the critical audit matter on uncertan tax positions say about the company beeing subject to income taxes in the U.S. and foregin jurisdictions, and how much did Amazon accrue for tax contingencies as of December 31, 2019?",
+      "grade_failure_retry_count": 0,
+      "verify_failure_retry_count": 0,
+      "search_queries": [
+        "In the auditor's report for Amazon's 2019 10-K, waht does the critical audit matter on uncertan tax positions say about the company beeing subject to income taxes in the U.S. and foregin jurisdictions, and how much did Amazon accrue for tax contingencies as of December 31, 2019?"
+      ],
+      "grader_runs": [],
+      "answers": [],
+      "verifier_runs": [],
+      "total_seconds": 0.433276891708374,
+      "total_input_tokens": 68,
+      "total_output_tokens": 0,
+      "total_cost_usd": 1.3600000000000001e-06
+    },
+    {
+      "question_id": "eval_qna_29",
+      "question": "Im reviewing Amazon's annual report notes and I want to be shure I understnad how the company is organised: wich three operating segments does Amazon list, and how does North Amerca fit into that structure, as described in Note 1 on the description of business?",
+      "standalone_question": "Im reviewing Amazon's annual report notes and I want to be shure I understnad how the company is organised: wich three operating segments does Amazon list, and how does North Amerca fit into that structure, as described in Note 1 on the description of business?",
+      "chat_history": [],
+      "output": "Amazon has organized its operations into three segments: North America, International, and Amazon Web Services (\"AWS\") (Source: data/financebench-10k/AMAZON_2017_10K.pdf, page [42]). As described in Note 1, the North America segment is one of these three operating segments through which operations are organized to evaluate business performance and manage operations.",
+      "stop_reason": "cache_hit",
+      "cache_hit": true,
+      "cache_similarity": 0.9999996472205352,
+      "cache_matched_question": "Im reviewing Amazon's annual report notes and I want to be shure I understnad how the company is organised: wich three operating segments does Amazon list, and how does North Amerca fit into that structure, as described in Note 1 on the description of business?",
+      "grade_failure_retry_count": 0,
+      "verify_failure_retry_count": 0,
+      "search_queries": [
+        "Im reviewing Amazon's annual report notes and I want to be shure I understnad how the company is organised: wich three operating segments does Amazon list, and how does North Amerca fit into that structure, as described in Note 1 on the description of business?"
+      ],
+      "grader_runs": [],
+      "answers": [],
+      "verifier_runs": [],
+      "total_seconds": 0.5928175449371338,
+      "total_input_tokens": 54,
+      "total_output_tokens": 0,
+      "total_cost_usd": 1.08e-06
+    },
+    {
+      "question_id": "eval_qna_35",
+      "question": "As an equity research analyst reviewing a Form 10-K, I want to understand how Securities and Exchange Commission oversight is reflected in Best Buy Co., Inc.'s annual report for the fiscal year ended February 3, 2018, and how the company's SEC filer status classification fits within that oversight. Specifically, which filer status did Best Buy select, what related status indications did it make on the cover page (such as well-known seasoned issuer status and the shell company designation), and how do the timing of the Proxy Statement filing with the SEC and the aggregate market value of non-affiliate equity relate to that classification?",
+      "standalone_question": "As an equity research analyst reviewing a Form 10-K, I want to understand how Securities and Exchange Commission oversight is reflected in Best Buy Co., Inc.'s annual report for the fiscal year ended February 3, 2018, and how the company's SEC filer status classification fits within that oversight. Specifically, which filer status did Best Buy select, what related status indications did it make on the cover page (such as well-known seasoned issuer status and the shell company designation), and how do the timing of the Proxy Statement filing with the SEC and the aggregate market value of non-affiliate equity relate to that classification?",
+      "chat_history": [],
+      "output": "I could not produce a verified answer to this question.",
+      "stop_reason": "max_grade_failure_retries",
+      "cache_hit": false,
+      "cache_similarity": 0.5580784663101835,
+      "cache_matched_question": "I am reveiwing Amazon's 2019 Form 10-K as an equity analist and I am confsued about a few things. Whole Foods Market's finacial results were included in the consolidated statments starting from August 28, 2017. From what date exactly were they included? Also, how does the retail sales revnue recognition policy for the online and physical stores work, and how did the shares used for diluted earnings per share change between 2017 (the year of that acquisition) and 2019?",
+      "grade_failure_retry_count": 2,
+      "verify_failure_retry_count": 0,
+      "search_queries": [
+        "As an equity research analyst reviewing a Form 10-K, I want to understand how Securities and Exchange Commission oversight is reflected in Best Buy Co., Inc.'s annual report for the fiscal year ended February 3, 2018, and how the company's SEC filer status classification fits within that oversight. Specifically, which filer status did Best Buy select, what related status indications did it make on the cover page (such as well-known seasoned issuer status and the shell company designation), and how do the timing of the Proxy Statement filing with the SEC and the aggregate market value of non-affiliate equity relate to that classification?",
+        "Best Buy Co., Inc. Form 10-K fiscal year ended February 3, 2018 cover page filer status well-known seasoned issuer shell company designation Proxy Statement filing timing aggregate market value of non-affiliate equity",
+        "Best Buy Co., Inc. Form 10-K fiscal year ended February 3, 2018 cover page filer status large accelerated filer well-known seasoned issuer shell company designation Proxy Statement filing date aggregate market value of non-affiliate equity"
+      ],
+      "grader_runs": [
+        {
+          "attempt": 0,
+          "search_query": "As an equity research analyst reviewing a Form 10-K, I want to understand how Securities and Exchange Commission oversight is reflected in Best Buy Co., Inc.'s annual report for the fiscal year ended February 3, 2018, and how the company's SEC filer status classification fits within that oversight. Specifically, which filer status did Best Buy select, what related status indications did it make on the cover page (such as well-known seasoned issuer status and the shell company designation), and how do the timing of the Proxy Statement filing with the SEC and the aggregate market value of non-affiliate equity relate to that classification?",
+          "relevance_score": 0.0,
+          "is_passed": false,
+          "reason": "None of the passages contain the cover page of Best Buy's FY2017 (fiscal year ended February 3, 2018) 10-K. Passage 1 (FY2018 10-K, pages 53-54) covers internal control and the auditor's report opening, passage 2 (FY2018 10-K, pages 105-106) covers the auditor consent and Exhibit 31.1 certification, and passages 3-5 are from the FY2019 and FY2016 reports. Nothing addresses the filer status (large accelerated filer), well-known seasoned issuer status, shell company designation, Proxy Statement filing timing, or aggregate non-affiliate market value that the question asks about."
+        },
+        {
+          "attempt": 1,
+          "search_query": "Best Buy Co., Inc. Form 10-K fiscal year ended February 3, 2018 cover page filer status well-known seasoned issuer shell company designation Proxy Statement filing timing aggregate market value of non-affiliate equity",
+          "relevance_score": 0.0,
+          "is_passed": false,
+          "reason": "The passages are SOX certifications (Exhibits 31.1, 32.2, 906 certifications), an auditor report, and certifications from other fiscal years (2015, 2016, 2019 10-Ks). None contain the cover page information the question asks about: the filer status selection (large accelerated filer), well-known seasoned issuer status, shell company designation, Proxy Statement filing timing, or aggregate market value of non-affiliate equity. Passage 1 and 2 are from the correct FY2017 10-K but only cover certifications, not the cover page. Nothing useful for answering the question is present."
+        },
+        {
+          "attempt": 2,
+          "search_query": "Best Buy Co., Inc. Form 10-K fiscal year ended February 3, 2018 cover page filer status large accelerated filer well-known seasoned issuer shell company designation Proxy Statement filing date aggregate market value of non-affiliate equity",
+          "relevance_score": 0.0,
+          "is_passed": false,
+          "reason": "None of the passages come from Best Buy's 10-K for the fiscal year ended February 3, 2018. Passages 1, 4 and 5 cover the FY2014/FY2015 and FY2015/FY2016 reports (fiscal years ended January 31, 2015 and January 30, 2016), passage 2 is from the FY2018 report (fiscal year ended February 2, 2019), and passage 3 is a Section 906 certification for fiscal year ended January 30, 2016. None contains the cover page filer status, well-known seasoned issuer or shell company designations, Proxy Statement filing timing, or non-affiliate market value for the requested filing. The passages are on the right company and topic (SEC filings) but do not contain the required information."
+        }
+      ],
+      "answers": [],
+      "verifier_runs": [],
+      "total_seconds": 64.50661611557007,
+      "total_input_tokens": 10620,
+      "total_output_tokens": 910,
+      "total_cost_usd": 0.00210422
+    },
+    {
+      "question_id": "eval_qna_92",
+      "question": "Wat was the sale price of Kelanitissa and how does exiting Sri Lanka fit AES strategy of reducing complexity?",
+      "standalone_question": "Wat was the sale price of Kelanitissa and how does exiting Sri Lanka fit AES strategy of reducing complexity?",
+      "chat_history": [],
+      "output": "Kelanitissa was sold for $18 million (Source: AES_2015_10K.pdf, page 10; AES_2016_10K.pdf, page 218; AES_2017_10K.pdf, page 161). Exiting Sri Lanka fits AES's strategy of reducing complexity by exiting businesses and markets where they do not have a competitive advantage, thereby simplifying their portfolio and reducing risk (Source: AES_2015_10K.pdf, pages 9-10).",
+      "stop_reason": "cache_hit",
+      "cache_hit": true,
+      "cache_similarity": 0.9999995858946809,
+      "cache_matched_question": "Wat was the sale price of Kelanitissa and how does exiting Sri Lanka fit AES strategy of reducing complexity?",
+      "grade_failure_retry_count": 0,
+      "verify_failure_retry_count": 0,
+      "search_queries": [
+        "Wat was the sale price of Kelanitissa and how does exiting Sri Lanka fit AES strategy of reducing complexity?"
+      ],
+      "grader_runs": [],
+      "answers": [],
+      "verifier_runs": [],
+      "total_seconds": 0.5157184600830078,
+      "total_input_tokens": 23,
+      "total_output_tokens": 0,
+      "total_cost_usd": 4.6e-07
+    },
+    {
+      "question_id": "eval_qna_14",
+      "question": "When did Amazon acquire Whole Foods Market, and how are its results reflected in the financials?",
+      "standalone_question": "When did Amazon acquire Whole Foods Market, and how are its results reflected in the financials?",
+      "chat_history": [],
+      "output": "Amazon acquired Whole Foods Market on August 28, 2017, and its financial results have been included in Amazon's consolidated financial statements from that date of acquisition (Source: AMAZON_2017_10K.pdf, page 3; AMAZON_2018_10K.pdf, page 3; AMAZON_2019_10K.pdf, page 3).",
+      "stop_reason": "cache_hit",
+      "cache_hit": true,
+      "cache_similarity": 0.9999995994124955,
+      "cache_matched_question": "When did Amazon acquire Whole Foods Market, and how are its results reflected in the financials?",
+      "grade_failure_retry_count": 0,
+      "verify_failure_retry_count": 0,
+      "search_queries": [
+        "When did Amazon acquire Whole Foods Market, and how are its results reflected in the financials?"
+      ],
+      "grader_runs": [],
+      "answers": [],
+      "verifier_runs": [],
+      "total_seconds": 0.3171403408050537,
+      "total_input_tokens": 19,
+      "total_output_tokens": 0,
+      "total_cost_usd": 3.8e-07
+    },
+    {
+      "question_id": "eval_qna_13",
+      "question": "How much leased and owned sqare footage does the North America segment have as of Dec 31 2019?",
+      "standalone_question": "How much leased and owned sqare footage does the North America segment have as of Dec 31 2019?",
+      "chat_history": [],
+      "output": "As of December 31, 2019, the North America segment has 199,473 thousand square feet of leased square footage and 1,983 thousand square feet of owned square footage (Source: data/financebench-10k/AMAZON_2019_10K.pdf, page 16).",
+      "stop_reason": "cache_hit",
+      "cache_hit": true,
+      "cache_similarity": 1.0,
+      "cache_matched_question": "How much leased and owned sqare footage does the North America segment have as of Dec 31 2019?",
+      "grade_failure_retry_count": 0,
+      "verify_failure_retry_count": 0,
+      "search_queries": [
+        "How much leased and owned sqare footage does the North America segment have as of Dec 31 2019?"
+      ],
+      "grader_runs": [],
+      "answers": [],
+      "verifier_runs": [],
+      "total_seconds": 0.2967689037322998,
+      "total_input_tokens": 23,
+      "total_output_tokens": 0,
+      "total_cost_usd": 4.6e-07
+    },
+    {
+      "question_id": "eval_qna_25",
+      "question": "What share of consolidated revenues did the International segment account for in 2019, and how did foreign exchange fluctuations affect its net sales?",
+      "standalone_question": "What share of consolidated revenues did the International segment account for in 2019, and how did foreign exchange fluctuations affect its net sales?",
+      "chat_history": [],
+      "output": "In 2019, net sales from the International segment accounted for 27% of consolidated revenues. As a result of fluctuations in foreign exchange rates throughout the year compared to rates in effect the prior year, International segment net sales decreased by $2.4 billion in comparison with the prior year (Source: Passage [1], page 33).",
+      "stop_reason": "cache_hit",
+      "cache_hit": true,
+      "cache_similarity": 0.9999995805775089,
+      "cache_matched_question": "What share of consolidated revenues did the International segment account for in 2019, and how did foreign exchange fluctuations affect its net sales?",
+      "grade_failure_retry_count": 0,
+      "verify_failure_retry_count": 0,
+      "search_queries": [
+        "What share of consolidated revenues did the International segment account for in 2019, and how did foreign exchange fluctuations affect its net sales?"
+      ],
+      "grader_runs": [],
+      "answers": [],
+      "verifier_runs": [],
+      "total_seconds": 0.41112327575683594,
+      "total_input_tokens": 27,
+      "total_output_tokens": 0,
+      "total_cost_usd": 5.4e-07
+    },
+    {
+      "question_id": "eval_qna_75",
+      "question": "As an equity research analyst reviewing Item 1A. Risk Factors in Amazon.com's 2019 Form 10-K, how does the company describe the ways that competition from multi-channel retailers, online-only businesses and others could affect its revenue and profitability, and what limits does it place on the completeness of the risks it lists?",
+      "standalone_question": "As an equity research analyst reviewing Item 1A. Risk Factors in Amazon.com's 2019 Form 10-K, how does the company describe the ways that competition from multi-channel retailers, online-only businesses and others could affect its revenue and profitability, and what limits does it place on the completeness of the risks it lists?",
+      "chat_history": [],
+      "output": "I could not produce a verified answer to this question.",
+      "stop_reason": "max_grade_failure_retries",
+      "cache_hit": false,
+      "cache_similarity": 0.5800340778950456,
+      "cache_matched_question": "I am reveiwing Amazon's 2019 Form 10-K as an equity analist and I am confsued about a few things. Whole Foods Market's finacial results were included in the consolidated statments starting from August 28, 2017. From what date exactly were they included? Also, how does the retail sales revnue recognition policy for the online and physical stores work, and how did the shares used for diluted earnings per share change between 2017 (the year of that acquisition) and 2019?",
+      "grade_failure_retry_count": 2,
+      "verify_failure_retry_count": 0,
+      "search_queries": [
+        "As an equity research analyst reviewing Item 1A. Risk Factors in Amazon.com's 2019 Form 10-K, how does the company describe the ways that competition from multi-channel retailers, online-only businesses and others could affect its revenue and profitability, and what limits does it place on the completeness of the risks it lists?",
+        "Amazon.com 2019 Form 10-K Item 1A Risk Factors competition from multi-channel retailers online-only businesses impact on revenue profitability completeness of risk disclosures",
+        "Amazon.com 2019 Form 10-K Item 1A Risk Factors competition impact on revenue profitability completeness of risk disclosures"
+      ],
+      "grader_runs": [
+        {
+          "attempt": 0,
+          "search_query": "As an equity research analyst reviewing Item 1A. Risk Factors in Amazon.com's 2019 Form 10-K, how does the company describe the ways that competition from multi-channel retailers, online-only businesses and others could affect its revenue and profitability, and what limits does it place on the completeness of the risks it lists?",
+          "relevance_score": 0.0,
+          "is_passed": false,
+          "reason": "None of the passages come from Amazon.com's 2019 Form 10-K Item 1A. Passage 1 is Best Buy 2018, passage 4 is Best Buy 2016, passage 2 is Amazon 2020 Item 1 Business (not risk factors), and passages 3 and 5 are 3M filings. The Amazon 2019 risk factor on competition from multi-channel retailers, online-only businesses and others, and its limits on completeness, are absent. The Best Buy passages describe similar competition and the 'not an exhaustive list' language, but they belong to a different company and year, so they cannot answer the question about Amazon."
+        },
+        {
+          "attempt": 1,
+          "search_query": "Amazon.com 2019 Form 10-K Item 1A Risk Factors competition from multi-channel retailers online-only businesses impact on revenue profitability completeness of risk disclosures",
+          "relevance_score": 0.0,
+          "is_passed": false,
+          "reason": "The question asks about Amazon.com's 2019 Form 10-K risk factors. The passages cover Best Buy's 10-K filings (2018 and 2019) and Amazon's 2020 and 2021 10-Ks, with only general Amazon business text. Passage [4] and [5] contain Best Buy's competition risk language, which mirrors the question's wording, but they are not Amazon's risk factors. No passage from Amazon's 2019 10-K is included, so the passages do not contain the needed Amazon-specific description of competition effects or limits on completeness."
+        },
+        {
+          "attempt": 2,
+          "search_query": "Amazon.com 2019 Form 10-K Item 1A Risk Factors competition impact on revenue profitability completeness of risk disclosures",
+          "relevance_score": 0.0,
+          "is_passed": false,
+          "reason": "None of the passages come from Amazon.com's 2019 Form 10-K. Passage 1 and 2 are from Apple's 2019 10-K, passage 3 is from Amcor's 2019 10-K, and passages 4 and 5 are from 3M's 2016 and 2020 10-Ks. None discuss Amazon's Item 1A risk factors on competition from multi-channel retailers or online-only businesses, nor limits on the completeness of listed risks. The needed information is entirely absent."
+        }
+      ],
+      "answers": [],
+      "verifier_runs": [],
+      "total_seconds": 63.88785529136658,
+      "total_input_tokens": 10401,
+      "total_output_tokens": 778,
+      "total_cost_usd": 0.00190952
+    },
+    {
+      "question_id": "eval_qna_3",
+      "question": "who been chairman of board of Amazon.com since start and when he become CEO, what the 10-K say?",
+      "standalone_question": "who been chairman of board of Amazon.com since start and when he become CEO, what the 10-K say?",
+      "chat_history": [],
+      "output": "Jeffrey P. Bezos has been Chairman of the Board of Amazon.com since founding it in 1994 and became Chief Executive Officer in May 1996, according to Amazon.com 10-K (Source: [1] data/financebench-10k/AMAZON_2017_10K.pdf, page 5).",
+      "stop_reason": "cache_hit",
+      "cache_hit": true,
+      "cache_similarity": 0.9999999999999998,
+      "cache_matched_question": "who been chairman of board of Amazon.com since start and when he become CEO, what the 10-K say?",
+      "grade_failure_retry_count": 0,
+      "verify_failure_retry_count": 0,
+      "search_queries": [
+        "who been chairman of board of Amazon.com since start and when he become CEO, what the 10-K say?"
+      ],
+      "grader_runs": [],
+      "answers": [],
+      "verifier_runs": [],
+      "total_seconds": 0.6203413009643555,
+      "total_input_tokens": 23,
+      "total_output_tokens": 0,
+      "total_cost_usd": 4.6e-07
+    },
+    {
+      "question_id": "eval_qna_11",
+      "question": "European Union proposed or enacted taxes on online advertising and marketplace service revenues, and how new tax collection obligations on online marketplaces and remote sellers could affect results of operations and cash flows",
+      "standalone_question": "European Union proposed or enacted taxes on online advertising and marketplace service revenues, and how new tax collection obligations on online marketplaces and remote sellers could affect results of operations and cash flows",
+      "chat_history": [],
+      "output": "Our results of operations and cash flows could be adversely affected by additional taxes of this nature imposed on us prospectively or retroactively or additional taxes or penalties resulting from the failure to comply with any collection obligations (Source: Passage [1], page 13; Passage [2], page 15; Passage [3], pages 12-13).",
+      "stop_reason": "cache_hit",
+      "cache_hit": true,
+      "cache_similarity": 1.0000000000000002,
+      "cache_matched_question": "European Union proposed or enacted taxes on online advertising and marketplace service revenues, and how new tax collection obligations on online marketplaces and remote sellers could affect results of operations and cash flows",
+      "grade_failure_retry_count": 0,
+      "verify_failure_retry_count": 0,
+      "search_queries": [
+        "European Union proposed or enacted taxes on online advertising and marketplace service revenues, and how new tax collection obligations on online marketplaces and remote sellers could affect results of operations and cash flows"
+      ],
+      "grader_runs": [],
+      "answers": [],
+      "verifier_runs": [],
+      "total_seconds": 0.6204333305358887,
+      "total_input_tokens": 35,
+      "total_output_tokens": 0,
+      "total_cost_usd": 7e-07
+    },
+    {
+      "question_id": "eval_qna_91",
+      "question": "Who signed Amazon.com, Inc.'s 2019 Form 10-K, and what did Ernst & Young conclude about its internal control over financial reporting?",
+      "standalone_question": "Who signed Amazon.com, Inc.'s 2019 Form 10-K, and what did Ernst & Young conclude about its internal control over financial reporting?",
+      "chat_history": [],
+      "output": "I could not produce a verified answer to this question.",
+      "stop_reason": "max_grade_failure_retries",
+      "cache_hit": false,
+      "cache_similarity": 0.6015798555506249,
+      "cache_matched_question": "In the auditor's report for Amazon's 2019 10-K, waht does the critical audit matter on uncertan tax positions say about the company beeing subject to income taxes in the U.S. and foregin jurisdictions, and how much did Amazon accrue for tax contingencies as of December 31, 2019?",
+      "grade_failure_retry_count": 2,
+      "verify_failure_retry_count": 0,
+      "search_queries": [
+        "Who signed Amazon.com, Inc.'s 2019 Form 10-K, and what did Ernst & Young conclude about its internal control over financial reporting?",
+        "Ernst & Young opinion on Amazon.com 2019 internal control over financial reporting",
+        "Amazon.com, Inc. 2019 Form 10-K signature page and Ernst & Young internal control opinion"
+      ],
+      "grader_runs": [
+        {
+          "attempt": 0,
+          "search_query": "Who signed Amazon.com, Inc.'s 2019 Form 10-K, and what did Ernst & Young conclude about its internal control over financial reporting?",
+          "relevance_score": 0.4,
+          "is_passed": false,
+          "reason": "Passage [4] (2019 10-K) shows Brian T. Olsavsky signing the 2019 report's Section 906 certification, and passage [5] shows Olsavsky's Section 302 certification dated January 30, 2020, so the signer is partially supported. However, no passage contains Ernst & Young's 2019 conclusion on internal control over financial reporting; the only E&Y text (passages [1] and [3]) is from the 2018 and 2020 10-Ks, not 2019. The E&Y opinion language for 2019 is missing, so the question cannot be fully answered."
+        },
+        {
+          "attempt": 1,
+          "search_query": "Ernst & Young opinion on Amazon.com 2019 internal control over financial reporting",
+          "relevance_score": 0.4,
+          "is_passed": false,
+          "reason": "Passage [1] (AMAZON_2019_10K, the correct filing) contains Ernst & Young's conclusion that Amazon maintained effective internal control over financial reporting as of December 31, 2019 under COSO criteria, but the passage is truncated and does not show the signature block naming who signed the 10-K. Passages [2], [3], and [5] cover other years' filings, and [4] is AES, not Amazon. The signatory of the 2019 Form 10-K is missing from all passages, so the question cannot be fully answered."
+        },
+        {
+          "attempt": 2,
+          "search_query": "Amazon.com, Inc. 2019 Form 10-K signature page and Ernst & Young internal control opinion",
+          "relevance_score": 0.4,
+          "is_passed": false,
+          "reason": "Passage [4] (AMAZON_2019_10K) is the only one from the correct filing and contains Ernst & Young's consent-style reference to its reports dated January 30, 2020 on the consolidated financial statements and the effectiveness of internal control over financial reporting for FY2019, and it shows the 2019 10-K certifications signed by Jeffrey P. Bezos, who is the name asked about. However, passage [4] is cut off before the Ernst & Young opinion text itself, and it does not state the 2019 ICFR conclusion explicitly, so the exact opinion (effective/unqualified) is missing. Passages [1], [2], [3], and [5] cover other years or Apple, so they are not useful for the 2019 Amazon question."
+        }
+      ],
+      "answers": [],
+      "verifier_runs": [],
+      "total_seconds": 61.62523150444031,
+      "total_input_tokens": 9876,
+      "total_output_tokens": 786,
+      "total_cost_usd": 0.0017691200000000001
+    },
+    {
+      "question_id": "eval_qna_17",
+      "question": "Amazon cash, cash equivalents and marketable securities balance December 31, 2018",
+      "standalone_question": "Amazon cash, cash equivalents and marketable securities balance December 31, 2018",
+      "chat_history": [],
+      "output": "I could not produce a verified answer to this question.",
+      "stop_reason": "max_grade_failure_retries",
+      "cache_hit": false,
+      "cache_similarity": 0.47462606276079583,
+      "cache_matched_question": "In the auditor's report for Amazon's 2019 10-K, waht does the critical audit matter on uncertan tax positions say about the company beeing subject to income taxes in the U.S. and foregin jurisdictions, and how much did Amazon accrue for tax contingencies as of December 31, 2019?",
+      "grade_failure_retry_count": 2,
+      "verify_failure_retry_count": 0,
+      "search_queries": [
+        "Amazon cash, cash equivalents and marketable securities balance December 31, 2018",
+        "Amazon 2018 10-K cash cash equivalents marketable securities total December 31, 2018",
+        "Amazon 2018 annual report cash cash equivalents marketable securities December 31, 2018 balance sheet"
+      ],
+      "grader_runs": [
+        {
+          "attempt": 0,
+          "search_query": "Amazon cash, cash equivalents and marketable securities balance December 31, 2018",
+          "relevance_score": 0.4,
+          "is_passed": false,
+          "reason": "Passage [1] (Amazon 2019 10-K, page 51) covers Amazon's cash, cash equivalents, and marketable securities as of December 31, 2018, with a table listing cash, money market funds, and securities, but the excerpt is truncated before the total cash, cash equivalents, and marketable securities balance is shown. Passage [5] is Amazon's 2017 10-K covering 2016 and 2017 balances, not 2018. The AES passages [2], [3], [4] are about a different company and are irrelevant. The needed total for Amazon at December 31, 2018 is missing from the retrieved text."
+        },
+        {
+          "attempt": 1,
+          "search_query": "Amazon 2018 10-K cash cash equivalents marketable securities total December 31, 2018",
+          "relevance_score": 0.4,
+          "is_passed": false,
+          "reason": "Passage [1] (Amazon 2019 10-K) includes a December 31, 2018 table of cash, cash equivalents, restricted cash, and marketable securities, but it is truncated before the totals, so the overall balance is not shown. Passage [2] (Amazon 2018 10-K) has the December 31, 2017 table and its total of $32,324 million, which is the wrong year; the 2018 total is missing. The passages cover the right company and topic but do not give the December 31, 2018 total needed to answer. Passages [3]-[5] concern other companies (AMD, AES) and are irrelevant."
+        },
+        {
+          "attempt": 2,
+          "search_query": "Amazon 2018 annual report cash cash equivalents marketable securities December 31, 2018 balance sheet",
+          "relevance_score": 0.4,
+          "is_passed": false,
+          "reason": "Passage [4] (AMAZON_2018_10K) is the only relevant source. It gives Amazon's December 31, 2018 cash and cash equivalents of $31,750 million, but the column headers are garbled, and it does not state a marketable securities balance. Its $31,067 million fair value total covers only the contractual maturity schedule of cash equivalents and fixed income securities, not the balance-sheet marketable securities figure. Passages [1], [2], [3], and [5] cover other companies (AES and 3M), so they add nothing for Amazon. The question's total cannot be fully computed from these passages."
+        }
+      ],
+      "answers": [],
+      "verifier_runs": [],
+      "total_seconds": 63.279428482055664,
+      "total_input_tokens": 10258,
+      "total_output_tokens": 1191,
+      "total_cost_usd": 0.00204014
+    },
+    {
+      "question_id": "eval_qna_4",
+      "question": "U.S. or global economy weakening effect on revenue growth",
+      "standalone_question": "U.S. or global economy weakening effect on revenue growth",
+      "chat_history": [],
+      "output": "A softening of demand caused by a weakening of the U.S. or global economies may result in decreased revenue or growth (Source [1], page 9; Source [2], pages 6-7; Source [3], page 6; Source [4], page 9; Source [5], page 6).",
+      "stop_reason": "cache_hit",
+      "cache_hit": true,
+      "cache_similarity": 1.0,
+      "cache_matched_question": "U.S. or global economy weakening effect on revenue growth",
+      "grade_failure_retry_count": 0,
+      "verify_failure_retry_count": 0,
+      "search_queries": [
+        "U.S. or global economy weakening effect on revenue growth"
+      ],
+      "grader_runs": [],
+      "answers": [],
+      "verifier_runs": [],
+      "total_seconds": 0.6292531490325928,
+      "total_input_tokens": 11,
+      "total_output_tokens": 0,
+      "total_cost_usd": 2.2e-07
+    },
+    {
+      "question_id": "eval_qna_94",
+      "question": "me want know how amazon.com money numbers go from 2015 to 2019, like operating income and net income, and also what risk they say in the forward looking part that can make the real results different, specially about the Amazon.com investing in new stuff and Whole Foods buy thing?",
+      "standalone_question": "me want know how amazon.com money numbers go from 2015 to 2019, like operating income and net income, and also what risk they say in the forward looking part that can make the real results different, specially about the Amazon.com investing in new stuff and Whole Foods buy thing?",
+      "chat_history": [],
+      "output": "I could not produce a verified answer to this question.",
+      "stop_reason": "max_grade_failure_retries",
+      "cache_hit": false,
+      "cache_similarity": 0.678711490330124,
+      "cache_matched_question": "I am reveiwing Amazon's 2019 Form 10-K as an equity analist and I am confsued about a few things. Whole Foods Market's finacial results were included in the consolidated statments starting from August 28, 2017. From what date exactly were they included? Also, how does the retail sales revnue recognition policy for the online and physical stores work, and how did the shares used for diluted earnings per share change between 2017 (the year of that acquisition) and 2019?",
+      "grade_failure_retry_count": 2,
+      "verify_failure_retry_count": 0,
+      "search_queries": [
+        "me want know how amazon.com money numbers go from 2015 to 2019, like operating income and net income, and also what risk they say in the forward looking part that can make the real results different, specially about the Amazon.com investing in new stuff and Whole Foods buy thing?",
+        "Amazon.com operating income and net income from 2015 to 2019, risks related to investments and Whole Foods acquisition in forward-looking statements",
+        "Amazon.com annual operating income and net income 2015 to 2019, forward-looking risk disclosures 2017 to 2019 related to investments and Whole Foods acquisition"
+      ],
+      "grader_runs": [
+        {
+          "attempt": 0,
+          "search_query": "me want know how amazon.com money numbers go from 2015 to 2019, like operating income and net income, and also what risk they say in the forward looking part that can make the real results different, specially about the Amazon.com investing in new stuff and Whole Foods buy thing?",
+          "relevance_score": 0.4,
+          "is_passed": false,
+          "reason": "Passage [5] (2015 10-K cash flow statement) gives 2015 net income of $596M, and passage [4] (2021 10-K) gives an operating income figure for 2021 and 2020, but no passage shows 2016-2019 operating or net income. Passages [1]-[3] contain forward-looking risk language (FX, global economy, world events) and Q1 guidance, but none mention investment in new initiatives or the Whole Foods acquisition risk. The passages are on topic but miss much of the requested 2015-2019 income data and the specific Whole Foods/investment risk discussion."
+        },
+        {
+          "attempt": 1,
+          "search_query": "Amazon.com operating income and net income from 2015 to 2019, risks related to investments and Whole Foods acquisition in forward-looking statements",
+          "relevance_score": 0.4,
+          "is_passed": false,
+          "reason": "Passages give some relevant pieces: [2] (2019 10-K) shows net income for 2017-2019 (3,033; 10,073; 11,588) but no operating income figures; [4] (2017 10-K) covers Whole Foods acquisition impact and pro forma net income for 2016-2017; [5] (2015 10-K) lists forward-looking risks including investing in new business opportunities and acquisitions, and [1] covers 2015 Q1 operating income guidance. Missing: annual operating income for 2015-2019, full 2015-2016 net income, and the explicit Whole Foods/investment risk language from the 2017-2019 forward-looking sections, so the answer is only partially supported."
+        },
+        {
+          "attempt": 2,
+          "search_query": "Amazon.com annual operating income and net income 2015 to 2019, forward-looking risk disclosures 2017 to 2019 related to investments and Whole Foods acquisition",
+          "relevance_score": 0.4,
+          "is_passed": false,
+          "reason": "Passage [1] (2017 10-K income statement) gives operating income for 2015-2017 (2,233; 4,186; 4,106) and net income for 2017 is partially implied via cash flow, but net income for 2015 and 2016 is cut off. Passage [3] and [5] show net income for 2016-2019 in cash flow statements (2019: 11,588; 2018: 10,073; 2017: 3,033; 2016: 2,371), but no operating income for 2018 or 2019 appears. Passage [2] is a 2015 10-K guidance section with forward-looking language but no Risk Factors on investing in new businesses or the Whole Foods acquisition. No passage contains the forward-looking risk discussion about investments in new businesses or Whole Foods, and 2018-2019 operating income is missing."
+        }
+      ],
+      "answers": [],
+      "verifier_runs": [],
+      "total_seconds": 62.35279631614685,
+      "total_input_tokens": 10042,
+      "total_output_tokens": 903,
+      "total_cost_usd": 0.0019338799999999998
+    },
+    {
+      "question_id": "eval_qna_69",
+      "question": "December 22, 2017 Tax Cuts and Jobs Act enactment: statutory rate cut from 35% to 21%, SAB 118 provisional amounts and one-year measurement period, and how the $23 million reduction to fiscal 2018 provisional tax expense recorded in fiscal 2019 shows up in the Tax Act line and the 22.4% fiscal 2019 effective income tax rate",
+      "standalone_question": "December 22, 2017 Tax Cuts and Jobs Act enactment: statutory rate cut from 35% to 21%, SAB 118 provisional amounts and one-year measurement period, and how the $23 million reduction to fiscal 2018 provisional tax expense recorded in fiscal 2019 shows up in the Tax Act line and the 22.4% fiscal 2019 effective income tax rate",
+      "chat_history": [],
+      "output": "According to Passages [3] and [5] (data/financebench-10k/BESTBUY_2020_10K.pdf, page [63] and data/financebench-10k/BESTBUY_2018_10K.pdf, page [85]), the $23 million reduction to fiscal 2018 provisional tax expense recorded in fiscal 2019 is shown as $(23) under the Tax Act line for fiscal 2019, contributing to the 22.4% fiscal 2019 effective income tax rate.",
+      "stop_reason": "cache_hit",
+      "cache_hit": true,
+      "cache_similarity": 0.9999999999999999,
+      "cache_matched_question": "December 22, 2017 Tax Cuts and Jobs Act enactment: statutory rate cut from 35% to 21%, SAB 118 provisional amounts and one-year measurement period, and how the $23 million reduction to fiscal 2018 provisional tax expense recorded in fiscal 2019 shows up in the Tax Act line and the 22.4% fiscal 2019 effective income tax rate",
+      "grade_failure_retry_count": 0,
+      "verify_failure_retry_count": 0,
+      "search_queries": [
+        "December 22, 2017 Tax Cuts and Jobs Act enactment: statutory rate cut from 35% to 21%, SAB 118 provisional amounts and one-year measurement period, and how the $23 million reduction to fiscal 2018 provisional tax expense recorded in fiscal 2019 shows up in the Tax Act line and the 22.4% fiscal 2019 effective income tax rate"
+      ],
+      "grader_runs": [],
+      "answers": [],
+      "verifier_runs": [],
+      "total_seconds": 0.632943868637085,
+      "total_input_tokens": 81,
+      "total_output_tokens": 0,
+      "total_cost_usd": 1.62e-06
+    },
+    {
+      "question_id": "eval_qna_99",
+      "question": "Im an equity analyst lookin at North America exposure in two companys filings. Can you explane how North America is mentioned in the packaging company's sales and plant footprint, and how the Amazon filing says North America segment fulfilment costs are defined?",
+      "standalone_question": "Im an equity analyst lookin at North America exposure in two companys filings. Can you explane how North America is mentioned in the packaging company's sales and plant footprint, and how the Amazon filing says North America segment fulfilment costs are defined?",
+      "chat_history": [],
+      "output": "I could not produce a verified answer to this question.",
+      "stop_reason": "max_grade_failure_retries",
+      "cache_hit": false,
+      "cache_similarity": 0.6713870433520633,
+      "cache_matched_question": "Im reviewing Amazon's annual report notes and I want to be shure I understnad how the company is organised: wich three operating segments does Amazon list, and how does North Amerca fit into that structure, as described in Note 1 on the description of business?",
+      "grade_failure_retry_count": 2,
+      "verify_failure_retry_count": 0,
+      "search_queries": [
+        "Im an equity analyst lookin at North America exposure in two companys filings. Can you explane how North America is mentioned in the packaging company's sales and plant footprint, and how the Amazon filing says North America segment fulfilment costs are defined?",
+        "packaging company North America sales and plant footprint; Amazon North America segment fulfillment costs definition",
+        "packaging company North America sales and plant footprint details; Amazon North America segment fulfillment costs definition"
+      ],
+      "grader_runs": [
+        {
+          "attempt": 0,
+          "search_query": "Im an equity analyst lookin at North America exposure in two companys filings. Can you explane how North America is mentioned in the packaging company's sales and plant footprint, and how the Amazon filing says North America segment fulfilment costs are defined?",
+          "relevance_score": 0.1,
+          "is_passed": false,
+          "reason": "The question asks about two companies: how North America is mentioned in a packaging company's sales and plant footprint, and how Amazon defines North America segment fulfilment costs. The passages cover only Amazon filings (ranks 1-5), which describe the North America segment's revenue sources and that fulfillment is allocated by usage to segments, but they do not define North America segment fulfilment costs specifically and say nothing about any packaging company's sales or plant footprint. The packaging company information is entirely missing, so the question cannot be answered from these passages."
+        },
+        {
+          "attempt": 1,
+          "search_query": "packaging company North America sales and plant footprint; Amazon North America segment fulfillment costs definition",
+          "relevance_score": 0.4,
+          "is_passed": false,
+          "reason": "The passages are all Amazon 10-K excerpts, so nothing addresses the packaging company's North America sales or plant footprint, which is half the question. For Amazon, passage [1] (2019) defines fulfillment costs as operating and staffing the North America and International segments' fulfillment centers, physical stores, and customer service centers, and passages [2] and [3] give the same North America and International fulfillment definition in earlier years. Passages [4] and [5] define the North America segment itself (retail sales via amazon.com, amazon.ca, amazon.com.mx, plus export sales), which adds context. The Amazon portion is answerable, but the packaging company information is absent."
+        },
+        {
+          "attempt": 2,
+          "search_query": "packaging company North America sales and plant footprint details; Amazon North America segment fulfillment costs definition",
+          "relevance_score": 0.4,
+          "is_passed": false,
+          "reason": "Passages 1, 2 and 3 define Amazon's fulfillment costs as operating and staffing North America and International fulfillment centers, customer service centers, and related activities, which covers the Amazon half of the question. Passages 4 and 5 add the North America segment definition. Nothing in any passage addresses the packaging company's sales or plant footprint in North America, so a required part of the question is missing entirely."
+        }
+      ],
+      "answers": [],
+      "verifier_runs": [],
+      "total_seconds": 65.40768480300903,
+      "total_input_tokens": 9749,
+      "total_output_tokens": 1258,
+      "total_cost_usd": 0.0020009
+    },
+    {
+      "question_id": "eval_qna_77",
+      "question": "In reviewing the fiscal 2019 results, I want to understand how the Marketo and Magento acquisitions affected both operating costs and financing costs. How did the 2019-2018 percentage increases in research and development (26%), sales and marketing (24%), and general and administrative (18%) expenses compare with the increase in amortization of intangibles and the 76% rise in interest expense? What were the main drivers of each, including the $2.25 billion term loan taken out in October 2018, and how did investment gains affect total non-operating expense, net?",
+      "standalone_question": "In reviewing the fiscal 2019 results, I want to understand how the Marketo and Magento acquisitions affected both operating costs and financing costs. How did the 2019-2018 percentage increases in research and development (26%), sales and marketing (24%), and general and administrative (18%) expenses compare with the increase in amortization of intangibles and the 76% rise in interest expense? What were the main drivers of each, including the $2.25 billion term loan taken out in October 2018, and how did investment gains affect total non-operating expense, net?",
+      "chat_history": [],
+      "output": "I could not produce a verified answer to this question.",
+      "stop_reason": "max_grade_failure_retries",
+      "cache_hit": false,
+      "cache_similarity": 0.527225409622443,
+      "cache_matched_question": "Im reviewing Amazons 2019 10-K and tryng to understand how AWS shows up in the companys cost structure. Can you explane which expense categories, like technology and content and marketing, mention AWS and what kinds of costs are inclded in each of them?",
+      "grade_failure_retry_count": 2,
+      "verify_failure_retry_count": 0,
+      "search_queries": [
+        "In reviewing the fiscal 2019 results, I want to understand how the Marketo and Magento acquisitions affected both operating costs and financing costs. How did the 2019-2018 percentage increases in research and development (26%), sales and marketing (24%), and general and administrative (18%) expenses compare with the increase in amortization of intangibles and the 76% rise in interest expense? What were the main drivers of each, including the $2.25 billion term loan taken out in October 2018, and how did investment gains affect total non-operating expense, net?",
+        "Marketo and Magento acquisitions impact on 2019 operating costs and financing costs; 2019 vs 2018 R&D, sales and marketing, general and administrative expenses percentage increases and drivers; amortization of intangibles dollar change in 2019; details on $2.25 billion term loan October 2018 and its interest expense impact; investment gains effect on total non-operating expense net",
+        "2019 vs 2018 research and development expenses percentage increase and drivers; sales and marketing expenses percentage increase and drivers; general and administrative expenses percentage increase and drivers; amortization of intangibles percentage increase and impact on operating expenses; details on $2.25 billion term loan October 2018 and its effect on interest expense; investment gains impact on total non-operating expense net"
+      ],
+      "grader_runs": [
+        {
+          "attempt": 0,
+          "search_query": "In reviewing the fiscal 2019 results, I want to understand how the Marketo and Magento acquisitions affected both operating costs and financing costs. How did the 2019-2018 percentage increases in research and development (26%), sales and marketing (24%), and general and administrative (18%) expenses compare with the increase in amortization of intangibles and the 76% rise in interest expense? What were the main drivers of each, including the $2.25 billion term loan taken out in October 2018, and how did investment gains affect total non-operating expense, net?",
+          "relevance_score": 0.4,
+          "is_passed": false,
+          "reason": "Passage [4] (rank 4) contains the 76% interest expense increase, the $51.6M investment gains vs $3.2M, total non-operating expense of $(63.4)M vs $(46.5)M, and the amortization driver tied to Magento and Marketo. Passage [3] (rank 3) also gives amortization drivers for fiscal 2018 and the transaction-cost context. However, no passage shows the R&D (26%), sales and marketing (24%), or G&A (18%) figures and their drivers, nor the amortization of intangibles dollar change for 2019, and none mentions the $2.25 billion term loan from October 2018 or its interest effect. Ranks 1, 2 and 5 cover operating expense totals and general revenue but not the specific line items asked about. The answer is partially supported but missing several required pieces."
+        },
+        {
+          "attempt": 1,
+          "search_query": "Marketo and Magento acquisitions impact on 2019 operating costs and financing costs; 2019 vs 2018 R&D, sales and marketing, general and administrative expenses percentage increases and drivers; amortization of intangibles dollar change in 2019; details on $2.25 billion term loan October 2018 and its interest expense impact; investment gains effect on total non-operating expense net",
+          "relevance_score": 0.35,
+          "is_passed": false,
+          "reason": "Rank 3 has the 76% interest expense rise, its 2019 vs 2018 values, the investment gains swing (51.6 vs 3.2), total non-operating expense of $(63.4)M vs $(46.5)M (36%), and the Magento/Marketo amortization driver. Ranks 1 and 2 give total opex growth (25%) and attribute it to headcount and acquisitions, but not the R&D, sales and marketing, or G&A line items. Rank 4 covers cost-of-revenue amortization (17%) and rank 5 gives acquisition details. Missing: the 26%, 24%, and 18% growth rates for R&D, S&M, and G&A with their drivers, the overall amortization of intangibles percentage in operating expenses, and any mention of the $2.25 billion October 2018 term loan."
+        },
+        {
+          "attempt": 2,
+          "search_query": "2019 vs 2018 research and development expenses percentage increase and drivers; sales and marketing expenses percentage increase and drivers; general and administrative expenses percentage increase and drivers; amortization of intangibles percentage increase and impact on operating expenses; details on $2.25 billion term loan October 2018 and its effect on interest expense; investment gains impact on total non-operating expense net",
+          "relevance_score": 0.0,
+          "is_passed": false,
+          "reason": "The question concerns Adobe's fiscal 2019 10-K (Marketo and Magento acquisitions, 26%/24%/18% opex increases, 92% amortization rise, 76% interest expense rise, $2.25B term loan, investment gains). Passage [2] from Adobe 2019 10-K shows the 26%, 24%, 18% and 92% figures but lacks the interest expense, term loan, Marketo/Magento drivers, and non-operating expense details. Passages [1] and [5] are AMD, [3] is Adobe 2018 with older figures, and [4] is Apple; none contain the interest expense rise, the term loan, or investment gains needed. Partial relevance exists only in [2], so the passages are only partly useful and miss the financing-cost information entirely."
+        }
+      ],
+      "answers": [],
+      "verifier_runs": [],
+      "total_seconds": 69.31994152069092,
+      "total_input_tokens": 10700,
+      "total_output_tokens": 1457,
+      "total_cost_usd": 0.0025398999999999994
+    },
+    {
+      "question_id": "eval_qna_64",
+      "question": "As an equity research analyst who normally reviews utility filings such as the AES Corporation 10-K, I am looking at how a software company approaches goodwill impairment testing and fair value estimation across its disclosures. How do the critical estimates used in fair value estimation during business combination purchase price allocations (such as cash flow projections, discount rates, and valuation models) relate to the assumptions and methods used in the annual goodwill impairment test, and how do the market approach, the income approach, the Step 1 quantitative assessment, and the qualitative assessment factor into the fiscal 2015 conclusion that no impairment existed?",
+      "standalone_question": "As an equity research analyst who normally reviews utility filings such as the AES Corporation 10-K, I am looking at how a software company approaches goodwill impairment testing and fair value estimation across its disclosures. How do the critical estimates used in fair value estimation during business combination purchase price allocations (such as cash flow projections, discount rates, and valuation models) relate to the assumptions and methods used in the annual goodwill impairment test, and how do the market approach, the income approach, the Step 1 quantitative assessment, and the qualitative assessment factor into the fiscal 2015 conclusion that no impairment existed?",
+      "chat_history": [],
+      "output": "I could not produce a verified answer to this question.",
+      "stop_reason": "max_grade_failure_retries",
+      "cache_hit": false,
+      "cache_similarity": 0.6967341632385571,
+      "cache_matched_question": "Hi, i am looking at this Adobe notes to financial statement (not AES one, but i compare for my utility coverage) and i am confuse about fiscal 2014. Can you tell me what the filing say about intangible asset impairment in fiscal 2014 and also the goodwill test they done in fiscal 2015, like what method they use for fair value and did they find any goodwill impairment? Also how the intangible assets get amortize and what the weighted average useful lifes is for things like purchased technology and customer contracts, so i can see if fiscal 2014 had any impairment risk to the capital allocation view?",
+      "grade_failure_retry_count": 2,
+      "verify_failure_retry_count": 0,
+      "search_queries": [
+        "As an equity research analyst who normally reviews utility filings such as the AES Corporation 10-K, I am looking at how a software company approaches goodwill impairment testing and fair value estimation across its disclosures. How do the critical estimates used in fair value estimation during business combination purchase price allocations (such as cash flow projections, discount rates, and valuation models) relate to the assumptions and methods used in the annual goodwill impairment test, and how do the market approach, the income approach, the Step 1 quantitative assessment, and the qualitative assessment factor into the fiscal 2015 conclusion that no impairment existed?",
+        "software company goodwill impairment testing fiscal 2015 fair value estimation business combination purchase price allocation cash flow projections discount rates valuation models market approach income approach Step 1 quantitative assessment qualitative assessment no impairment conclusion",
+        "software company goodwill impairment testing fiscal year 2015 business combination purchase price allocation assumptions cash flow projections discount rates valuation models market approach income approach Step 1 quantitative assessment qualitative assessment goodwill impairment conclusion"
+      ],
+      "grader_runs": [
+        {
+          "attempt": 0,
+          "search_query": "As an equity research analyst who normally reviews utility filings such as the AES Corporation 10-K, I am looking at how a software company approaches goodwill impairment testing and fair value estimation across its disclosures. How do the critical estimates used in fair value estimation during business combination purchase price allocations (such as cash flow projections, discount rates, and valuation models) relate to the assumptions and methods used in the annual goodwill impairment test, and how do the market approach, the income approach, the Step 1 quantitative assessment, and the qualitative assessment factor into the fiscal 2015 conclusion that no impairment existed?",
+          "relevance_score": 0.2,
+          "is_passed": false,
+          "reason": "No passage covers a software company's fiscal 2015 goodwill test or links PPA fair value inputs (cash flow projections, discount rates, valuation models) to the annual impairment test. Passage 1 (AES 2015) describes market and income approaches and Step 1/Step 2 but reports an impairment, not a no-impairment conclusion. Passage 5 (American Water 2015) reports no impairment after a qualitative assessment, but it is a water utility and mentions no market approach or PPA linkage. Passages 2-3 (AES 2022) and 4 (Amcor 2023) are other years and companies, touching only on the income/DCF approach and qualitative-then-quantitative sequencing. Key elements, including the software company and the PPA linkage, are missing."
+        },
+        {
+          "attempt": 1,
+          "search_query": "software company goodwill impairment testing fiscal 2015 fair value estimation business combination purchase price allocation cash flow projections discount rates valuation models market approach income approach Step 1 quantitative assessment qualitative assessment no impairment conclusion",
+          "relevance_score": 0.1,
+          "is_passed": false,
+          "reason": "The question asks about a software company's fiscal 2015 goodwill impairment conclusion, purchase price allocation estimates, and the market approach, income approach, Step 1, and qualitative assessment. None of the passages cover a software company or fiscal 2015 conclusion in the needed detail. Rank 2 (AMD) is closest, describing an income-approach test and a Step 1/Step 2 result, but it concerns a 2014 test and a chipmaker, and it does not discuss purchase price allocation estimates or a market approach. Rank 1 (American Water 2015) covers the 2015 no-impairment qualitative conclusion and DCF/market multiples, but is a utility and does not address business combination PPA assumptions in depth. Rank 3 (American Express 2022) describes the income and market approaches but is from a different year and company. Rank 4 and 5 are other years and companies. Missing: software company disclosures, the fiscal 2015 conclusion tied to PPA assumptions, and the link between PPA inputs and the annual test."
+        },
+        {
+          "attempt": 2,
+          "search_query": "software company goodwill impairment testing fiscal year 2015 business combination purchase price allocation assumptions cash flow projections discount rates valuation models market approach income approach Step 1 quantitative assessment qualitative assessment goodwill impairment conclusion",
+          "relevance_score": 0.1,
+          "is_passed": false,
+          "reason": "The question asks about a software company's fiscal 2015 goodwill impairment conclusion, including how business combination purchase price allocation estimates relate to the annual impairment test and the market approach, income approach, Step 1, and qualitative assessment. None of the passages cover a software company or fiscal 2015 conclusions tied to a software business. Passage 1 (American Water 2015) covers fiscal 2015 and the two-step test with DCF and market multiples, but it is a utility, not software, and does not discuss purchase price allocation estimates for business combinations in depth. Passages 2, 4, and 5 are Amcor filings for 2021-2023 and passage 3 is American Water 2017; none address fiscal 2015 software goodwill. Missing: software company disclosures, fiscal 2015 conclusion specifics, and the link to business combination PPA estimates."
+        }
+      ],
+      "answers": [],
+      "verifier_runs": [],
+      "total_seconds": 66.46247434616089,
+      "total_input_tokens": 11186,
+      "total_output_tokens": 1414,
+      "total_cost_usd": 0.0024247599999999998
+    },
+    {
+      "question_id": "eval_qna_28",
+      "question": "whats the total asets on Dec 31, 2019 balance sheet?",
+      "standalone_question": "whats the total asets on Dec 31, 2019 balance sheet?",
+      "chat_history": [],
+      "output": "I could not produce a verified answer to this question.",
+      "stop_reason": "max_grade_failure_retries",
+      "cache_hit": false,
+      "cache_similarity": 0.43931547409954347,
+      "cache_matched_question": "How much leased and owned sqare footage does the North America segment have as of Dec 31 2019?",
+      "grade_failure_retry_count": 2,
+      "verify_failure_retry_count": 0,
+      "search_queries": [
+        "whats the total asets on Dec 31, 2019 balance sheet?",
+        "3M total assets December 31, 2019 balance sheet",
+        "3M total assets December 31, 2019 consolidated balance sheet"
+      ],
+      "grader_runs": [
+        {
+          "attempt": 0,
+          "search_query": "whats the total asets on Dec 31, 2019 balance sheet?",
+          "relevance_score": 0.0,
+          "is_passed": false,
+          "reason": "The question asks for total assets on the December 31, 2019 balance sheet, but none of the passages contain the Dec 31, 2019 total assets figure. Passage [1] (3M 2019 10-K) gives only current assets ($12,971M) and working capital, not total assets. Passage [4] (AES) has TOTAL ASSETS but only for December 31, 2018 and the ASC 606 adjustment table, not 2019. Passages [2], [3], and [5] cover unrelated balance sheet items such as AOCI, derivatives, and hedges. Nothing provides the needed total assets figure for the correct company and date."
+        },
+        {
+          "attempt": 1,
+          "search_query": "3M total assets December 31, 2019 balance sheet",
+          "relevance_score": 0.4,
+          "is_passed": false,
+          "reason": "The question asks for total assets on the Dec 31, 2019 balance sheet. Passage [1] (3M 2019 10-K) covers Dec 31, 2019 but only shows current assets ($12,971M), not total assets, which is needed. No passage shows the total assets line from the balance sheet. Passages [2]-[5] cover other years or periods, and their figures do not give 2019 total assets. The passages are on the right company and date but lack the required total assets figure."
+        },
+        {
+          "attempt": 2,
+          "search_query": "3M total assets December 31, 2019 consolidated balance sheet",
+          "relevance_score": 0.4,
+          "is_passed": false,
+          "reason": "The question asks for total assets at Dec 31, 2019 (presumably 3M). Passage [1] contains the 3M consolidated balance sheet for 2019 with total current assets (12,971) and the start of the property, plant and equipment section, but the cut-off omits the remaining non-current assets and the Total Assets line needed to answer. Passage [2] only repeats current assets and working capital. Other passages (3M 2020 10-K, Activision Blizzard) do not provide total assets for 2019. So the total asset figure is missing from all passages."
+        }
+      ],
+      "answers": [],
+      "verifier_runs": [],
+      "total_seconds": 63.788888692855835,
+      "total_input_tokens": 9931,
+      "total_output_tokens": 696,
+      "total_cost_usd": 0.0016972399999999998
+    },
+    {
+      "question_id": "eval_qna_81",
+      "question": "AES 10-K balance at December 31, 2014 accumulated other comprehensive loss and 2014 derivative fair value change, how are cash flow hedge gains and losses recorded in AOCL?",
+      "standalone_question": "AES 10-K balance at December 31, 2014 accumulated other comprehensive loss and 2014 derivative fair value change, how are cash flow hedge gains and losses recorded in AOCL?",
+      "chat_history": [],
+      "output": "I could not produce a verified answer to this question.",
+      "stop_reason": "max_grade_failure_retries",
+      "cache_hit": false,
+      "cache_similarity": 0.4904295073067371,
+      "cache_matched_question": "Hi, i am looking at this Adobe notes to financial statement (not AES one, but i compare for my utility coverage) and i am confuse about fiscal 2014. Can you tell me what the filing say about intangible asset impairment in fiscal 2014 and also the goodwill test they done in fiscal 2015, like what method they use for fair value and did they find any goodwill impairment? Also how the intangible assets get amortize and what the weighted average useful lifes is for things like purchased technology and customer contracts, so i can see if fiscal 2014 had any impairment risk to the capital allocation view?",
+      "grade_failure_retry_count": 2,
+      "verify_failure_retry_count": 0,
+      "search_queries": [
+        "AES 10-K balance at December 31, 2014 accumulated other comprehensive loss and 2014 derivative fair value change, how are cash flow hedge gains and losses recorded in AOCL?",
+        "AES 2014 10-K accumulated other comprehensive loss balance December 31, 2014 derivative fair value change cash flow hedge gains losses",
+        "AES 2014 10-K accumulated other comprehensive loss balance December 31, 2014 derivative fair value change cash flow hedge gains losses detailed amounts"
+      ],
+      "grader_runs": [
+        {
+          "attempt": 0,
+          "search_query": "AES 10-K balance at December 31, 2014 accumulated other comprehensive loss and 2014 derivative fair value change, how are cash flow hedge gains and losses recorded in AOCL?",
+          "relevance_score": 0.4,
+          "is_passed": false,
+          "reason": "The passages are on the right general topic (cash flow hedge gains/losses recorded in AOCL) but none are from AES's FY2014 10-K or give AES's accumulated other comprehensive loss balance at December 31, 2014 or its 2014 derivative fair value change. Passage [2] (AES 2017 10-K, rank 2) and [3] (AES 2015 10-K, rank 3) provide AES AOCL mechanics for cash flow hedges (gains/losses recognized in AOCL, reclassified to earnings) for 2015-2017, but not the 2014 balance. Passage [1] is AMD and [4]/[5] are Apple and Adobe, which are different companies. Missing: AES 2014 AOCL balance and 2014 derivative fair value change figures."
+        },
+        {
+          "attempt": 1,
+          "search_query": "AES 2014 10-K accumulated other comprehensive loss balance December 31, 2014 derivative fair value change cash flow hedge gains losses",
+          "relevance_score": 0.4,
+          "is_passed": false,
+          "reason": "The question asks about AES's December 31, 2014 accumulated other comprehensive loss balance, 2014 derivative fair value change, and how cash flow hedge gains and losses are recorded in AOCL. Passage [3] (AES 2018 10-K) shows statement of changes in equity with AOCL balance at Dec 31, 2015 and a derivative fair value change line, but not the 2014 balance. Passage [4] (AES 2017 10K) explains that effective portion of cash flow hedge gains and losses are recognized in AOCL and later reclassified to earnings, with 2015-2017 figures, which partially answers the mechanism. Passage [5] is AES 2015 10-K with cash flow hedge ineffectiveness details, not AOCL balance. Passage [1] is AMD, an unrelated company. Passage [2] is AES 2016 fair value tables, not relevant. Missing: the AES Dec 31, 2014 AOCL balance and the 2014 derivative change amount; the passages are on-topic but incomplete."
+        },
+        {
+          "attempt": 2,
+          "search_query": "AES 2014 10-K accumulated other comprehensive loss balance December 31, 2014 derivative fair value change cash flow hedge gains losses detailed amounts",
+          "relevance_score": 0.1,
+          "is_passed": false,
+          "reason": "None of the passages come from AES's 2014 10-K. Passage 2 is from AES's 2016 10-K and includes AES derivative/AOCI-related tables, but shows only 2016 and 2015 balances, not the December 31, 2014 accumulated other comprehensive loss or 2014 derivative fair value change. Passage 1 is AMD and passages 3, 4, 5 are 3M and AMD filings, which are wrong companies and years. Passage 1 does explain that cash flow hedge gains and losses are recorded in other comprehensive loss, but this is AMD's policy, not AES's. Missing: AES's 2014 AOCL balance and 2014 derivative fair value change."
+        }
+      ],
+      "answers": [],
+      "verifier_runs": [],
+      "total_seconds": 64.64497923851013,
+      "total_input_tokens": 10456,
+      "total_output_tokens": 1045,
+      "total_cost_usd": 0.0020532799999999998
+    },
+    {
+      "question_id": "eval_qna_90",
+      "question": "I am reveiwing Amazon's 2019 Form 10-K as an equity analist and I am confsued about a few things. Whole Foods Market's finacial results were included in the consolidated statments starting from August 28, 2017. From what date exactly were they included? Also, how does the retail sales revnue recognition policy for the online and physical stores work, and how did the shares used for diluted earnings per share change between 2017 (the year of that acquisition) and 2019?",
+      "standalone_question": "I am reveiwing Amazon's 2019 Form 10-K as an equity analist and I am confsued about a few things. Whole Foods Market's finacial results were included in the consolidated statments starting from August 28, 2017. From what date exactly were they included? Also, how does the retail sales revnue recognition policy for the online and physical stores work, and how did the shares used for diluted earnings per share change between 2017 (the year of that acquisition) and 2019?",
+      "chat_history": [],
+      "output": "Whole Foods Market's financial results were included from the date of acquisition on August 28, 2017 (Source: data/financebench-10k/AMAZON_2019_10K.pdf, page 42). For retail sales through online and physical stores, revenue is recognized when control of the goods is transferred to the customer, which generally occurs upon delivery to a third-party carrier or, in the case of an Amazon delivery, to the customer (Source: data/financebench-10k/AMAZON_2019_10K.pdf, page 43). The weighted-average shares used in the computation of diluted earnings per share changed from 493 million in 2017 to 504 million in 2019 (Source: data/financebench-10k/AMAZON_2019_10K.pdf, page 42).",
+      "stop_reason": "cache_hit",
+      "cache_hit": true,
+      "cache_similarity": 0.9999996526340555,
+      "cache_matched_question": "I am reveiwing Amazon's 2019 Form 10-K as an equity analist and I am confsued about a few things. Whole Foods Market's finacial results were included in the consolidated statments starting from August 28, 2017. From what date exactly were they included? Also, how does the retail sales revnue recognition policy for the online and physical stores work, and how did the shares used for diluted earnings per share change between 2017 (the year of that acquisition) and 2019?",
+      "grade_failure_retry_count": 0,
+      "verify_failure_retry_count": 0,
+      "search_queries": [
+        "I am reveiwing Amazon's 2019 Form 10-K as an equity analist and I am confsued about a few things. Whole Foods Market's finacial results were included in the consolidated statments starting from August 28, 2017. From what date exactly were they included? Also, how does the retail sales revnue recognition policy for the online and physical stores work, and how did the shares used for diluted earnings per share change between 2017 (the year of that acquisition) and 2019?"
+      ],
+      "grader_runs": [],
+      "answers": [],
+      "verifier_runs": [],
+      "total_seconds": 0.9062964916229248,
+      "total_input_tokens": 110,
+      "total_output_tokens": 0,
+      "total_cost_usd": 2.2e-06
+    },
+    {
+      "question_id": "eval_qna_54",
+      "question": "In Adobe's 10-Q for the quarter ended June 2, 2023, how do the income statement and the stockholders' equity statement together show net income and share repurchases for the three months?",
+      "standalone_question": "In Adobe's 10-Q for the quarter ended June 2, 2023, how do the income statement and the stockholders' equity statement together show net income and share repurchases for the three months?",
+      "chat_history": [],
+      "output": "For the three months ended June 2, 2023, net income of $1,295 million is shown in Note 12 (Net Income Per Share) and in the Condensed Consolidated Statements of Stockholders' Equity under Retained Earnings and Total, while repurchases of common stock of $1,004 million are shown in the Condensed Consolidated Statements of Stockholders' Equity under Treasury Stock Amount and Total (Passage [1] page 20, Passage [2] page 6).",
+      "stop_reason": "cache_hit",
+      "cache_hit": true,
+      "cache_similarity": 1.0,
+      "cache_matched_question": "In Adobe's 10-Q for the quarter ended June 2, 2023, how do the income statement and the stockholders' equity statement together show net income and share repurchases for the three months?",
+      "grade_failure_retry_count": 0,
+      "verify_failure_retry_count": 0,
+      "search_queries": [
+        "In Adobe's 10-Q for the quarter ended June 2, 2023, how do the income statement and the stockholders' equity statement together show net income and share repurchases for the three months?"
+      ],
+      "grader_runs": [],
+      "answers": [],
+      "verifier_runs": [],
+      "total_seconds": 0.4083831310272217,
+      "total_input_tokens": 43,
+      "total_output_tokens": 0,
+      "total_cost_usd": 8.6e-07
+    },
+    {
+      "question_id": "eval_qna_86",
+      "question": "Best Buy fiscal 2017 consolidated comparable sales equal Domestic segment comparable sales Canadian brand consolidation International comparable metric when resumed",
+      "standalone_question": "Best Buy fiscal 2017 consolidated comparable sales equal Domestic segment comparable sales Canadian brand consolidation International comparable metric when resumed",
+      "chat_history": [],
+      "output": "From the first quarter of fiscal 2016 through the third quarter of fiscal 2017, all Canadian store and website revenue was removed from the comparable sales base and the International segment no longer had a comparable metric, meaning Consolidated comparable sales equaled the Domestic segment comparable sales. Beginning in the fourth quarter of fiscal 2017, Best Buy resumed reporting International comparable sales as revenue in the International segment was once again deemed to be comparable, making Consolidated comparable sales once again equal to the aggregation of Domestic and International comparable sales (Source: BESTBUY_2017_10K.pdf, page 27).",
+      "stop_reason": "cache_hit",
+      "cache_hit": true,
+      "cache_similarity": 0.9999996493727399,
+      "cache_matched_question": "Best Buy fiscal 2017 consolidated comparable sales equal Domestic segment comparable sales Canadian brand consolidation International comparable metric when resumed",
+      "grade_failure_retry_count": 0,
+      "verify_failure_retry_count": 0,
+      "search_queries": [
+        "Best Buy fiscal 2017 consolidated comparable sales equal Domestic segment comparable sales Canadian brand consolidation International comparable metric when resumed"
+      ],
+      "grader_runs": [],
+      "answers": [],
+      "verifier_runs": [],
+      "total_seconds": 0.5994043350219727,
+      "total_input_tokens": 22,
+      "total_output_tokens": 0,
+      "total_cost_usd": 4.4e-07
+    }
+  ]
+}

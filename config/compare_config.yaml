@@ -1,3 +1,5 @@
 # Paths for compare.py; relative to the repo root
-results_file_path: results/agent_run_20261214_171427.json                               # the agent run to compare
-answer_evals_file_path: test_files/jeep_test_answer_evals.json        # the RAG's answers and evals
+# results_file_path: results/agent_run_20261214_171427.json                               # Jeep manual agent run
+# answer_evals_file_path: test_files/jeep_test_answer_evals.json        # Jeep manual RAG answers and evals
+results_file_path: results/agent_run_20261215_193444.json                               # the agent run to compare
+answer_evals_file_path: test_files/finance_10k_test_answer_evals.json        # the RAG's answers and evals

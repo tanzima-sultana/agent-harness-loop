@@ -1,0 +1,892 @@
+{
+  "metadata": {
+    "build_hash": "21359dfb8c34",
+    "setup_hash": "01b00d1f8ca0"
+  },
+  "questions": [
+    {
+      "question_id": "eval_qna_53",
+      "question": "Adobe business combinations purchase price allocation: how does Adobe estimate fair value of deferred revenue and equity awards in purchase accounting, and how was the Marketo $4.73 billion purchase price split between goodwill, identifiable intangibles, and net liabilities, compared with Fotolia and Neolane allocations?",
+      "ground_truth_answer": "Adobe says purchase price allocation requires significant estimates and assumptions about the fair value of tangible and intangible assets, liabilities assumed, assumed equity awards and in-process R&D. Key estimates include future cash flows, trade name and trademark use, and discount rates. Deferred revenue obligations assumed are valued using a cost build-up approach, which estimates the costs of fulfilling the obligation plus a normal profit margin. Assumed equity awards are valued with a modified binomial option pricing model, using an exercise threshold, zero coupon yields implied by U.S. Treasury issuances, implied volatility for Adobe stock, and Adobe's historical forfeiture rate. Marketo (acquired October 31, 2018) had a total purchase price of $4,732,768 thousand. This was allocated as follows: $1,468,100 thousand to identifiable intangible assets (customer contracts and relationships $577.5 million, purchased technology $444.5 million, backlog $105.5 million, non-competition agreements $12.1 million, trademarks $328.5 million), net liabilities assumed of $194,588 thousand, and goodwill of $3,459,256 thousand. The goodwill is non-deductible for tax purposes and was allocated entirely to the Digital Experience segment. Marketo's deferred revenue was adjusted down to a fair value of $74.8 million using the cost build-up approach. A deferred tax liability of about $348.8 million was recorded for future amortization of intangibles, partly offset by $166.2 million of tax assets. For comparison, Fotolia had a total price of $807.5 million, with $745.1 million to non-deductible goodwill, $204.4 million to identifiable intangibles and $142.0 million to net liabilities assumed. Neolane had a total price of $616.7 million, with $515.2 million to non-deductible goodwill, $115.0 million to identifiable intangibles and $13.5 million to net liabilities assumed. In all three deals, goodwill made up the largest share of the purchase price. Marketo's goodwill was about 73% of its price (3,459,256 / 4,732,768), Fotolia's about 92% and Neolane's about 84%.",
+      "generated_answer": "Based on the provided context, I do not know how Adobe estimates the fair value of deferred revenue and equity awards in purchase accounting. \n\nRegarding the purchase price allocations:\n* **Marketo:** The total purchase price of approximately $4.73 billion (or $4,733 million) was split into $3,459 million allocated to goodwill, $1,468 million allocated to total identifiable intangible assets, and $(194) million to net liabilities assumed [5]. (Alternatively, the preliminary allocation listed customer contracts and relationships at $576,900, purchased technology at $444,500, backlog at $105,800, non-competition agreements at $12,100, trademarks at $328,500 (totaling $1,467,800 for identifiable intangibles), and net liabilities assumed of $(191,288) [1]).\n* **Fotolia:** The total final purchase price was $807.5 million, of which $745.1 million was allocated to goodwill, $204.4 million to identifiable intangible assets, and $142.0 million to net liabilities assumed [2][3].\n* **Neolane:** The provided context does not contain the specific dollar split of the purchase price for Neolane among goodwill, identifiable intangibles, and net liabilities.",
+      "answer_eval": {
+        "correctness": 0.95,
+        "faithfulness": 0.9,
+        "relevance": 0.9
+      },
+      "latency": {
+        "total_seconds": 2.4390172729981714,
+        "query_seconds": 0.00190672399912728,
+        "retrieval_seconds": 0.7081159949993889,
+        "context_seconds": 5.052699998486787e-05,
+        "prompt_seconds": 7.935999747132882e-06,
+        "answer_seconds": 1.7285289430001285
+      },
+      "query_model": {
+        "llm_model": "",
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "cost_usd": 0.0,
+        "cache_hit": false
+      },
+      "answer_model": {
+        "llm_model": "gemini/gemini-3.5-flash-lite",
+        "input_tokens": 1802,
+        "output_tokens": 305,
+        "cost_usd": 0.0013031000000000002,
+        "cache_hit": false
+      },
+      "cost_usd": 0.0013031000000000002
+    },
+    {
+      "question_id": "eval_qna_91",
+      "question": "Who signed Amazon.com, Inc.'s 2019 Form 10-K, and what did Ernst & Young conclude about its internal control over financial reporting?",
+      "ground_truth_answer": "The 2019 Form 10-K for Amazon.com, Inc. was signed as of January 30, 2020. Jeffrey P. Bezos signed as Chairman of the Board, President, and Chief Executive Officer (Principal Executive Officer). Brian T. Olsavsky signed as Senior Vice President and Chief Financial Officer (Principal Financial Officer), and Shelley L. Reynolds signed as Vice President, Worldwide Controller (Principal Accounting Officer). The directors who signed were Rosalind G. Brewer, Jamie S. Gorelick, Daniel P. Huttenlocher, Judith A. McGrath, Indra K. Nooyi, Jonathan J. Rubinstein, Thomas O. Ryder, Patricia Q. Stonesifer, and Wendell P. Weeks. Ernst & Young audited the company's internal control over financial reporting as of December 31, 2019, using the COSO criteria (2013 framework). In its opinion, Amazon.com, Inc. maintained, in all material respects, effective internal control over financial reporting as of that date.",
+      "generated_answer": "Based on the provided context, Brian T. Olsavsky signed as the Senior Vice President and Chief Financial Officer [3][4], and Jeffrey P. Bezos signed as the Chairman and Chief Executive Officer [3]. \n\nHowever, the provided context does not contain information regarding what Ernst & Young concluded about Amazon.com, Inc.'s internal control over financial reporting for the 2019 Form 10-K (the context only mentions reports by Ernst & Young dated January 31, 2019, for the year ended December 31, 2018 [1], and February 2, 2021, for the year ended December 31, 2020 [2]).",
+      "answer_eval": {
+        "correctness": 0.5,
+        "faithfulness": 0.5,
+        "relevance": 1.0
+      },
+      "latency": {
+        "total_seconds": 1.3256365570014168,
+        "query_seconds": 0.0008366209985979367,
+        "retrieval_seconds": 0.3517452759988373,
+        "context_seconds": 3.9080001442926005e-05,
+        "prompt_seconds": 5.335998139344156e-06,
+        "answer_seconds": 0.972882843001571
+      },
+      "query_model": {
+        "llm_model": "",
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "cost_usd": 0.0,
+        "cache_hit": false
+      },
+      "answer_model": {
+        "llm_model": "gemini/gemini-3.5-flash-lite",
+        "input_tokens": 1711,
+        "output_tokens": 153,
+        "cost_usd": 0.0008958,
+        "cache_hit": false
+      },
+      "cost_usd": 0.0008958
+    },
+    {
+      "question_id": "eval_qna_25",
+      "question": "What share of consolidated revenues did the International segment account for in 2019, and how did foreign exchange fluctuations affect its net sales?",
+      "ground_truth_answer": "During 2019, net sales from the International segment accounted for 27% of consolidated revenues. As a result of fluctuations in foreign exchange rates throughout the year compared to rates in effect the prior year, International segment net sales decreased by $2.4 billion in comparison with the prior year.",
+      "generated_answer": "In 2019, net sales from the International segment accounted for 27% of consolidated revenues [1]. Due to fluctuations in foreign exchange rates throughout the year compared to rates in effect the prior year, International segment net sales decreased by $2.4 billion [1].",
+      "answer_eval": {
+        "correctness": 1.0,
+        "faithfulness": 1.0,
+        "relevance": 1.0
+      },
+      "latency": {
+        "total_seconds": 1.1285458950005705,
+        "query_seconds": 0.0008984800006146543,
+        "retrieval_seconds": 0.4091219080000883,
+        "context_seconds": 4.013400030089542e-05,
+        "prompt_seconds": 5.6680000852793455e-06,
+        "answer_seconds": 0.7184091409981193
+      },
+      "query_model": {
+        "llm_model": "",
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "cost_usd": 0.0,
+        "cache_hit": false
+      },
+      "answer_model": {
+        "llm_model": "gemini/gemini-3.5-flash-lite",
+        "input_tokens": 1837,
+        "output_tokens": 58,
+        "cost_usd": 0.0006961000000000003,
+        "cache_hit": false
+      },
+      "cost_usd": 0.0006961000000000003
+    },
+    {
+      "question_id": "eval_qna_71",
+      "question": "Hi, i am looking at this Adobe notes to financial statement (not AES one, but i compare for my utility coverage) and i am confuse about fiscal 2014. Can you tell me what the filing say about intangible asset impairment in fiscal 2014 and also the goodwill test they done in fiscal 2015, like what method they use for fair value and did they find any goodwill impairment? Also how the intangible assets get amortize and what the weighted average useful lifes is for things like purchased technology and customer contracts, so i can see if fiscal 2014 had any impairment risk to the capital allocation view?",
+      "ground_truth_answer": "For fiscal 2014, the filing says Adobe did not recognize any intangible asset impairment charges in fiscal 2015, 2014 or 2013. For goodwill, the annual impairment test was completed in the second quarter of fiscal 2015. Adobe elected the Step 1 quantitative assessment for its reporting units and found no goodwill impairment. Fair value is set by weighting equally a market approach (comparable publicly traded companies in similar lines of business) and an income approach (estimated discounted future cash flows). The cash flow assumptions consider historical and forecasted revenue, operating costs and other relevant factors. Intangible assets with finite lives are amortized over their estimated useful lives, which ranged from 1 to 14 years during fiscal 2015. Amortization follows the pattern in which the economic benefits are consumed, or is straight-line when that pattern is not apparent. They are reviewed for impairment whenever an indicator exists, by testing whether carrying value can be recovered through undiscounted expected future cash flows. If those cash flows are less than carrying amount, an impairment loss is recognized for the excess of carrying amount over fair value. The weighted average useful lives are: purchased technology 6 years, customer contracts and relationships 8 years, trademarks 8 years, acquired rights to use technology 8 years, localization 1 year, and other intangibles 5 years. Taken together, the filing shows no intangible impairment in fiscal 2014 and no goodwill impairment in the fiscal 2015 test.",
+      "generated_answer": "Based on the provided context, here is what is stated regarding Adobe:\n\n* **Intangible asset impairment in fiscal 2014:** Adobe did not recognize any intangible asset impairment charges in fiscal 2014 (along with fiscal 2015 and 2013) [5].\n* **Goodwill test in fiscal 2015 (method and findings):** The provided context does not contain information about Adobe's goodwill impairment test for fiscal 2015 (it only details Adobe's annual goodwill impairment test completed in the second quarter of fiscal 2020) [1]. \n* **Amortization of intangible assets:** Intangible assets with finite lives are amortized over their estimated useful lives (during fiscal 2015, they were amortized over useful lives ranging from 1 to 14 years) [1][5]. Amortization is based on the pattern in which the economic benefits of the intangible asset will be consumed or on a straight-line basis when the consumption pattern is not apparent [5].\n* **Weighted average useful life for purchased technology and customer contracts:** The provided context mentions \"Purchased technology\" under the weighted average useful life table, but does not provide the specific number of years for purchased technology or customer contracts [5]. \n\nTherefore, part of your question cannot be answered using the provided context.",
+      "answer_eval": {
+        "correctness": 0.85,
+        "faithfulness": 0.8,
+        "relevance": 0.9
+      },
+      "latency": {
+        "total_seconds": 3.0706227579976257,
+        "query_seconds": 0.0007571979986096267,
+        "retrieval_seconds": 1.693605521999416,
+        "context_seconds": 3.6214998544892296e-05,
+        "prompt_seconds": 6.083002517698333e-06,
+        "answer_seconds": 1.376123779999034
+      },
+      "query_model": {
+        "llm_model": "",
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "cost_usd": 0.0,
+        "cache_hit": false
+      },
+      "answer_model": {
+        "llm_model": "gemini/gemini-3.5-flash-lite",
+        "input_tokens": 2179,
+        "output_tokens": 291,
+        "cost_usd": 0.0013812000000000004,
+        "cache_hit": false
+      },
+      "cost_usd": 0.0013812000000000004
+    },
+    {
+      "question_id": "eval_qna_92",
+      "question": "Wat was the sale price of Kelanitissa and how does exiting Sri Lanka fit AES strategy of reducing complexity?",
+      "ground_truth_answer": "AES closed the sale of Kelanitissa, a 168 MW oil-fired business in which it held 90% ownership, on January 27, 2016 for $18 million. It could also receive up to an additional $1.3 million in an overdue receivable from CEB. The sale fits the \"Reducing Complexity\" pillar of AES strategy, which involves exiting businesses and markets where AES lacks a competitive advantage in order to simplify the portfolio and reduce risk. AES says it exited Sri Lanka early in 2016 by selling Kelanitissa. Over four years, asset sales generated $3.4 billion in equity proceeds and cut the number of countries of operation from 28 to 17.",
+      "generated_answer": "The sale price of Kelanitissa was $18 million [1][2][3][4]. \n\nExiting Sri Lanka fits AES' strategy of reducing complexity by allowing the company to exit a market and business where it does not have a competitive advantage, thereby simplifying its portfolio and reducing risk [1][5].",
+      "answer_eval": {
+        "correctness": 1.0,
+        "faithfulness": 1.0,
+        "relevance": 1.0
+      },
+      "latency": {
+        "total_seconds": 1.1294626419985434,
+        "query_seconds": 0.0009473030004301108,
+        "retrieval_seconds": 0.3414190330004203,
+        "context_seconds": 3.8743997720303014e-05,
+        "prompt_seconds": 5.814003088744357e-06,
+        "answer_seconds": 0.7869337609990907
+      },
+      "query_model": {
+        "llm_model": "",
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "cost_usd": 0.0,
+        "cache_hit": false
+      },
+      "answer_model": {
+        "llm_model": "gemini/gemini-3.5-flash-lite",
+        "input_tokens": 1725,
+        "output_tokens": 66,
+        "cost_usd": 0.0006825,
+        "cache_hit": false
+      },
+      "cost_usd": 0.0006825
+    },
+    {
+      "question_id": "eval_qna_77",
+      "question": "In reviewing the fiscal 2019 results, I want to understand how the Marketo and Magento acquisitions affected both operating costs and financing costs. How did the 2019-2018 percentage increases in research and development (26%), sales and marketing (24%), and general and administrative (18%) expenses compare with the increase in amortization of intangibles and the 76% rise in interest expense? What were the main drivers of each, including the $2.25 billion term loan taken out in October 2018, and how did investment gains affect total non-operating expense, net?",
+      "ground_truth_answer": "In fiscal 2019, operating expenses grew in all three categories. Research and development rose 26%, driven by incentive compensation (11%), base compensation and benefits tied to headcount (8%), professional and consulting fees (4%), and various insignificant items (3%). Sales and marketing rose 24%, driven by marketing campaigns, events and overall marketing efforts (8%), base compensation and headcount-related benefits (7%), incentive compensation (3%), professional and consulting fees (2%), amortization of contract acquisition costs including sales commissions (2%), and various items (2%). General and administrative rose 18%, driven by professional and consulting fees (4%), facilities and telecom (4%), incentive compensation (4%), base compensation and headcount-related benefits (3%), software licenses (2%), and various items (1%).\n\nAmortization of intangibles also increased in fiscal 2019 compared with fiscal 2018. The primary cause was amortization of intangible assets purchased through the Magento and Marketo acquisitions in the later part of fiscal 2018. This was partially offset by certain intangible assets from earlier acquisitions becoming fully amortized.\n\nOn the financing side, interest expense rose 76%, from $89.2 million in 2018 to $157.2 million in 2019. It primarily represents interest on the Term Loan, the senior notes and the interest rate swaps. In October 2018 the company entered into a credit agreement for a $2.25 billion senior unsecured term loan to partially fund the purchase price of the Marketo acquisition.\n\nInvestment gains, net, increased to $51.6 million from $3.2 million. Interest and other income, net, edged up to $42.2 million from $39.5 million. Even so, total non-operating expense, net, widened 36%, from $(46.5) million to $(63.4) million, because the higher interest expense outweighed the gains.\n\nThe Marketo and Magento acquisitions therefore show up in two places. They raised amortization expense through the acquired intangibles, and the Marketo term loan raised interest expense. Operating expense growth was driven mainly by compensation, headcount and marketing spending.",
+      "generated_answer": "I do not know",
+      "answer_eval": {
+        "correctness": 0.0,
+        "faithfulness": 0.0,
+        "relevance": 0.0
+      },
+      "latency": {
+        "total_seconds": 2.0377726959995925,
+        "query_seconds": 0.0007426350020978134,
+        "retrieval_seconds": 1.427255349997722,
+        "context_seconds": 3.824400118901394e-05,
+        "prompt_seconds": 5.062000127509236e-06,
+        "answer_seconds": 0.6097010779994889
+      },
+      "query_model": {
+        "llm_model": "",
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "cost_usd": 0.0,
+        "cache_hit": false
+      },
+      "answer_model": {
+        "llm_model": "gemini/gemini-3.5-flash-lite",
+        "input_tokens": 1896,
+        "output_tokens": 4,
+        "cost_usd": 0.0005788,
+        "cache_hit": false
+      },
+      "cost_usd": 0.0005788
+    },
+    {
+      "question_id": "eval_qna_64",
+      "question": "As an equity research analyst who normally reviews utility filings such as the AES Corporation 10-K, I am looking at how a software company approaches goodwill impairment testing and fair value estimation across its disclosures. How do the critical estimates used in fair value estimation during business combination purchase price allocations (such as cash flow projections, discount rates, and valuation models) relate to the assumptions and methods used in the annual goodwill impairment test, and how do the market approach, the income approach, the Step 1 quantitative assessment, and the qualitative assessment factor into the fiscal 2015 conclusion that no impairment existed?",
+      "ground_truth_answer": "The context shows that fair value estimation underpins both the acquisition accounting and the goodwill impairment testing. In business combinations, management allocates the purchase price to acquired tangible and intangible assets, liabilities assumed, assumed equity awards, and in-process research and development based on estimated fair values at the acquisition date. This requires significant estimates, including future expected cash flows from software licenses, subscriptions, support agreements, consulting contracts, and acquired technologies and patents. It also requires estimated costs and cash flows for in-process research and development, assumptions about how long acquired trade names and trademarks will be used, and discount rates. Deferred revenue obligations are valued with a cost build-up approach (costs to fulfill plus a normal profit margin), and assumed equity awards are valued with a modified binomial option pricing model. These assumptions are described as inherently uncertain.\n\nGoodwill impairment testing relies on similar judgments. Goodwill is assigned to reporting segments or units on the acquisition date. The test is performed annually in the second quarter of the fiscal year, or more frequently if facts and circumstances indicate that impairment may exist. To estimate fair value, the company estimates future revenue, considers market factors, and estimates future cash flows. One disclosure explains that the company compares each reporting segment's fair value with its carrying value, including goodwill. Fair value is determined by weighting equally the market approach, based on comparable publicly traded companies in similar lines of business, and the income approach, based on estimated discounted future cash flows. The cash flow assumptions consider historical and forecasted revenue, operating costs, and other relevant factors. Another disclosure says the test begins with a qualitative assessment that considers macroeconomic conditions, industry and market considerations, cost factors, overall financial performance, changes in management or key personnel, changes in strategy, changes in customers, and changes in the composition or carrying amount of a reporting segment's net assets. The company elected the Step 1 quantitative assessment for its reporting units.\n\nThe context stresses that these assumptions, judgments, and estimates are complex and often subjective. External factors such as industry and economic trends can affect them, as can internal factors such as changes in business strategy or internal forecasts, and different assumptions could materially affect reported results. For fiscal 2015, the annual test was completed in the second quarter and found no goodwill impairment. The fair values of the reporting units were significantly in excess of their carrying values.",
+      "generated_answer": "I do not know",
+      "answer_eval": {
+        "correctness": 0.0,
+        "faithfulness": 0.0,
+        "relevance": 0.0
+      },
+      "latency": {
+        "total_seconds": 2.158367864001775,
+        "query_seconds": 0.0005908499988436233,
+        "retrieval_seconds": 1.601588047000405,
+        "context_seconds": 6.125299842096865e-05,
+        "prompt_seconds": 6.155998562462628e-06,
+        "answer_seconds": 0.5560937699992792
+      },
+      "query_model": {
+        "llm_model": "",
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "cost_usd": 0.0,
+        "cache_hit": false
+      },
+      "answer_model": {
+        "llm_model": "gemini/gemini-3.5-flash-lite",
+        "input_tokens": 2242,
+        "output_tokens": 4,
+        "cost_usd": 0.0006825999999999994,
+        "cache_hit": false
+      },
+      "cost_usd": 0.0006825999999999994
+    },
+    {
+      "question_id": "eval_qna_29",
+      "question": "Im reviewing Amazon's annual report notes and I want to be shure I understnad how the company is organised: wich three operating segments does Amazon list, and how does North Amerca fit into that structure, as described in Note 1 on the description of business?",
+      "ground_truth_answer": "In Note 1 (Description of Business and Accounting Policies), Amazon states that it has organized its operations into three segments: North America, International, and AWS. North America is therefore one of the three reportable segments, alongside International and AWS. The note refers readers to \"Note 10 — Segment Information\" for more detail. The note also explains that, across its segments, Amazon serves consumers, sellers, developers, enterprises, and content creators, with AWS serving developers and enterprises of all sizes through global compute, storage, database, and other service offerings.",
+      "generated_answer": "Based on the provided context, Amazon has organized its operations into three segments: North America, International, and Amazon Web Services (\"AWS\") [1][2][3][4][5]. \n\nThe North America segment is one of these three primary segments, reflecting the way the company evaluates its business performance and manages its operations [1][3][4]. Specifically, the North America segment primarily consists of amounts earned from retail sales of consumer products (including from sellers) and subscriptions through websites focused on North America, such as www.amazon.com, www.amazon.ca, and www.amazon.com.mx [4].",
+      "answer_eval": {
+        "correctness": 1.0,
+        "faithfulness": 1.0,
+        "relevance": 1.0
+      },
+      "latency": {
+        "total_seconds": 1.6544050630000129,
+        "query_seconds": 0.0009999760004575364,
+        "retrieval_seconds": 0.7317652179990546,
+        "context_seconds": 3.7278001400409266e-05,
+        "prompt_seconds": 5.557998520089313e-06,
+        "answer_seconds": 0.9214437589980662
+      },
+      "query_model": {
+        "llm_model": "",
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "cost_usd": 0.0,
+        "cache_hit": false
+      },
+      "answer_model": {
+        "llm_model": "gemini/gemini-3.5-flash-lite",
+        "input_tokens": 1598,
+        "output_tokens": 128,
+        "cost_usd": 0.0007993999999999996,
+        "cache_hit": false
+      },
+      "cost_usd": 0.0007993999999999996
+    },
+    {
+      "question_id": "eval_qna_27",
+      "question": "In the auditor's report for Amazon's 2019 10-K, waht does the critical audit matter on uncertan tax positions say about the company beeing subject to income taxes in the U.S. and foregin jurisdictions, and how much did Amazon accrue for tax contingencies as of December 31, 2019?",
+      "ground_truth_answer": "The critical audit matter on Uncertain Tax Positions states that the Company is subject to income taxes in the U.S. and numerous foreign jurisdictions. During the ordinary course of business, there are many tax positions for which the ultimate tax determination is uncertain, so significant judgment is required in evaluating the Company's tax positions and determining its provision for income taxes. The Company uses significant judgment in determining whether a tax position's technical merits are more likely than not to be sustained and in measuring the amount of tax benefit that qualifies for recognition. As of December 31, 2019, the Company accrued liabilities of $3.9 billion for various tax contingencies.",
+      "generated_answer": "In the auditor's report for Amazon's 2019 10-K, the critical audit matter on uncertain tax positions states that the Company is subject to income taxes in the U.S. and numerous foreign jurisdictions, and that during the ordinary course of business, there are many tax positions for which the ultimate tax determination is uncertain [4]. As of December 31, 2019, Amazon accrued liabilities of $3.9 billion for various tax contingencies [4].",
+      "answer_eval": {
+        "correctness": 1.0,
+        "faithfulness": 1.0,
+        "relevance": 1.0
+      },
+      "latency": {
+        "total_seconds": 1.6235348589980276,
+        "query_seconds": 0.000671042002068134,
+        "retrieval_seconds": 0.7976525989979564,
+        "context_seconds": 3.553100032149814e-05,
+        "prompt_seconds": 5.836001946590841e-06,
+        "answer_seconds": 0.8251030659994285
+      },
+      "query_model": {
+        "llm_model": "",
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "cost_usd": 0.0,
+        "cache_hit": false
+      },
+      "answer_model": {
+        "llm_model": "gemini/gemini-3.5-flash-lite",
+        "input_tokens": 1658,
+        "output_tokens": 103,
+        "cost_usd": 0.0007549000000000002,
+        "cache_hit": false
+      },
+      "cost_usd": 0.0007549000000000002
+    },
+    {
+      "question_id": "eval_qna_90",
+      "question": "I am reveiwing Amazon's 2019 Form 10-K as an equity analist and I am confsued about a few things. Whole Foods Market's finacial results were included in the consolidated statments starting from August 28, 2017. From what date exactly were they included? Also, how does the retail sales revnue recognition policy for the online and physical stores work, and how did the shares used for diluted earnings per share change between 2017 (the year of that acquisition) and 2019?",
+      "ground_truth_answer": "According to the filing, Whole Foods Market's financial results have been included in Amazon's consolidated financial statements from the date of acquisition, August 28, 2017. For retail sales, which cover consumer products sold through online and physical stores, revenue is recognized when control of the goods is transferred to the customer. This generally happens when Amazon delivers to a third-party carrier or, for an Amazon delivery, to the customer. Revenue is measured as the consideration Amazon expects to receive, reduced by estimates for return allowances, promotional discounts, and rebates. It excludes amounts collected on behalf of third parties, such as sales and indirect taxes. On share counts, shares used in the diluted earnings per share computation rose from 493 million in 2017 to 500 million in 2018 and 504 million in 2019. Basic shares rose from 480 million to 487 million to 494 million over the same years. The dilutive effect of outstanding stock awards was 13 million in 2017, 13 million in 2018, and 10 million in 2019.",
+      "generated_answer": "I do not know",
+      "answer_eval": {
+        "correctness": 0.0,
+        "faithfulness": 0.0,
+        "relevance": 0.0
+      },
+      "latency": {
+        "total_seconds": 1.9474996249991818,
+        "query_seconds": 0.0008580549983889796,
+        "retrieval_seconds": 1.2576155149981787,
+        "context_seconds": 3.9655002183280885e-05,
+        "prompt_seconds": 5.914000212214887e-06,
+        "answer_seconds": 0.6889485819992842
+      },
+      "query_model": {
+        "llm_model": "",
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "cost_usd": 0.0,
+        "cache_hit": false
+      },
+      "answer_model": {
+        "llm_model": "gemini/gemini-3.5-flash-lite",
+        "input_tokens": 1856,
+        "output_tokens": 4,
+        "cost_usd": 0.0005668000000000001,
+        "cache_hit": false
+      },
+      "cost_usd": 0.0005668000000000001
+    },
+    {
+      "question_id": "eval_qna_99",
+      "question": "Im an equity analyst lookin at North America exposure in two companys filings. Can you explane how North America is mentioned in the packaging company's sales and plant footprint, and how the Amazon filing says North America segment fulfilment costs are defined?",
+      "ground_truth_answer": "In the packaging company's filing, North America is one of the regions (with Europe, Latin America, Africa, and Asia-Pacific) where sales offices and plants are located, to provide prompt and economical service to thousands of customers. Its products are also sold to customers in end use areas across North America and these other regions. In the Amazon filing, North America appears as a segment whose fulfillment centers, physical stores, and customer service centers generate fulfillment costs. These costs cover buying, receiving, inspecting, and warehousing inventories; picking, packaging, and preparing customer orders for shipment; payment processing and related transaction costs, including costs of the guarantee for certain seller transactions; responding to customer inquiries; and supply chain management for manufactured electronic devices. They also include amounts paid to third parties that help with fulfillment and customer service. So the packaging company describes North America as part of a global sales and manufacturing network, while Amazon treats it as a reportable segment with its own fulfillment cost base.",
+      "generated_answer": "I do not know",
+      "answer_eval": {
+        "correctness": 0.0,
+        "faithfulness": 0.0,
+        "relevance": 0.0
+      },
+      "latency": {
+        "total_seconds": 1.3403943749981408,
+        "query_seconds": 0.0006918480030435603,
+        "retrieval_seconds": 0.6741107130001183,
+        "context_seconds": 3.907500286004506e-05,
+        "prompt_seconds": 5.809000867884606e-06,
+        "answer_seconds": 0.6655082670004049
+      },
+      "query_model": {
+        "llm_model": "",
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "cost_usd": 0.0,
+        "cache_hit": false
+      },
+      "answer_model": {
+        "llm_model": "gemini/gemini-3.5-flash-lite",
+        "input_tokens": 1602,
+        "output_tokens": 4,
+        "cost_usd": 0.000490599999999999,
+        "cache_hit": false
+      },
+      "cost_usd": 0.000490599999999999
+    },
+    {
+      "question_id": "eval_qna_4",
+      "question": "U.S. or global economy weakening effect on revenue growth",
+      "ground_truth_answer": "According to the context, a softening of demand, whether caused by changes in customer preferences or a weakening of the U.S. or global economies, may result in decreased revenue or growth. The company notes that its revenue and operating profit growth depends on the continued growth of demand for the products and services offered by it or its sellers, and that its business is affected by general economic and business conditions worldwide.",
+      "generated_answer": "A weakening of the U.S. or global economies may cause a softening of demand, which can result in decreased revenue or growth [1][2][3][4][5].",
+      "answer_eval": {
+        "correctness": 1.0,
+        "faithfulness": 1.0,
+        "relevance": 1.0
+      },
+      "latency": {
+        "total_seconds": 0.9096775600010005,
+        "query_seconds": 0.000837635001516901,
+        "retrieval_seconds": 0.19251247799911653,
+        "context_seconds": 3.500900129438378e-05,
+        "prompt_seconds": 5.706999218091369e-06,
+        "answer_seconds": 0.7162295359994459
+      },
+      "query_model": {
+        "llm_model": "",
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "cost_usd": 0.0,
+        "cache_hit": false
+      },
+      "answer_model": {
+        "llm_model": "gemini/gemini-3.5-flash-lite",
+        "input_tokens": 1514,
+        "output_tokens": 37,
+        "cost_usd": 0.0005467000000000007,
+        "cache_hit": false
+      },
+      "cost_usd": 0.0005467000000000007
+    },
+    {
+      "question_id": "eval_qna_54",
+      "question": "In Adobe's 10-Q for the quarter ended June 2, 2023, how do the income statement and the stockholders' equity statement together show net income and share repurchases for the three months?",
+      "ground_truth_answer": "The condensed consolidated statement of income shows Adobe's net income for the three months ended June 2, 2023 was $1,295 million, on total revenue of $4,816 million. The statement of stockholders' equity carries the same $1,295 million into retained earnings. It also shows that Adobe repurchased 3 million shares of common stock for $1,004 million in that quarter. Retained earnings rose from $29,435 million to $30,609 million, and total stockholders' equity rose from $14,206 million to $14,838 million. Together, the statements show that quarterly earnings were reported consistently across the financial statements, and that roughly $1.0 billion of treasury stock repurchases partly offset the equity gains from net income and stock-based compensation of $433 million.",
+      "generated_answer": "Based on Adobe's disclosures for the three months ended June 2, 2023:\n\n* **Net Income:** The condensed consolidated financial statements show net income of $1,295 million [1], [5]. \n* **Share Repurchases:** Under repurchases of common stock in the condensed consolidated statements of stockholders' equity, 3 million shares were repurchased for an amount of $1,004 million [5].",
+      "answer_eval": {
+        "correctness": 1.0,
+        "faithfulness": 1.0,
+        "relevance": 1.0
+      },
+      "latency": {
+        "total_seconds": 1.5376264340011403,
+        "query_seconds": 0.00023276399952010252,
+        "retrieval_seconds": 0.5395002330005809,
+        "context_seconds": 3.499599915812723e-05,
+        "prompt_seconds": 5.473000783240423e-06,
+        "answer_seconds": 0.9977914549999696
+      },
+      "query_model": {
+        "llm_model": "",
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "cost_usd": 0.0,
+        "cache_hit": false
+      },
+      "answer_model": {
+        "llm_model": "gemini/gemini-3.5-flash-lite",
+        "input_tokens": 2008,
+        "output_tokens": 97,
+        "cost_usd": 0.0008448999999999991,
+        "cache_hit": false
+      },
+      "cost_usd": 0.0008448999999999991
+    },
+    {
+      "question_id": "eval_qna_75",
+      "question": "As an equity research analyst reviewing Item 1A. Risk Factors in Amazon.com's 2019 Form 10-K, how does the company describe the ways that competition from multi-channel retailers, online-only businesses and others could affect its revenue and profitability, and what limits does it place on the completeness of the risks it lists?",
+      "ground_truth_answer": "Item 1A. Risk Factors says the risks described apply to Amazon's business and industry and should be considered together with other information in the Form 10-K and in its other public disclosures. They highlight events, trends or circumstances that could adversely affect its business, financial condition, results of operations, cash flows, liquidity or access to financing, and so the market value of its common stock and debt instruments. They could also make future results differ materially from historical results and from any guidance. On competition, the filing says strong competition from multi-channel retailers, e-commerce businesses, technology service providers, traditional store-based retailers, vendors and mobile network carriers directly affects revenue and profitability. The retail sector is highly competitive, and price matters to most customers. Price transparency and comparability keep increasing, particularly through digital technology, and real-time price comparison puts extra pressure on Amazon to maintain competitive prices. Some competitors have greater financial resources and brand recognition, may offer lower prices for a sustained period, may secure better terms from vendors, and may devote more resources to technology, fulfillment and marketing. New entrants may also compete. Sales initiated online and through mobile applications continue to grow, and some online-only businesses have lower operating costs and are not generally required to collect sales taxes in certain U.S. states. This can hurt the ability of multi-channel retailers to be price competitive on a tax-included basis. Customers also increasingly want faster, guaranteed delivery and low-price or free shipping, so Amazon's ability to compete on delivery times and costs matters. As for limits, the filing states that the listed risks are not exhaustive. There may be other risks Amazon has not identified or has judged immaterial. All forward-looking statements made by or on behalf of the company are qualified by these risks.",
+      "generated_answer": "I do not know",
+      "answer_eval": {
+        "correctness": 0.0,
+        "faithfulness": 0.0,
+        "relevance": 0.0
+      },
+      "latency": {
+        "total_seconds": 1.5389820330019575,
+        "query_seconds": 0.0005677280023519415,
+        "retrieval_seconds": 0.8484765799985325,
+        "context_seconds": 3.530200046952814e-05,
+        "prompt_seconds": 5.712998245144263e-06,
+        "answer_seconds": 0.6898671580020164
+      },
+      "query_model": {
+        "llm_model": "",
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "cost_usd": 0.0,
+        "cache_hit": false
+      },
+      "answer_model": {
+        "llm_model": "gemini/gemini-3.5-flash-lite",
+        "input_tokens": 2349,
+        "output_tokens": 4,
+        "cost_usd": 0.0007147000000000004,
+        "cache_hit": false
+      },
+      "cost_usd": 0.0007147000000000004
+    },
+    {
+      "question_id": "eval_qna_11",
+      "question": "European Union proposed or enacted taxes on online advertising and marketplace service revenues, and how new tax collection obligations on online marketplaces and remote sellers could affect results of operations and cash flows",
+      "ground_truth_answer": "According to the context, an increasing number of jurisdictions are considering or have adopted laws or administrative practices that impose new tax measures, including revenue-based taxes, targeting online commerce and the remote selling of goods and services. These include new obligations to collect sales, consumption, value added, or other taxes on online marketplaces and remote sellers, or other requirements that may result in liability for third party obligations. As an example, the European Union, certain member states, and other countries have proposed or enacted taxes on online advertising and marketplace service revenues. The company's results of operations and cash flows could be adversely affected by additional taxes of this nature imposed prospectively or retroactively, or by additional taxes or penalties resulting from a failure to comply with collection obligations or to provide information about customers, suppliers, and other third parties for tax reporting purposes to government agencies. In some cases the company may also not have sufficient notice to build systems and adopt processes to comply with new reporting or collection obligations by the effective date.",
+      "generated_answer": "According to the provided context, the European Union, certain member states, and other countries have proposed or enacted taxes on online advertising and marketplace service revenues [1][2][5]. \n\nAdditionally, results of operations and cash flows could be adversely affected by:\n* Additional taxes of this nature imposed prospectively or retroactively [1][3][5] (or additional taxes imposed on them prospectively or retroactively) [3][4]; and\n* Additional taxes or penalties resulting from the failure to comply with any collection obligations or the failure to provide information about customers, suppliers, and other third parties for tax reporting purposes to various government agencies [1][2][3][4][5].",
+      "answer_eval": {
+        "correctness": 1.0,
+        "faithfulness": 1.0,
+        "relevance": 1.0
+      },
+      "latency": {
+        "total_seconds": 1.5297957970033167,
+        "query_seconds": 0.0007045670026855078,
+        "retrieval_seconds": 0.549094874997536,
+        "context_seconds": 3.62169994332362e-05,
+        "prompt_seconds": 5.702997441403568e-06,
+        "answer_seconds": 0.9799081660021329
+      },
+      "query_model": {
+        "llm_model": "",
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "cost_usd": 0.0,
+        "cache_hit": false
+      },
+      "answer_model": {
+        "llm_model": "gemini/gemini-3.5-flash-lite",
+        "input_tokens": 1541,
+        "output_tokens": 141,
+        "cost_usd": 0.0008148000000000009,
+        "cache_hit": false
+      },
+      "cost_usd": 0.0008148000000000009
+    },
+    {
+      "question_id": "eval_qna_69",
+      "question": "December 22, 2017 Tax Cuts and Jobs Act enactment: statutory rate cut from 35% to 21%, SAB 118 provisional amounts and one-year measurement period, and how the $23 million reduction to fiscal 2018 provisional tax expense recorded in fiscal 2019 shows up in the Tax Act line and the 22.4% fiscal 2019 effective income tax rate",
+      "ground_truth_answer": "On December 22, 2017, the U.S. enacted the Tax Cuts and Jobs Act. It lowered the U.S. statutory tax rate from 35% to 21% effective January 1, 2018, broadened the base to which U.S. income tax applies, imposed a one-time deemed repatriation tax on net unremitted earnings of foreign subsidiaries not previously subject to U.S. income tax, and changed how foreign earnings are subject to U.S. income tax. The SEC staff responded with Staff Accounting Bulletin No. 118 (SAB 118). It let companies record provisional amounts where they were reasonably estimable and adjust them as more information became available, with the measurement period not extending beyond one year from enactment. During fiscal 2019 the company completed its accounting for the Tax Act's income tax effects and recorded a $23 million reduction to the fiscal 2018 provisional tax expense. This appears as the (23) in the Tax Act line of the rate reconciliation for 2019. Income tax expense for 2019 was $424 million, and the effective income tax rate was 22.4%, compared with 22.7% in 2020 and 24.3% in 2021.",
+      "generated_answer": "I do not know",
+      "answer_eval": {
+        "correctness": 0.0,
+        "faithfulness": 0.0,
+        "relevance": 0.0
+      },
+      "latency": {
+        "total_seconds": 1.6275615339982323,
+        "query_seconds": 0.00029128100140951574,
+        "retrieval_seconds": 0.9164585899998201,
+        "context_seconds": 3.405800089240074e-05,
+        "prompt_seconds": 5.694997526006773e-06,
+        "answer_seconds": 0.7107534839997243
+      },
+      "query_model": {
+        "llm_model": "",
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "cost_usd": 0.0,
+        "cache_hit": false
+      },
+      "answer_model": {
+        "llm_model": "gemini/gemini-3.5-flash-lite",
+        "input_tokens": 2820,
+        "output_tokens": 4,
+        "cost_usd": 0.0008559999999999991,
+        "cache_hit": false
+      },
+      "cost_usd": 0.0008559999999999991
+    },
+    {
+      "question_id": "eval_qna_86",
+      "question": "Best Buy fiscal 2017 consolidated comparable sales equal Domestic segment comparable sales Canadian brand consolidation International comparable metric when resumed",
+      "ground_truth_answer": "Best Buy's Canadian brand consolidation closed 66 Future Shop stores, converted 65 Future Shop stores to Best Buy stores, and eliminated the Future Shop website. This materially affected the year-over-year results of the remaining Canadian stores and website. From the first quarter of fiscal 2016 through the third quarter of fiscal 2017, all Canadian store and website revenue was removed from the comparable sales base. The International segment therefore had no comparable metric, and Consolidated comparable sales equaled Domestic segment comparable sales. Beginning in the fourth quarter of fiscal 2017, Best Buy resumed reporting International comparable sales because International revenue was again deemed comparable. Consolidated comparable sales are once again the aggregation of Domestic and International comparable sales. The fiscal 2017 quarterly comparable sales changes were (0.1)%, 0.8%, 1.8% and (0.7)%, for a 12-month change of 0.3% on revenue of $39,403 million. The first three quarters of that year were the period when the consolidated figure was effectively the Domestic figure.",
+      "generated_answer": "From the first quarter of fiscal 2016 through the third quarter of fiscal 2017, all Canadian store and website revenue was removed from the comparable sales base due to the Canadian brand consolidation (which included the permanent closure of 66 Future Shop stores, the conversion of 65 Future Shop stores to Best Buy stores, and the elimination of the Future Shop website) [1][2][3][5]. During this period, the International segment no longer had a comparable metric, so Consolidated comparable sales equaled the Domestic segment comparable sales [1][2][3][5]. \n\nBeginning in the fourth quarter of fiscal 2017, the company resumed reporting International comparable sales once the revenue in the International segment was once again deemed to be comparable, making Consolidated comparable sales once again equal to the aggregation of Domestic and International comparable sales [1][2][3][5].",
+      "answer_eval": {
+        "correctness": 1.0,
+        "faithfulness": 1.0,
+        "relevance": 1.0
+      },
+      "latency": {
+        "total_seconds": 1.3462438589995145,
+        "query_seconds": 0.0003140219996566884,
+        "retrieval_seconds": 0.3236062510004558,
+        "context_seconds": 3.53559989889618e-05,
+        "prompt_seconds": 6.002999725751579e-06,
+        "answer_seconds": 1.0222292469989043
+      },
+      "query_model": {
+        "llm_model": "",
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "cost_usd": 0.0,
+        "cache_hit": false
+      },
+      "answer_model": {
+        "llm_model": "gemini/gemini-3.5-flash-lite",
+        "input_tokens": 3802,
+        "output_tokens": 184,
+        "cost_usd": 0.0016006000000000006,
+        "cache_hit": false
+      },
+      "cost_usd": 0.0016006000000000006
+    },
+    {
+      "question_id": "eval_qna_13",
+      "question": "How much leased and owned sqare footage does the North America segment have as of Dec 31 2019?",
+      "ground_truth_answer": "As of December 31, 2019, the North America segment had 199,473 thousand square feet of leased space and 1,983 thousand square feet of owned space. These segment amounts exclude corporate facilities, and shared facilities are allocated among the segments based on usage.",
+      "generated_answer": "As of December 31, 2019, the North America segment has 199,473 in Leased Square Footage and 1,983 in Owned Square Footage [1].",
+      "answer_eval": {
+        "correctness": 1.0,
+        "faithfulness": 1.0,
+        "relevance": 1.0
+      },
+      "latency": {
+        "total_seconds": 1.127144320998923,
+        "query_seconds": 0.000905013999727089,
+        "retrieval_seconds": 0.31521505400087335,
+        "context_seconds": 5.1905000873375684e-05,
+        "prompt_seconds": 6.08899790677242e-06,
+        "answer_seconds": 0.8109258580007008
+      },
+      "query_model": {
+        "llm_model": "",
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "cost_usd": 0.0,
+        "cache_hit": false
+      },
+      "answer_model": {
+        "llm_model": "gemini/gemini-3.5-flash-lite",
+        "input_tokens": 1769,
+        "output_tokens": 45,
+        "cost_usd": 0.0006432,
+        "cache_hit": false
+      },
+      "cost_usd": 0.0006432
+    },
+    {
+      "question_id": "eval_qna_17",
+      "question": "Amazon cash, cash equivalents and marketable securities balance December 31, 2018",
+      "ground_truth_answer": "As of December 31, 2018, Amazon's cash, cash equivalents, and marketable securities, at fair value, were $41.3 billion (compared with $55.0 billion as of December 31, 2019). Of the 2018 amount, $13.8 billion was held in foreign currencies, primarily Euros, British Pounds, and Japanese Yen.",
+      "generated_answer": "Based on the provided context, the exact total balance for Amazon's cash, cash equivalents, restricted cash, and marketable securities as of December 31, 2018, is not explicitly stated as a single total sum. However, the breakdown of components (with some values partially cut off) for that date is provided as follows:\n\n* **Cash:** $10,406 million [1]\n* **Level 1 securities:**\n  * Money market funds: $12,515 million [1]\n  * Equity securities: $170 million (Cost or Amortized Cost) [1]\n* **Level 2 securities:**\n  * Foreign government and agency securities: $815 million [1]\n  * U.S. government and agency securities: $11,667 million (Estimated Fair Value) [1]\n  * Corporate debt securities: $4,990 million (Estimated Fair Value) [1]\n  * Asset-backed securities: $892 million (Estimated Fair Value) [1]",
+      "answer_eval": {
+        "correctness": 0.6,
+        "faithfulness": 0.0,
+        "relevance": 0.8
+      },
+      "latency": {
+        "total_seconds": 1.335374371999933,
+        "query_seconds": 0.0006101879989728332,
+        "retrieval_seconds": 0.21506559100089362,
+        "context_seconds": 3.900600131601095e-05,
+        "prompt_seconds": 5.604000762104988e-06,
+        "answer_seconds": 1.1196138570012408
+      },
+      "query_model": {
+        "llm_model": "",
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "cost_usd": 0.0,
+        "cache_hit": false
+      },
+      "answer_model": {
+        "llm_model": "gemini/gemini-3.5-flash-lite",
+        "input_tokens": 1899,
+        "output_tokens": 230,
+        "cost_usd": 0.0011446999999999985,
+        "cache_hit": false
+      },
+      "cost_usd": 0.0011446999999999985
+    },
+    {
+      "question_id": "eval_qna_28",
+      "question": "whats the total asets on Dec 31, 2019 balance sheet?",
+      "ground_truth_answer": "On the consolidated balance sheet as of December 31, 2019, total assets were $225,248 million, up from $162,648 million at December 31, 2018.",
+      "generated_answer": "I do not know",
+      "answer_eval": {
+        "correctness": 0.0,
+        "faithfulness": 0.0,
+        "relevance": 0.0
+      },
+      "latency": {
+        "total_seconds": 0.918492315999174,
+        "query_seconds": 0.000269078002020251,
+        "retrieval_seconds": 0.19904343600137508,
+        "context_seconds": 3.534400093485601e-05,
+        "prompt_seconds": 5.7539982663001865e-06,
+        "answer_seconds": 0.7191175850020954
+      },
+      "query_model": {
+        "llm_model": "",
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "cost_usd": 0.0,
+        "cache_hit": false
+      },
+      "answer_model": {
+        "llm_model": "gemini/gemini-3.5-flash-lite",
+        "input_tokens": 1977,
+        "output_tokens": 4,
+        "cost_usd": 0.0006030999999999988,
+        "cache_hit": false
+      },
+      "cost_usd": 0.0006030999999999988
+    },
+    {
+      "question_id": "eval_qna_31",
+      "question": "Im reviewing Amazons 2019 10-K and tryng to understand how AWS shows up in the companys cost structure. Can you explane which expense categories, like technology and content and marketing, mention AWS and what kinds of costs are inclded in each of them?",
+      "ground_truth_answer": "AWS is mentioned in two expense categories. In Technology and Content, infrastructure costs include servers, networking equipment, and data center related depreciation and amortization, rent, utilities, and other expenses necessary to support AWS and other Amazon businesses. These technology and content costs are generally expensed as incurred. In Marketing, costs primarily consist of advertising and payroll and related expenses for personnel engaged in marketing and selling activities, including sales commissions related to AWS.",
+      "generated_answer": "Based on Amazon's 2019 10-K, AWS appears in the following expense categories:\n\n* **Technology and Content:** Costs to operate the AWS segment are primarily classified under \"Technology and content\" because the company leverages a shared infrastructure that supports both internal technology requirements and external sales to AWS customers [3]. \n* **Marketing:** Marketing costs primarily consist of advertising and payroll and related expenses for personnel engaged in marketing and selling activities, which explicitly include **sales commissions related to AWS** [5]. \n* **Fulfillment:** Fulfillment costs primarily consist of costs incurred in operating and staffing fulfillment centers, physical stores, customer service centers, and payment processing costs. While AWS payment processing and related transaction costs are included in \"Fulfillment,\" the primary AWS costs are classified under \"Technology and content\" [3].\n\nAdditionally, infrastructure costs—which include servers, networking equipment, data center-related depreciation and amortization, rent, utilities, and other expenses necessary to support AWS and other Amazon businesses—are part of the **Technology and content** costs [4].",
+      "answer_eval": {
+        "correctness": 1.0,
+        "faithfulness": 1.0,
+        "relevance": 1.0
+      },
+      "latency": {
+        "total_seconds": 1.8433279230011976,
+        "query_seconds": 0.0005525420019694138,
+        "retrieval_seconds": 0.7033246169994527,
+        "context_seconds": 3.531599941197783e-05,
+        "prompt_seconds": 5.893001798540354e-06,
+        "answer_seconds": 1.1393604410004627
+      },
+      "query_model": {
+        "llm_model": "",
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "cost_usd": 0.0,
+        "cache_hit": false
+      },
+      "answer_model": {
+        "llm_model": "gemini/gemini-3.5-flash-lite",
+        "input_tokens": 1634,
+        "output_tokens": 220,
+        "cost_usd": 0.001040199999999998,
+        "cache_hit": false
+      },
+      "cost_usd": 0.001040199999999998
+    },
+    {
+      "question_id": "eval_qna_35",
+      "question": "As an equity research analyst reviewing a Form 10-K, I want to understand how Securities and Exchange Commission oversight is reflected in Best Buy Co., Inc.'s annual report for the fiscal year ended February 3, 2018, and how the company's SEC filer status classification fits within that oversight. Specifically, which filer status did Best Buy select, what related status indications did it make on the cover page (such as well-known seasoned issuer status and the shell company designation), and how do the timing of the Proxy Statement filing with the SEC and the aggregate market value of non-affiliate equity relate to that classification?",
+      "ground_truth_answer": "Best Buy's Form 10-K for the fiscal year ended February 3, 2018 is filed under Section 13 or 15(d) of the Securities Exchange Act of 1934 and is addressed to the United States Securities and Exchange Commission. On the cover page, Best Buy checked the box for \"Large accelerated filer\" and left the accelerated filer, non-accelerated filer, smaller reporting company and emerging growth company boxes unchecked. These categories are defined in Rule 12b-2 of the Exchange Act. Best Buy also indicated that it is a well-known seasoned issuer as defined in Rule 405 of the Securities Act, that it is not exempt from filing reports under Section 13 or 15(d), that it has filed all required reports during the preceding 12 months and has been subject to the filing requirements for the past 90 days, that it has submitted all required Interactive Data Files, and that it is not a shell company. The aggregate market value of common equity held by non-affiliates as of July 28, 2017 was approximately $13.0 billion, computed using a price of $57.64 per share as reported on the New York Stock Exchange-Composite Index, with directors and executive officers deemed affiliates. As of March 29, 2018, 282,713,593 shares of common stock were outstanding. Regarding ongoing SEC oversight, portions of the definitive Proxy Statement for the 2018 Regular Meeting of Shareholders are incorporated by reference into Part III, and the Proxy Statement will be filed with the SEC within 120 days after the end of the fiscal year. The report also invokes the safe harbor provisions for forward-looking statements under Section 27A of the Securities Act of 1933 and Section 21E of the Exchange Act. Together, these details show that the filer status classification and the regulatory filing obligations are tied to SEC oversight of the company's reporting.",
+      "generated_answer": "I do not know",
+      "answer_eval": {
+        "correctness": 0.0,
+        "faithfulness": 0.0,
+        "relevance": 0.0
+      },
+      "latency": {
+        "total_seconds": 2.25337296699945,
+        "query_seconds": 0.0004583079971780535,
+        "retrieval_seconds": 1.6593143639984191,
+        "context_seconds": 3.870000000461005e-05,
+        "prompt_seconds": 5.638001312036067e-06,
+        "answer_seconds": 0.5935328990017297
+      },
+      "query_model": {
+        "llm_model": "",
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "cost_usd": 0.0,
+        "cache_hit": false
+      },
+      "answer_model": {
+        "llm_model": "gemini/gemini-3.5-flash-lite",
+        "input_tokens": 3472,
+        "output_tokens": 4,
+        "cost_usd": 0.0010515999999999998,
+        "cache_hit": false
+      },
+      "cost_usd": 0.0010515999999999998
+    },
+    {
+      "question_id": "eval_qna_94",
+      "question": "me want know how amazon.com money numbers go from 2015 to 2019, like operating income and net income, and also what risk they say in the forward looking part that can make the real results different, specially about the Amazon.com investing in new stuff and Whole Foods buy thing?",
+      "ground_truth_answer": "Amazon.com's operating income went from $2,233 million in 2015 to $4,186 million in 2016, then $4,106 million in 2017, $12,421 million in 2018 and $14,541 million in 2019. Net income went from $596 million in 2015 to $2,371 million, $3,033 million, $10,073 million and $11,588 million in 2019. Total assets also grew, from $64,747 million in 2015 to $225,248 million in 2019. The forward-looking statements section says actual results could differ materially from management's expectations for many reasons. These include the amount Amazon.com invests in new business opportunities and the timing of those investments, foreign exchange rate fluctuations, changes in global economic conditions and customer spending, competition, the mix of products and services sold, and proposed and completed acquisitions and strategic transactions. On Whole Foods, the filing notes that Amazon acquired Whole Foods Market on August 28, 2017, and that its results are included in Amazon's results of operations from the acquisition date. This acquisition is a completed acquisition of the kind the risk list refers to, and it overlaps with the years in which the reported income and assets grew.",
+      "generated_answer": "I do not know",
+      "answer_eval": {
+        "correctness": 0.0,
+        "faithfulness": 0.0,
+        "relevance": 0.0
+      },
+      "latency": {
+        "total_seconds": 1.740798074999475,
+        "query_seconds": 0.001021918000333244,
+        "retrieval_seconds": 0.8103617029992165,
+        "context_seconds": 5.30339966644533e-05,
+        "prompt_seconds": 3.052499960176647e-05,
+        "answer_seconds": 0.9293066270001873
+      },
+      "query_model": {
+        "llm_model": "",
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "cost_usd": 0.0,
+        "cache_hit": false
+      },
+      "answer_model": {
+        "llm_model": "gemini/gemini-3.5-flash-lite",
+        "input_tokens": 1786,
+        "output_tokens": 4,
+        "cost_usd": 0.0005457999999999991,
+        "cache_hit": false
+      },
+      "cost_usd": 0.0005457999999999991
+    },
+    {
+      "question_id": "eval_qna_3",
+      "question": "who been chairman of board of Amazon.com since start and when he become CEO, what the 10-K say?",
+      "ground_truth_answer": "According to the context, Jeffrey P. Bezos has been Chairman of the Board of Amazon.com since founding it in 1994 and Chief Executive Officer since May 1996. He also served as President of the Company from founding until June 1999 and again from October 2000 to the present.",
+      "generated_answer": "According to the 10-K documents, Jeffrey P. Bezos has been Chairman of the Board of Amazon.com since founding it in 1994, and he has served as Chief Executive Officer since May 1996 [1][2][3][5].",
+      "answer_eval": {
+        "correctness": 1.0,
+        "faithfulness": 1.0,
+        "relevance": 1.0
+      },
+      "latency": {
+        "total_seconds": 1.0459051990001171,
+        "query_seconds": 0.0006392990035237744,
+        "retrieval_seconds": 0.3173839750015759,
+        "context_seconds": 3.261000165366568e-05,
+        "prompt_seconds": 4.978999641025439e-06,
+        "answer_seconds": 0.7277963340020506
+      },
+      "query_model": {
+        "llm_model": "",
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "cost_usd": 0.0,
+        "cache_hit": false
+      },
+      "answer_model": {
+        "llm_model": "gemini/gemini-3.5-flash-lite",
+        "input_tokens": 1881,
+        "output_tokens": 58,
+        "cost_usd": 0.0007092999999999995,
+        "cache_hit": false
+      },
+      "cost_usd": 0.0007092999999999995
+    },
+    {
+      "question_id": "eval_qna_14",
+      "question": "When did Amazon acquire Whole Foods Market, and how are its results reflected in the financials?",
+      "ground_truth_answer": "Amazon acquired Whole Foods Market on August 28, 2017. The results of Whole Foods Market have been included in Amazon's results of operations from the date of acquisition.",
+      "generated_answer": "Amazon acquired Whole Foods Market on August 28, 2017 [1][2][3][4][5]. The financial results of Whole Foods Market have been included in the consolidated financial statements from the date of acquisition [1][4][5].",
+      "answer_eval": {
+        "correctness": 1.0,
+        "faithfulness": 1.0,
+        "relevance": 1.0
+      },
+      "latency": {
+        "total_seconds": 1.0069474119991355,
+        "query_seconds": 0.0009461810004722793,
+        "retrieval_seconds": 0.2890238830004819,
+        "context_seconds": 4.336999700171873e-05,
+        "prompt_seconds": 5.862999387318268e-06,
+        "answer_seconds": 0.7168699209978513
+      },
+      "query_model": {
+        "llm_model": "",
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "cost_usd": 0.0,
+        "cache_hit": false
+      },
+      "answer_model": {
+        "llm_model": "gemini/gemini-3.5-flash-lite",
+        "input_tokens": 1672,
+        "output_tokens": 54,
+        "cost_usd": 0.000636600000000001,
+        "cache_hit": false
+      },
+      "cost_usd": 0.000636600000000001
+    },
+    {
+      "question_id": "eval_qna_81",
+      "question": "AES 10-K balance at December 31, 2014 accumulated other comprehensive loss and 2014 derivative fair value change, how are cash flow hedge gains and losses recorded in AOCL?",
+      "ground_truth_answer": "At December 31, 2014, the AES statement of changes in equity shows accumulated other comprehensive loss of $(3,286) million attributable to AES stockholders, with common stock of 814.5 million shares, treasury stock of 110.7 million shares ($(1,371) million), additional paid-in capital of $8,409 million, retained earnings of $512 million and noncontrolling interests of $3,053 million. For 2014, the total change in derivative fair value, net of income tax, was $(108) million for AES stockholders and $(151) million for noncontrolling interests. In the comprehensive income statement, the 2014 change in derivative fair value was $(358) million, reclassification to earnings was $99 million, and the total change in fair value of derivatives was $(259) million. The notes explain the accounting. AES only has cash flow hedges at this time. Changes in the fair value of a derivative that is highly effective, designated and qualifies as a cash flow hedge are deferred in AOCL and recognized into earnings as the hedged transactions affect earnings. Any ineffectiveness is recognized in earnings immediately. Derivatives not designated as cash flow hedges are recognized in earnings immediately. If a derivative is no longer highly effective, hedge accounting is discontinued prospectively. The derivatives hedge interest rate, foreign currency and commodity price risks.",
+      "generated_answer": "I do not know",
+      "answer_eval": {
+        "correctness": 0.0,
+        "faithfulness": 0.0,
+        "relevance": 0.0
+      },
+      "latency": {
+        "total_seconds": 1.3287642409995897,
+        "query_seconds": 0.0005648570004268549,
+        "retrieval_seconds": 0.4925126859998272,
+        "context_seconds": 3.478299913695082e-05,
+        "prompt_seconds": 6.073998520150781e-06,
+        "answer_seconds": 0.8356244419992436
+      },
+      "query_model": {
+        "llm_model": "",
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "cost_usd": 0.0,
+        "cache_hit": false
+      },
+      "answer_model": {
+        "llm_model": "gemini/gemini-3.5-flash-lite",
+        "input_tokens": 1823,
+        "output_tokens": 4,
+        "cost_usd": 0.0005568999999999991,
+        "cache_hit": false
+      },
+      "cost_usd": 0.0005568999999999991
+    }
+  ]
+}
