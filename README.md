@@ -20,7 +20,7 @@ Two test sets have been run: the Jeep Gladiator 2023 owner's manual (25 question
 
 ```mermaid
 flowchart TD
-    Q[Question] --> QR[Question rewrite: only with earlier turns]
+    Q[Question] --> QR["Contextualize Question<br/>only on follow-ups"]
     QR --> C[Cache lookup]
     C -- hit --> CA[Cached answer]
     C -- miss --> T[Tool: MCP retrieve]
