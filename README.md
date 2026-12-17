@@ -78,11 +78,11 @@ The RAG's scores are labeled (compared with the ground truth). The agent's score
 
 ### Jeep Gladiator 2023 owner's manual: 25 test questions
 
-| Run | Results file | Stop reasons | Cost | Time |
-|---|---|---|---|---|
-| Run 1: full loop, cache empty | `results/agent_run_20261214_170631.json` | 25 `verified` | $0.1604 | 471.5 s |
-| Run 2: same questions, cache on | `results/agent_run_20261214_171427.json` | 25 `cache_hit` (similarity 0.9998 to 1.0) | $0.0000278 | 9.2 s |
-| RAG (for reference) | `test_files/jeep_test_answer_evals.json` | 25 answered | $0.0622 | 29.7 s |
+| Run | Outcome | Cost | Time |
+|---|---|---|---|
+| Run 1: full loop, cache empty | 25 verified | $0.1604 | 471.5 s |
+| Run 2: same questions, cache on | 25 answered from cache (similarity 0.9998 to 1.0) | $0.0000278 | 9.2 s |
+| RAG (for reference) | 25 answered | $0.0622 | 29.7 s |
 
 Run 1 compared with the RAG, question by question (agent groundedness against RAG faithfulness, agent relevance against RAG relevance):
 
@@ -109,11 +109,11 @@ Question: *How do I activate Flash-To-Pass with the multifunction lever, what ha
 
 ### Finance 10-K: 26 test questions
 
-| Run | Results file | Stop reasons | Cost | Time |
-|---|---|---|---|---|
-| Run 1: full loop, cache empty | `results/agent_run_20261215_193444.json` | 15 `verified`, 10 `max_grade_failure_retries`, 1 `max_verify_failure_retries` | $0.0649 | 1164.4 s |
-| Run 2: same questions, cache on | `results/agent_run_20261215_195544.json` | 15 `cache_hit` (similarity 0.9999 to 1.0), 11 `max_grade_failure_retries` | $0.0227 | 719.4 s |
-| RAG (for reference) | `test_files/finance_10k_test_answer_evals.json` | 26 answered | $0.0211 | 40.9 s |
+| Run | Outcome | Cost | Time |
+|---|---|---|---|
+| Run 1: full loop, cache empty | 15 verified, 10 stopped after chunk retries ran out, 1 stopped after answer retries ran out | $0.0649 | 1164.4 s |
+| Run 2: same questions, cache on | 15 answered from cache (similarity 0.9999 to 1.0), 11 stopped after chunk retries ran out | $0.0227 | 719.4 s |
+| RAG (for reference) | 26 answered | $0.0211 | 40.9 s |
 
 Run 1 compared with the RAG, question by question (agent groundedness against RAG faithfulness, agent relevance against RAG relevance; a fallback message counts as no answer):
 
@@ -125,7 +125,7 @@ Run 1 compared with the RAG, question by question (agent groundedness against RA
 | Same (1.0 on both sides) | 12 |
 | Same (neither answered) | 8 (eval_qna_35, eval_qna_75, eval_qna_94, eval_qna_99, eval_qna_77, eval_qna_64, eval_qna_28, eval_qna_81) |
 
-- In the 8 questions neither side answered, the RAG said "I do not know" and the agent stopped at `max_grade_failure_retries` with the fallback message.
+- In the 8 questions neither side answered, the RAG said "I do not know" and the agent stopped at max tries with the fallback message.
 - For 2 question, the RAG said "I do not know" and the agent gave a verified answer.
 - Run 2: only verified answers are stored in the cache, so the 15 verified questions were cache hits and the other 11 ran the full loop again.
 
@@ -325,6 +325,3 @@ pytest tests/ -m "not live"
 - Cache entries are cleared by deleting the cache file, not automatically when the documents change.
 - Each tool call starts the MCP server again and takes about 12-13 s.
 - The grader, producer and verifier each read about 6,000-7,000 input tokens of chunks per call.
-- `loop.request_time_limit_seconds` and the `logging` section are loaded from config but not used by the loop yet.
-- `src/trial_loop.py` imports names that no longer exist; it is kept for reference only.
-- Live tests have not been run with the current paid models.
