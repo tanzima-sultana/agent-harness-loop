@@ -14,7 +14,7 @@ This project wraps RAG's retrieval in an agent loop:
 
 Retrieval comes from [RAG-Eval](https://github.com/tanzima-sultana/RAG-Eval), a separate RAG project, through its `retrieve` tool on an MCP server. 
 
-Two test sets have been run: the Jeep Gladiator 2023 owner's manual (25 questions) and finance 10-K (26 questions over company 10-K filings). The finance 10-K questions and ground-truth answers were generated synthetically with RAGAS and they come from the RAG-Eval project.
+Two test sets have been run: the Jeep Gladiator 2023 owner's manual (25 questions) and finance 10-K (26 questions over company 10-K filings). The test questions and ground-truth answers were generated synthetically with RAGAS and they come from the RAG-Eval project.
 
 ## Architecture
 
@@ -39,8 +39,8 @@ flowchart TD
 
 - Every question goes to retrieval as tool. 
 - The cache lookup and store run only when cache is enabled is true. Only verified answers are stored.
-- Loop 1: tool → grader → grade_failure_retry → tool, up to max tries.
-- Loop 2: producer → verifier → verify_failure_retry → producer, up to max tries.
+- Loop 1: tool → grader → grade_failure_retry → tool, up to max re-tries.
+- Loop 2: producer → verifier → verify_failure_retry → producer, up to max re-tries.
 
 ## Nodes
 
@@ -65,12 +65,12 @@ Each node's model is used by LiteLLM. Separate LLM modesl have been used so that
 | question_rewrite | ollama_chat/llama3.1:8b (local) | 0 |
 | cache | openai/text-embedding-3-small (embedding) | not used |
 | grader | anthropic/claude-haiku-5-5 | not sent |
-| grade_failure_retry | openai/gpt-4.1-mini | 0 |
+| grade_failure_retry (Query rewrite) | openai/gpt-4.1-mini | 0 |
 | producer | gemini/gemini-3.5-flash-lite (same answer model as the RAG) | not sent |
 | verifier | openai/gpt-4.1-mini | 0 |
-| verify_failure_retry | anthropic/claude-haiku-5-5 | not sent |
+| verify_failure_retry (Prompt rewrite) | anthropic/claude-haiku-5-5 | not sent |
 
-The tool and fallback make no LLM call. Temperature is left out for models that do not accept it.
+The tool and fallback make no LLM call. 
 
 ## Example runs
 
