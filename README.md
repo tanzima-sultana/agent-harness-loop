@@ -14,6 +14,8 @@ This project wraps RAG's retrieval in an agent loop:
 
 Retrieval comes from [RAG-Eval](https://github.com/tanzima-sultana/RAG-Eval), a separate RAG project, through its `retrieve` tool on an MCP server. 
 
+A local Streamlit demo app shows the RAG and the agent together. Its Overview tab runs one question through both, replays each step, and shows the agent reaching the RAG's retrieval through MCP.
+
 Two test sets have been run: the Jeep Gladiator 2023 owner's manual (25 questions) and finance 10-K (26 questions over company 10-K filings). The test questions and ground-truth answers were generated synthetically with RAGAS and they come from the RAG-Eval project.
 
 ## Architecture
