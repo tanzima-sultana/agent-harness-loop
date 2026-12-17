@@ -13,9 +13,6 @@ OUTPUT_PATH = os.path.join(APP_FOLDER, "gif", "overview.gif")
 SCALE = 2
 WIDTH, HEIGHT = 880, 874
 
-BOLD_FONT_PATH = "/usr/share/fonts/truetype/liberation2/LiberationSans-Bold.ttf"
-REGULAR_FONT_PATH = "/usr/share/fonts/truetype/liberation2/LiberationSans-Regular.ttf"
-
 # The app's soft theme (same values as app/diagrams.py and .streamlit/config.toml)
 BACKGROUND = "#ffffff"
 BOX_FILL = "#eef2ff"
@@ -337,13 +334,14 @@ def load_fonts():
     """
     Input: none.
     Output: the fonts used by draw_frame, at the drawing scale.
+    Uses Pillow's built-in font, so no font file is needed on the computer.
     """
     fonts = {
-        "box": ImageFont.truetype(BOLD_FONT_PATH, scaled(13)),
-        "title": ImageFont.truetype(BOLD_FONT_PATH, scaled(15)),
-        "section": ImageFont.truetype(BOLD_FONT_PATH, scaled(11)),
-        "edge": ImageFont.truetype(REGULAR_FONT_PATH, scaled(10)),
-        "caption": ImageFont.truetype(BOLD_FONT_PATH, scaled(14)),
+        "box": ImageFont.load_default(size=scaled(13)),
+        "title": ImageFont.load_default(size=scaled(15)),
+        "section": ImageFont.load_default(size=scaled(11)),
+        "edge": ImageFont.load_default(size=scaled(10)),
+        "caption": ImageFont.load_default(size=scaled(14)),
     }
     return fonts
 

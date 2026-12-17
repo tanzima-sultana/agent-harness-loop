@@ -3,3 +3,5 @@ litellm==1.109.1
 pytest==9.1.1
 mcp==2.3.0
 python-dotenv==1.2.4
+streamlit==1.65.0
+Pillow==12.2.0
