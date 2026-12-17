@@ -20,10 +20,13 @@ from overview_tab import render_overview_tab
 from rag_tab import render_rag_tab
 
 st.set_page_config(page_title="RAG and Agent Loop", layout="wide")
-# Soft fill for the answer cards (Streamlit has no fill option for containers),
+# Less empty space above and below the page, Streamlit's header bar hidden (it covered the title),
+# a soft fill for the answer cards (Streamlit has no fill option for containers),
 # and the question dropdowns in the same soft colors as the flow boxes
 st.markdown(
     "<style>"
+    ".block-container, [data-testid=\"stMainBlockContainer\"] {padding-top: 1rem; padding-bottom: 1rem;}"
+    "header[data-testid=\"stHeader\"] {display: none;}"
     ".st-key-answer_card, .st-key-agent_answer_card, .st-key-overview_rag_card, .st-key-overview_agent_card "
     "{background-color: #f8fafc;}"
     ".st-key-rag_question div[data-baseweb=\"select\"] > div, "
@@ -64,7 +67,7 @@ def get_agent_backend():
 app_config = load_app_config()
 questions = load_questions(app_config["questions_file"])
 
-st.title("RAG and Agent Loop")
+st.markdown("#### RAG and Agent Loop")
 overview_tab, rag_tab, agent_tab = st.tabs(["Overview", "RAG", "Agent"])
 with overview_tab:
     render_overview_tab(get_rag_backend, get_agent_backend, questions)

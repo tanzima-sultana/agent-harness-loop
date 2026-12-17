@@ -64,11 +64,10 @@ def edge_keys():
 def show_frame(placeholder, box_states, lit_edges, caption, box_notes):
     """
     Input: the diagram placeholder; {box: state}; lit edges; caption; {box: note}.
-    What it does: draws one overview frame and shows it centered at its own size.
+    What it does: draws one overview frame and shows it at the full width of its column.
     """
     frame = draw_frame(get_fonts(), box_states, lit_edges, caption, box_notes)
-    with placeholder.container(horizontal_alignment="center"):
-        st.image(frame, width="content")
+    placeholder.image(frame, width="stretch")
 
 
 def replay_steps(placeholder, box_sequence, box_states, box_notes, final_notes, caption, extra_edges, lit_edges):
@@ -244,10 +243,12 @@ def draw_rag_card(response, run_answer_eval):
             st.error(response.status.message)
             st.caption(response.status.dev_msg)
             return
-        st.markdown(response.answer.answer_texts)
-        for citation in response.citations:
-            pages = ", ".join(str(page) for page in citation.page_numbers)
-            st.caption(f"[{citation.number}] {citation.source}, pages {pages}")
+        # Fixed height with its own scroll bar, so a long answer does not make the page scroll
+        with st.container(height=250, border=False):
+            st.markdown(response.answer.answer_texts)
+            for citation in response.citations:
+                pages = ", ".join(str(page) for page in citation.page_numbers)
+                st.caption(f"[{citation.number}] {citation.source}, pages {pages}")
 
         total_cost_usd = response.cost_usd
         total_seconds = response.latency.total_seconds
@@ -303,7 +304,9 @@ def draw_agent_card(state, use_cache):
 
     with st.container(border=True, key="overview_agent_card"):
         st.markdown("**" + title + "**")
-        st.markdown(state.output)
+        # Fixed height with its own scroll bar, so a long answer does not make the page scroll
+        with st.container(height=250, border=False):
+            st.markdown(state.output)
         first_row_cards = [
             ("Grader relevance", grader_relevance_text),
             ("Verifier groundedness", verifier_groundedness_text),
@@ -331,17 +334,27 @@ def render_overview_tab(get_rag_backend, get_agent_backend, questions):
     What it does: one question through both. Before Ask it shows the scripted GIF; on Ask it runs the RAG, then the
     agent, replays both on the overview diagram, and shows the RAG and Agent cards side by side.
     """
-    st.markdown("**Dataset:** Jeep Gladiator 2023 owner's manual")
-    question = st.selectbox("Question", questions, key="overview_question")
-    use_cache = st.toggle("Use cache", value=True, key="overview_use_cache")
-    run_answer_eval = st.toggle("Answer eval (paid judge call)", value=False, key="overview_answer_eval")
-    is_ask_clicked = st.button("Ask", key="overview_ask", type="primary")
+    # Controls in one row across the top
+    dataset_column, question_column, cache_column, eval_column, ask_column = st.columns(
+        [1.3, 4, 1, 1.6, 0.6], vertical_alignment="bottom")
+    with dataset_column:
+        st.markdown("**Dataset:** Jeep Gladiator 2023 owner's manual")
+    with question_column:
+        question = st.selectbox("Question", questions, key="overview_question")
+    with cache_column:
+        use_cache = st.toggle("Use cache", value=True, key="overview_use_cache")
+    with eval_column:
+        run_answer_eval = st.toggle("Answer eval (paid judge call)", value=False, key="overview_answer_eval")
+    with ask_column:
+        is_ask_clicked = st.button("Ask", key="overview_ask", type="primary")
 
-    diagram_placeholder = st.empty()
+    # Workflow on the left (narrower, so the square diagram fits the screen height), cards on the right
+    diagram_column, cards_column = st.columns([9, 11])
+    with diagram_column:
+        diagram_placeholder = st.empty()
 
     if is_ask_clicked:
-        with diagram_placeholder.container(horizontal_alignment="center"):
-            st.image(OVERVIEW_GIF_PATH, width="content")
+        diagram_placeholder.image(OVERVIEW_GIF_PATH, width="stretch")
         with st.spinner("Running the RAG..."):
             response = get_rag_backend().ask(question, run_answer_eval, use_cache)
         with st.spinner("Running the agent loop..."):
@@ -357,18 +370,15 @@ def render_overview_tab(get_rag_backend, get_agent_backend, questions):
         result = st.session_state["overview_result"]
         draw_final_agent_frame(diagram_placeholder, result["state"], result["use_cache"])
     else:
-        with diagram_placeholder.container(horizontal_alignment="center"):
-            st.image(OVERVIEW_GIF_PATH, width="content")
+        diagram_placeholder.image(OVERVIEW_GIF_PATH, width="stretch")
 
-    if "overview_result" in st.session_state:
-        result = st.session_state["overview_result"]
-        rag_column, agent_column = st.columns(2)
-        with rag_column:
+    # Right column: the RAG card on top, the Agent card below, then the two short lines
+    with cards_column:
+        if "overview_result" in st.session_state:
+            result = st.session_state["overview_result"]
             draw_rag_card(result["response"], result["run_answer_eval"])
-        with agent_column:
             draw_agent_card(result["state"], result["use_cache"])
-
-    st.markdown("- **RAG (RAG-Eval):** builds the index in advance, then answers a question from retrieved "
-                "passages, with an optional answer eval.")
-    st.markdown("- **Agent Loop (agent-harness-loop):** checks the retrieved passages and its own answer, retries "
-                "when a check fails, and returns a fixed fallback message instead of an unverified answer.")
+        st.markdown("- **RAG (RAG-Eval):** builds the index in advance, then answers a question from retrieved "
+                    "passages, with an optional answer eval.")
+        st.markdown("- **Agent Loop (agent-harness-loop):** checks the retrieved passages and its own answer, "
+                    "retries when a check fails, and returns a fixed fallback message instead of an unverified answer.")

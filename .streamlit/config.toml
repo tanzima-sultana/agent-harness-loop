@@ -15,3 +15,5 @@ secondaryBackgroundColor = "#f5f7fb"
 textColor = "#334155"
 primaryColor = "#818cf8"
 borderColor = "#e2e8f0"
+# Smaller numbers on the score cards, so the cards take less height
+metricValueFontSize = "1.25rem"

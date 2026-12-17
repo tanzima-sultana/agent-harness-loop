@@ -148,7 +148,8 @@ def draw_answer(state):
         title = "Answer"
     if state.loop.stop_reason == STOP_REASON_CACHE_HIT:
         title = "Cached answer"
-    with st.container(border=True, key="agent_answer_card"):
+    # Fixed height with its own scroll bar, so a long answer does not make the page scroll
+    with st.container(border=True, key="agent_answer_card", height=250):
         st.markdown("**" + title + "**")
         st.markdown(state.output)
 
@@ -211,12 +212,22 @@ def render_agent_tab(get_backend, questions):
     Input: get_backend, a function that returns the agent backend (built once); questions, the fixed question texts.
     What it does: draws the Agent tab: dataset, question, cache toggle, Ask, the flow, the answer and the cards.
     """
-    st.markdown("**Dataset:** Jeep Gladiator 2023 owner's manual")
-    question = st.selectbox("Question", questions, key="agent_question")
-    use_cache = st.toggle("Use cache", value=True, key="agent_use_cache")
-    is_ask_clicked = st.button("Ask", key="agent_ask", type="primary")
+    # Controls in one row across the top
+    dataset_column, question_column, cache_column, ask_column = st.columns(
+        [1.3, 5.6, 1, 0.6], vertical_alignment="bottom")
+    with dataset_column:
+        st.markdown("**Dataset:** Jeep Gladiator 2023 owner's manual")
+    with question_column:
+        question = st.selectbox("Question", questions, key="agent_question")
+    with cache_column:
+        use_cache = st.toggle("Use cache", value=True, key="agent_use_cache")
+    with ask_column:
+        is_ask_clicked = st.button("Ask", key="agent_ask", type="primary")
 
-    flow_placeholder = st.empty()
+    # Workflow on the left, answer and cards on the right
+    flow_column, cards_column = st.columns([3, 2])
+    with flow_column:
+        flow_placeholder = st.empty()
 
     if is_ask_clicked:
         box_states = starting_box_states(use_cache)
@@ -234,5 +245,6 @@ def render_agent_tab(get_backend, questions):
 
     if "agent_result" in st.session_state:
         result = st.session_state["agent_result"]
-        draw_answer(result["state"])
-        draw_cards(result["state"], result["use_cache"])
+        with cards_column:
+            draw_answer(result["state"])
+            draw_cards(result["state"], result["use_cache"])

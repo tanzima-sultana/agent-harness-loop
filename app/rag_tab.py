@@ -73,7 +73,8 @@ def draw_finished_flow(placeholder, response, run_answer_eval):
 
 
 def draw_answer(response):
-    with st.container(border=True, key="answer_card"):
+    # Fixed height with its own scroll bar, so a long answer does not make the page scroll
+    with st.container(border=True, key="answer_card", height=250):
         st.markdown("**Answer**")
         if response.status.state != "successful":
             st.error(response.status.message)
@@ -135,13 +136,24 @@ def render_rag_tab(get_backend, questions):
     Input: get_backend, a function that returns the RAG backend (built once); questions, the fixed question texts.
     What it does: draws the RAG tab: question, cache toggle, answer eval toggle, Ask, the flow, the answer and the eval cards.
     """
-    st.markdown("**Dataset:** Jeep Gladiator 2023 owner's manual")
-    question = st.selectbox("Question", questions, key="rag_question")
-    use_cache = st.toggle("Use cache", value=True, key="rag_use_cache")
-    run_answer_eval = st.toggle("Answer eval (paid judge call)", value=False, key="rag_answer_eval")
-    is_ask_clicked = st.button("Ask", key="rag_ask", type="primary")
+    # Controls in one row across the top
+    dataset_column, question_column, cache_column, eval_column, ask_column = st.columns(
+        [1.3, 4, 1, 1.6, 0.6], vertical_alignment="bottom")
+    with dataset_column:
+        st.markdown("**Dataset:** Jeep Gladiator 2023 owner's manual")
+    with question_column:
+        question = st.selectbox("Question", questions, key="rag_question")
+    with cache_column:
+        use_cache = st.toggle("Use cache", value=True, key="rag_use_cache")
+    with eval_column:
+        run_answer_eval = st.toggle("Answer eval (paid judge call)", value=False, key="rag_answer_eval")
+    with ask_column:
+        is_ask_clicked = st.button("Ask", key="rag_ask", type="primary")
 
-    flow_placeholder = st.empty()
+    # Workflow on the left, answer and cards on the right
+    flow_column, cards_column = st.columns([3, 2])
+    with flow_column:
+        flow_placeholder = st.empty()
 
     if is_ask_clicked:
         starting_states, starting_notes = starting_states_and_notes(run_answer_eval)
@@ -162,5 +174,6 @@ def render_rag_tab(get_backend, questions):
 
     if "rag_result" in st.session_state:
         result = st.session_state["rag_result"]
-        draw_answer(result["response"])
-        draw_eval_cards(result["response"], result["run_answer_eval"])
+        with cards_column:
+            draw_answer(result["response"])
+            draw_eval_cards(result["response"], result["run_answer_eval"])
