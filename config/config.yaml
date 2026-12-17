@@ -51,8 +51,8 @@ cache:
   enabled: true                     # usual practice: off for eval runs, so each run measures the full pipeline
   similarity_threshold: 0.95        # cosine similarity from 0 to 1; kept strict so a different question does not get a cached answer
   ttl_days: 30                      # entries older than this are ignored; delete the cache file when the documents change
-  # file_path: cache/semantic_cache.json   # Jeep manual cache; relative to the repo root
-  file_path: cache/finance_10k_semantic_cache.json   # relative to the repo root
+  file_path: cache/semantic_cache.json   # Jeep manual cache; relative to the repo root
+  # file_path: cache/finance_10k_semantic_cache.json   # relative to the repo root
   embedding_model: openai/text-embedding-3-small   # key OPENAI_API_KEY in .env
 
 # Tool: an MCP server tool, started over stdio on every call

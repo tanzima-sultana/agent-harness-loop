@@ -1,0 +1,17 @@
+# Settings of the local demo app
+[server]
+# Only this computer can open the app; nothing on the network can reach it
+address = "localhost"
+
+[browser]
+# Do not send Streamlit usage statistics
+gatherUsageStats = false
+
+[theme]
+# White page with soft colors
+base = "light"
+backgroundColor = "#ffffff"
+secondaryBackgroundColor = "#f5f7fb"
+textColor = "#334155"
+primaryColor = "#818cf8"
+borderColor = "#e2e8f0"

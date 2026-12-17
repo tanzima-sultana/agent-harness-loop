@@ -1,0 +1,7 @@
+# Settings of the local demo app (streamlit run app/app.py)
+
+# The ask config of RAG-Eval, relative to rag_eval_root. The app reads setup_path and pipeline_config_path from it
+rag_ask_config: config/ask_config.yaml
+
+# The fixed questions shown in the dropdown, relative to this repo's root
+questions_file: test_files/jeep_test_questions.json
