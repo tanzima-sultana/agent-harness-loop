@@ -1,6 +1,6 @@
 # Agent Harness Loop
 
-An agent loop that answers questions from retrieved document chunks, checks the chunks and the answer with LLM judges, retries or falls back when a check fails, and reuses verified answers from a cache.
+An agent loop that answers questions from retrieved document chunks, checks the chunks and the answer with LLM judges, retries or falls back when a check fails, and reuses verified answers from a cache. 
 
 ## Overview
 
@@ -9,11 +9,12 @@ This project wraps RAG's retrieval in an agent loop:
 - A grader judges the retrieved chunks. If they fail, the search query is rewritten and retrieval runs again.
 - A verifier judges the answer against the chunks it was written from. If it fails, the answer prompt is revised and the answer is generated again.
 - When either retry limit is reached, the agent returns a fixed fallback message instead of an unverified answer.
-- Verified answers are stored in a semantic cache. A later question close enough to a cached one gets the cached answer with no retrieval, generation or evaluation.
+- Verified answers are saved in a semantic cache. When a later question is close enough to a cached one, the cached answer is returned, which saves cost.
+- Both judges are label-free: they do not use the ground-truth answer.
 
-Both judges are label-free: they do not use the ground-truth answer.
+Retrieval comes from [RAG-Eval](https://github.com/tanzima-sultana/RAG-Eval), a separate RAG project, through its `retrieve` tool on an MCP server. 
 
-Retrieval comes from RAG-Eval, a separate RAG project, through its `retrieve` tool on an MCP server. Two test sets have been run: the Jeep Gladiator 2023 owner's manual (25 questions) and finance 10-K (26 questions over company 10-K filings, the current config). The finance 10-K questions and ground-truth answers were generated synthetically with RAGAS.
+Two test sets have been run: the Jeep Gladiator 2023 owner's manual (25 questions) and finance 10-K (26 questions over company 10-K filings). The finance 10-K questions and ground-truth answers were generated synthetically with RAGAS and they come from the RAG-Eval project.
 
 ## Architecture
 
@@ -36,33 +37,28 @@ flowchart TD
     A --> CS[Cache store]
 ```
 
-- Every question goes to retrieval; there is no router. A router was tried and removed (see Example runs).
-- The cache lookup and store run only when `cache.enabled` is true. Only verified answers are stored.
-- Loop 1: tool → grader → grade_failure_retry → tool, up to `loop.max_grade_failure_retries` (2).
-- Loop 2: producer → verifier → verify_failure_retry → producer, up to `loop.max_verify_failure_retries` (1).
-- `src/loop.py` runs the nodes in order and is the only place that writes to state. Nodes read state and return their output and LLM usage.
-- `AgentState` holds the latest output of each node, the loop counters, the final output, the stop reason and a history of every node run.
-- Stop reasons: `verified`, `cache_hit`, `max_grade_failure_retries`, `max_verify_failure_retries`.
+- Every question goes to retrieval as tool. 
+- The cache lookup and store run only when cache is enabled is true. Only verified answers are stored.
+- Loop 1: tool → grader → grade_failure_retry → tool, up to max tries.
+- Loop 2: producer → verifier → verify_failure_retry → producer, up to max tries.
 
 ## Nodes
 
-Each node has its own folder in `src/nodes/<node>/` with four files: `<node>.py` (the node function), `llm_prompt.py` (prompt), `llm_response.py` (LLM response and JSON schema) and `output.py` (output dataclass). The cache makes no chat LLM call, so its folder has only `cache.py` and `output.py`.
-
 | Node | Input | Output | What it does |
 |---|---|---|---|
-| question_rewrite | question, last `chat_memory.max_turns` turns | standalone question, reason | Turns a follow-up into a standalone question. Runs only when there are earlier turns. |
-| cache | standalone question | hit/miss, similarity, closest cached question, cached answer | Embeds the question and finds the most similar cached question by cosine similarity. A hit needs `cache.similarity_threshold`; entries past `cache.ttl_days` or from another embedding model are skipped. After a verified answer, stores the question, its embedding and the answer. |
-| tool | question id, search query | retrieved chunks | Calls the RAG `retrieve` tool over MCP. No LLM call. |
-| grader | question, chunks | relevance score, pass/fail, reason | Scores whether the chunks contain what the question needs. Pass/fail is decided in code with `grader.pass_threshold`. |
-| grade_failure_retry | question, every query tried, grader reason | new search query | Rewrites the search query without repeating an earlier one. |
-| producer | question, graded chunks | context, prompt, answer | Builds the context and prompt and answers only from the chunks, with source and pages. |
-| verifier | question, context, answer | groundedness and relevance scores, pass/fail, reason | Scores the answer against the context. Both scores must reach their thresholds. A "not found" answer fails if the value is in the chunks. |
-| verify_failure_retry | last system prompt, question, last answer, verifier reason | revised system prompt | Revises the producer's instructions. The user prompt (question and passages) stays the same. |
-| fallback | stop reason | fixed message | Returns `fallback.message`. No LLM call. |
+| question_rewrite | question, recent chat turns | standalone question, reason | Turns a follow-up into a standalone question. Runs only when there are earlier turns. |
+| cache | standalone question | hit or miss, similarity, closest cached question, cached answer | Finds the most similar cached question. A close enough match returns the cached answer. Old entries and entries from a different embedding model are skipped. Verified answers are added to the cache. |
+| tool | question id, search query | retrieved chunks | Calls the RAG-Eval retrieve tool over MCP. No LLM call. |
+| grader | question, chunks | relevance score, pass/fail, reason | Scores whether the chunks contain what the question needs. |
+| grade_failure_retry | question, every query tried, grader reason | new search query | Writes a new search query that is different from the earlier ones. |
+| producer | question, graded chunks | context, prompt, answer | Builds the context and prompt and answers only from the chunks, citing source and pages. |
+| verifier | question, context, answer | groundedness and relevance scores, pass/fail, reason | Scores the answer against the context. Both scores must pass. A "not found" answer fails if the answer is actually in the chunks. |
+| verify_failure_retry | last system prompt, question, last answer, verifier reason | revised system prompt | Revises the producer's instructions. The question and passages stay the same. |
+| fallback | stop reason | fixed message | Returns a safe fixed message. No LLM call. |
 
 ## Models
 
-Each node's model is a LiteLLM string in `config/config.yaml`. The verifier uses a different model from the producer, so no model checks its own answer.
+Each node's model is used by LiteLLM. Separate LLM modesl have been used so that no model evaluates its own work and avoid bias.
 
 | Node | Model | Temperature |
 |---|---|---|
@@ -78,11 +74,9 @@ The tool and fallback make no LLM call. Temperature is left out for models that 
 
 ## Example runs
 
-The RAG's scores are labeled (compared with the ground truth). The agent's scores are label-free (its own verifier). They come from different judges, so they are not the same measurement.
+The RAG's scores are labeled (compared with the ground truth). The agent's scores are label-free (its own verifier). 
 
-### Jeep Gladiator 2023 owner's manual: all 25 test questions
-
-Index: RAG-Eval build `f037c4c3c573`, setup `7e6457d773a0`, the same index the RAG's answers came from.
+### Jeep Gladiator 2023 owner's manual: 25 test questions
 
 | Run | Results file | Stop reasons | Cost | Time |
 |---|---|---|---|---|
@@ -113,13 +107,7 @@ Question: *How do I activate Flash-To-Pass with the multifunction lever, what ha
 | Scores | correctness 0.33, faithfulness 0.5, relevance 0.5 | grader 0.93; verifier groundedness 1.0, relevance 1.0 |
 | Cost, time | $0.0022, 0.92 s | $0.0054, 17.71 s |
 
-#### Why there is no router
-
-An earlier run of the same 25 questions (`results/agent_run_20261214_162843.json`) had a router (`ollama_chat/llama3.1:8b`) that chose between retrieval and an out-of-scope message. It sent 7 of the 25 manual questions to out-of-scope, calling them "general knowledge", so the agent gave no answer where the RAG scored 1.0. The router's prompt did not say what the documents cover. The router was removed: every question now goes to retrieval, and all 7 were answered in run 1.
-
-### Finance 10-K: all 26 test questions
-
-Index: RAG-Eval build `21359dfb8c34`, setup `01b00d1f8ca0`, the same index the RAG's answers came from. The questions and ground-truth answers were generated synthetically with RAGAS.
+### Finance 10-K: 26 test questions
 
 | Run | Results file | Stop reasons | Cost | Time |
 |---|---|---|---|---|
@@ -138,7 +126,7 @@ Run 1 compared with the RAG, question by question (agent groundedness against RA
 | Same (neither answered) | 8 (eval_qna_35, eval_qna_75, eval_qna_94, eval_qna_99, eval_qna_77, eval_qna_64, eval_qna_28, eval_qna_81) |
 
 - In the 8 questions neither side answered, the RAG said "I do not know" and the agent stopped at `max_grade_failure_retries` with the fallback message.
-- In eval_qna_69 and eval_qna_90 the RAG said "I do not know" and the agent gave a verified answer.
+- For 2 question, the RAG said "I do not know" and the agent gave a verified answer.
 - Run 2: only verified answers are stored in the cache, so the 15 verified questions were cache hits and the other 11 ran the full loop again.
 
 #### eval_qna_69: the agent answered where the RAG did not
@@ -193,8 +181,6 @@ Agent steps:
 | 2 | grader, "Amazon 2018 10-K financial statements cash cash equivalents marketable securities total December 31, 2018" | 0.7 | Passed. |
 | 3 | producer and verifier | 0.0 / 0.0 | The answer "The information is missing." failed: the values are in the passages. |
 | 4 | verify_failure_retry, producer and verifier | 0.5 / 0.5 | The answer "cash and cash equivalents was $31,750 million" failed: marketable securities are not included. Retries ran out and the agent returned the fallback message. |
-
-To see both results side by side, run `python compare.py --config config/compare_config.yaml`.
 
 ## Project structure
 
@@ -291,9 +277,7 @@ To switch test sets, change `eval_questions.questions_file_path`, `eval_question
 
 `config/compare_config.yaml` has `results_file_path` (the agent run) and `answer_evals_file_path` (the RAG's answers and evals).
 
-## Usage
-
-Run the agent on the eval questions:
+## Agent on the eval questions
 
 ```bash
 python main.py --config config/config.yaml
@@ -315,20 +299,25 @@ python compare.py --config config/compare_config.yaml
 
 `compare.py` makes no API calls. It prints the question, the ground truth, the RAG block and the agent block for each question.
 
+### Ask your own question
+
+Run the agent on one question of your own:
+
+    python main.py --config config/config.yaml --question "What was Amazon's net income in 2019?"
+
+The question gets a random id. The agent prints each node's output and writes a results file named with that id and the run time. This run makes paid API calls.
+
+Each run is a single question. Follow-up questions that use earlier turns are supported by the loop but are not available from the command line yet.
+
 ## Testing
 
 ```bash
 pytest tests/ -m "not live"
 ```
 
-- Tests marked `live` call a real model or the MCP server, and some cost money. `-m "not live"` skips them.
-- In the other tests, the LLM and MCP calls are mocked.
-- `.claude/hooks/paid_api_guard.py` is a Claude Code hook. It asks for permission before a command that may make paid API calls: `main.py`, `pytest` without `-m "not live"`, or a Python script that calls the nodes or the LLM client.
-
 ## Related projects
 
-- RAG-Eval: the RAG project that builds the indexes and serves the `retrieve` tool over MCP. This project uses only its MCP interface. The answer evals in `test_files/` come from RAG-Eval, and `build_hash` and `setup_hash` match between the two projects.
-
+- RAG-Eval: the RAG project that builds the indexes and serves the `retrieve` tool over MCP. This project uses only its MCP interface. 
 ## Limitations and future work
 
 - There is no router: every question is retrieved, including ones the documents do not cover.
