@@ -22,13 +22,14 @@ from rag_tab import render_rag_tab
 st.set_page_config(page_title="RAG and Agent Loop", layout="wide")
 # Less empty space above and below the page, Streamlit's header bar hidden (it covered the title),
 # a soft fill for the answer cards (Streamlit has no fill option for containers),
-# and the question dropdowns in the same soft colors as the flow boxes
+# smaller numbers on every stat, and the question dropdowns in the same soft colors as the flow boxes
 st.markdown(
     "<style>"
     ".block-container, [data-testid=\"stMainBlockContainer\"] {padding-top: 1rem; padding-bottom: 1rem;}"
     "header[data-testid=\"stHeader\"] {display: none;}"
-    ".st-key-answer_card, .st-key-agent_answer_card, .st-key-overview_rag_card, .st-key-overview_agent_card "
-    "{background-color: #f8fafc;}"
+    ".st-key-answer_card, .st-key-agent_answer_card, .st-key-overview_rag_card, .st-key-overview_agent_card, "
+    ".st-key-overview_diagram_card, .st-key-rag_diagram_card, .st-key-agent_diagram_card {background-color: #f8fafc;}"
+    "[data-testid=\"stMetricValue\"] {font-size: 0.95rem;}"
     ".st-key-rag_question div[data-baseweb=\"select\"] > div, "
     ".st-key-agent_question div[data-baseweb=\"select\"] > div, "
     ".st-key-overview_question div[data-baseweb=\"select\"] > div "

@@ -141,16 +141,17 @@ def draw_finished_flow(placeholder, state, use_cache):
 def draw_answer(state):
     """
     Input: the AgentState after run_loop.
-    What it does: shows the verified answer, the cached answer or the fallback message in the soft answer card.
+    What it does: inside the answer card, the title and the verified answer, cached answer or fallback message
+    in a 150 px scroll area.
     """
     title = "Fallback message"
     if state.loop.stop_reason == STOP_REASON_VERIFIED:
         title = "Answer"
     if state.loop.stop_reason == STOP_REASON_CACHE_HIT:
         title = "Cached answer"
+    st.markdown("**" + title + "**")
     # Fixed height with its own scroll bar, so a long answer does not make the page scroll
-    with st.container(border=True, key="agent_answer_card", height=250):
-        st.markdown("**" + title + "**")
+    with st.container(height=150, border=False):
         st.markdown(state.output)
 
 
@@ -190,8 +191,7 @@ def draw_cards(state, use_cache):
     first_row_columns = st.columns(3)
     for column, (card_label, card_value) in zip(first_row_columns, first_row_cards):
         with column:
-            with st.container(border=True):
-                st.metric(card_label, card_value)
+            st.metric(card_label, card_value)
 
     second_row_cards = [
         ("Grade retries", str(state.loop.grade_failure_retry_count)),
@@ -203,8 +203,7 @@ def draw_cards(state, use_cache):
     second_row_columns = st.columns(5)
     for column, (card_label, card_value) in zip(second_row_columns, second_row_cards):
         with column:
-            with st.container(border=True):
-                st.metric(card_label, card_value)
+            st.metric(card_label, card_value)
 
 
 def render_agent_tab(get_backend, questions):
@@ -226,8 +225,10 @@ def render_agent_tab(get_backend, questions):
 
     # Workflow on the left, answer and cards on the right
     flow_column, cards_column = st.columns([3, 2])
+    # The diagram sits in a card, so both columns start with a card border (as on the Overview)
     with flow_column:
-        flow_placeholder = st.empty()
+        with st.container(border=True, key="agent_diagram_card"):
+            flow_placeholder = st.empty()
 
     if is_ask_clicked:
         box_states = starting_box_states(use_cache)
@@ -245,6 +246,8 @@ def render_agent_tab(get_backend, questions):
 
     if "agent_result" in st.session_state:
         result = st.session_state["agent_result"]
+        # One card: the answer, then the stats inside the same card (as on the Overview)
         with cards_column:
-            draw_answer(result["state"])
-            draw_cards(result["state"], result["use_cache"])
+            with st.container(border=True, key="agent_answer_card"):
+                draw_answer(result["state"])
+                draw_cards(result["state"], result["use_cache"])

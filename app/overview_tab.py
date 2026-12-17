@@ -244,7 +244,7 @@ def draw_rag_card(response, run_answer_eval):
             st.caption(response.status.dev_msg)
             return
         # Fixed height with its own scroll bar, so a long answer does not make the page scroll
-        with st.container(height=250, border=False):
+        with st.container(height=150, border=False):
             st.markdown(response.answer.answer_texts)
             for citation in response.citations:
                 pages = ", ".join(str(page) for page in citation.page_numbers)
@@ -305,7 +305,7 @@ def draw_agent_card(state, use_cache):
     with st.container(border=True, key="overview_agent_card"):
         st.markdown("**" + title + "**")
         # Fixed height with its own scroll bar, so a long answer does not make the page scroll
-        with st.container(height=250, border=False):
+        with st.container(height=150, border=False):
             st.markdown(state.output)
         first_row_cards = [
             ("Grader relevance", grader_relevance_text),
@@ -350,8 +350,10 @@ def render_overview_tab(get_rag_backend, get_agent_backend, questions):
 
     # Workflow on the left (narrower, so the square diagram fits the screen height), cards on the right
     diagram_column, cards_column = st.columns([9, 11])
+    # The diagram sits in a card like the ones on the right, so both columns start with a card border
     with diagram_column:
-        diagram_placeholder = st.empty()
+        with st.container(border=True, key="overview_diagram_card"):
+            diagram_placeholder = st.empty()
 
     if is_ask_clicked:
         diagram_placeholder.image(OVERVIEW_GIF_PATH, width="stretch")

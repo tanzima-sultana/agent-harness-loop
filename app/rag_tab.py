@@ -73,13 +73,17 @@ def draw_finished_flow(placeholder, response, run_answer_eval):
 
 
 def draw_answer(response):
+    """
+    Input: the Response.
+    What it does: inside the answer card, the title and the answer with citations in a 150 px scroll area.
+    """
+    st.markdown("**Answer**")
+    if response.status.state != "successful":
+        st.error(response.status.message)
+        st.caption(response.status.dev_msg)
+        return
     # Fixed height with its own scroll bar, so a long answer does not make the page scroll
-    with st.container(border=True, key="answer_card", height=250):
-        st.markdown("**Answer**")
-        if response.status.state != "successful":
-            st.error(response.status.message)
-            st.caption(response.status.dev_msg)
-            return
+    with st.container(height=150, border=False):
         st.markdown(response.answer.answer_texts)
         if len(response.citations) > 0:
             st.markdown("**Citations**")
@@ -105,14 +109,12 @@ def draw_eval_cards(response, run_answer_eval):
     for column, (metric_key, metric_label) in zip(first_row_columns[:2], [("faithfulness", "Faithfulness"),
                                                                           ("relevance", "Relevance")]):
         with column:
-            with st.container(border=True):
-                if metric_key in scores:
-                    st.metric(metric_label, f"{scores[metric_key]:.2f}")
-                else:
-                    st.metric(metric_label, "not available")
+            if metric_key in scores:
+                st.metric(metric_label, f"{scores[metric_key]:.2f}")
+            else:
+                st.metric(metric_label, "not available")
     with first_row_columns[2]:
-        with st.container(border=True):
-            st.metric("Judge LLM", judge_model.llm_model)
+        st.metric("Judge LLM", judge_model.llm_model)
 
     # Row 2: the judge call's cost, latency, tokens and cache hit
     cache_hit_text = "No"
@@ -127,8 +129,7 @@ def draw_eval_cards(response, run_answer_eval):
     second_row_columns = st.columns(4)
     for column, (card_label, card_value) in zip(second_row_columns, second_row_cards):
         with column:
-            with st.container(border=True):
-                st.metric(card_label, card_value)
+            st.metric(card_label, card_value)
 
 
 def render_rag_tab(get_backend, questions):
@@ -152,8 +153,10 @@ def render_rag_tab(get_backend, questions):
 
     # Workflow on the left, answer and cards on the right
     flow_column, cards_column = st.columns([3, 2])
+    # The diagram sits in a card, so both columns start with a card border (as on the Overview)
     with flow_column:
-        flow_placeholder = st.empty()
+        with st.container(border=True, key="rag_diagram_card"):
+            flow_placeholder = st.empty()
 
     if is_ask_clicked:
         starting_states, starting_notes = starting_states_and_notes(run_answer_eval)
@@ -174,6 +177,8 @@ def render_rag_tab(get_backend, questions):
 
     if "rag_result" in st.session_state:
         result = st.session_state["rag_result"]
+        # One card: the answer, then the eval stats inside the same card (as on the Overview)
         with cards_column:
-            draw_answer(result["response"])
-            draw_eval_cards(result["response"], result["run_answer_eval"])
+            with st.container(border=True, key="answer_card"):
+                draw_answer(result["response"])
+                draw_eval_cards(result["response"], result["run_answer_eval"])
