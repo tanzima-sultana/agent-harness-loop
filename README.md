@@ -325,3 +325,4 @@ pytest tests/ -m "not live"
 - Cache entries are cleared by deleting the cache file, not automatically when the documents change.
 - Each tool call starts the MCP server again and takes about 12-13 s.
 - The grader, producer and verifier each read about 6,000-7,000 input tokens of chunks per call.
+- Multi-turn chat is not shown yet: the loop accepts earlier turns, but `main.py` runs one question at a time. Planned: a Streamlit chat UI where follow-up questions go through Contextualize Question, a hosted demo link, and a recorded video of the chat.
